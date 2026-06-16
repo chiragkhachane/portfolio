@@ -36,7 +36,9 @@ function boot() {
   document.documentElement.dataset.tier = String(tier);
 
   // ---- Core systems ----
-  const lenis = initLenis(tier);
+  // Native scroll. Smooth-scroll libraries (Lenis) were producing broken/janky
+  // scrolling; ScrollTrigger drives all scroll animation natively instead.
+  const lenis = null;
   initRaf({ lenis });
 
   // ---- Shared context handed to every section + WebGL ----
