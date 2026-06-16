@@ -1,0 +1,250 @@
+/* ============================================================
+   css/sections/strips.css — Featured-in reel · Stats odometer ·
+   Trusted-companies marquee. All selectors scoped under .s-strips.
+   Tokens only; no blur/glow/rainbow/emoji.
+   ============================================================ */
+
+.s-strips {
+  --section-pad-y: var(--sp-6);
+  padding-block: var(--sp-6);
+  overflow: hidden;
+}
+
+.s-strips .container {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--sp-6), 8vw, var(--sp-8));
+}
+
+/* ---------- shared edge-fade mask for marquee viewports ---------- */
+.strips-featured__viewport,
+.strips-trusted__viewport {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+          mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+
+/* ============================================================
+   1. FEATURED-IN — editorial credit reel
+   ============================================================ */
+.strips-featured {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: var(--sp-4);
+  padding-block: var(--sp-3);
+  border-block: 1px solid var(--line);
+}
+
+.strips-featured__label {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--metal);
+  white-space: nowrap;
+}
+
+.strips-featured__track {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--sp-4), 5vw, var(--sp-6));
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  will-change: transform;
+}
+
+.fi-credit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6em;
+  white-space: nowrap;
+}
+
+.fi-credit__num {
+  font-size: var(--fs-small);
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+.fi-credit__name {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bone-soft);
+  transition: color var(--dur-base) var(--ease-out);
+}
+
+.fi-credit:hover .fi-credit__name {
+  color: var(--bone);
+}
+
+/* ============================================================
+   2. STATS — pinned odometer count-up
+   ============================================================ */
+.strips-stats__pin {
+  border-block: 1px solid var(--line);
+}
+
+.strips-stats__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sp-2);
+  padding: clamp(var(--sp-5), 6vw, var(--sp-7)) var(--sp-3);
+  position: relative;
+}
+
+.stat + .stat::before {
+  content: "";
+  position: absolute;
+  inset-block: 22%;
+  inset-inline-start: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.stat__value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.04em;
+  line-height: 1;
+}
+
+.stat__num {
+  font-size: clamp(2.4rem, 5.5vw, var(--fs-h2));
+  font-weight: 500;
+  color: var(--metal);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.stat__suffix {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+/* baseline draw rule under each number */
+.stat__rule {
+  display: block;
+  width: clamp(28px, 5vw, 48px);
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.stat__label {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bone-soft);
+}
+
+/* ============================================================
+   3. TRUSTED — grayscale logo marquee
+   ============================================================ */
+.strips-trusted {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.strips-trusted__label {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--metal);
+  text-align: center;
+}
+
+.strips-trusted__track {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--sp-5), 7vw, var(--sp-8));
+  width: max-content;
+  margin: 0;
+  padding-block: var(--sp-2);
+  list-style: none;
+  will-change: transform;
+}
+
+.tc-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: clamp(28px, 4vw, 40px);
+}
+
+.tc-logo img {
+  height: 100%;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+  filter: grayscale(1) brightness(0) invert(0.62);
+  opacity: 0.55;
+  transition: filter var(--dur-base) var(--ease-out),
+              opacity var(--dur-base) var(--ease-out);
+}
+
+.tc-logo:hover img {
+  filter: none;
+  opacity: 1;
+}
+
+/* ============================================================
+   Reduced motion / Tier 0 — marquees static, numbers final
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .strips-featured__track,
+  .strips-trusted__track {
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
+  }
+  .stat__rule { transform: scaleX(1); }
+}
+
+html[data-tier="0"] .strips-featured__track,
+html[data-tier="0"] .strips-trusted__track {
+  flex-wrap: wrap;
+  width: auto;
+  justify-content: center;
+}
+html[data-tier="0"] .stat__rule { transform: scaleX(1); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 720px) {
+  .strips-featured {
+    grid-template-columns: 1fr;
+    gap: var(--sp-2);
+  }
+  .strips-stats__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  /* vertical divider only between columns (odd children) */
+  .stat:nth-child(odd) + .stat::before {
+    content: "";
+  }
+  .stat:nth-child(even) + .stat::before {
+    content: none;
+  }
+  .stat:nth-child(3),
+  .stat:nth-child(4) {
+    border-top: 1px solid var(--line);
+  }
+}

@@ -1,0 +1,267 @@
+/* ============================================================
+   experience.css — 7-role timeline with lime progress filament.
+   All selectors scoped under .s-exp.
+   ============================================================ */
+
+.s-exp {
+  position: relative;
+}
+
+.s-exp .section-head {
+  margin-bottom: clamp(var(--sp-5), 6vw, var(--sp-7));
+}
+
+/* --- Timeline shell --- */
+.s-exp .exp-timeline {
+  position: relative;
+}
+
+.s-exp .exp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+/* --- Progress filament spine (SVG) --- */
+.s-exp .exp-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  width: 4px;
+  /* mobile/default: left rail */
+  left: 11px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.s-exp .exp-spine__track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.s-exp .exp-spine__filament {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* --- Rows --- */
+.s-exp .exp-row {
+  position: relative;
+  /* mobile/default: card to the right of the left rail */
+  padding-left: calc(var(--sp-4) + 12px);
+  padding-bottom: clamp(var(--sp-4), 5vw, var(--sp-6));
+  z-index: 1;
+}
+.s-exp .exp-row:last-child {
+  padding-bottom: 0;
+}
+
+/* --- Node dot --- */
+.s-exp .exp-node {
+  position: absolute;
+  top: 6px;
+  left: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--obsidian-high);
+  border: 2px solid var(--line);
+  z-index: 2;
+}
+
+/* The lit/ignited state (toggled by JS, or forced on tier 0) */
+.s-exp .exp-node.is-lit {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Ping ring for current roles — pure CSS keyframe, slow infinite.
+   Only animates on lit current nodes; transform/opacity only. */
+.s-exp .exp-row[data-exp-current] .exp-node.is-lit::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: exp-ping 2.4s var(--ease-out) infinite;
+}
+
+@keyframes exp-ping {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  70%  { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* --- Card --- */
+.s-exp .exp-card {
+  padding: clamp(var(--sp-3), 3vw, var(--sp-4));
+}
+
+.s-exp .exp-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.s-exp .exp-card__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--obsidian);
+  overflow: hidden;
+  flex: none;
+}
+.s-exp .exp-card__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 5px;
+}
+
+.s-exp .exp-card__id {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.s-exp .exp-card__num {
+  color: var(--accent);
+  font-size: var(--fs-small);
+  letter-spacing: .06em;
+}
+
+.s-exp .exp-card__badge {
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: var(--fs-eyebrow);
+}
+
+.s-exp .exp-card__role {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-heading);
+  color: var(--bone);
+  margin: 0 0 var(--sp-1);
+}
+
+.s-exp .exp-card__company {
+  color: var(--bone-soft);
+  font-size: var(--fs-small);
+  margin: 0;
+}
+
+.s-exp .exp-card__dates {
+  color: var(--bone-dim);
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .08em;
+  margin: 2px 0 var(--sp-2);
+}
+
+.s-exp .exp-card__desc {
+  color: var(--bone-soft);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  margin: 0 0 var(--sp-2);
+}
+
+.s-exp .exp-card__bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.s-exp .exp-card__bullets li {
+  position: relative;
+  padding-left: var(--sp-3);
+  color: var(--bone-soft);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+}
+.s-exp .exp-card__bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ============================================================
+   Desktop: centered spine, alternating L/R cards.
+   ============================================================ */
+@media (min-width: 901px) {
+  .s-exp .exp-spine {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .s-exp .exp-row {
+    padding-left: 0;
+    padding-bottom: clamp(var(--sp-5), 5vw, var(--sp-7));
+    display: flex;
+  }
+
+  .s-exp .exp-node {
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .s-exp .exp-card {
+    width: calc(50% - clamp(var(--sp-4), 4vw, var(--sp-6)));
+  }
+
+  .s-exp .exp-row--left {
+    justify-content: flex-start;
+  }
+  .s-exp .exp-row--right {
+    justify-content: flex-end;
+  }
+}
+
+/* ============================================================
+   Pre-reveal hidden states for cards (JS-driven enhance).
+   Only applied when [data-exp-anim] is set on the timeline root
+   by JS, so tier 0 / reduced-motion never hide content.
+   ============================================================ */
+.s-exp .exp-timeline[data-exp-anim] .exp-card {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+@media (min-width: 901px) {
+  .s-exp .exp-timeline[data-exp-anim] .exp-row--left .exp-card {
+    transform: translateX(-32px);
+  }
+  .s-exp .exp-timeline[data-exp-anim] .exp-row--right .exp-card {
+    transform: translateX(32px);
+  }
+}
+@media (max-width: 900px) {
+  .s-exp .exp-timeline[data-exp-anim] .exp-card {
+    transform: translateY(28px);
+  }
+}
+
+/* Reduced motion: kill the ping animation entirely. */
+@media (prefers-reduced-motion: reduce) {
+  .s-exp .exp-row[data-exp-current] .exp-node.is-lit::after {
+    animation: none;
+    opacity: 0;
+  }
+}

@@ -1,0 +1,226 @@
+/* ============================================================
+   components.css — shared primitives (buttons, chips, cards, badges)
+   Owner: Foundation. Load after base.css, before section CSS.
+   Section CSS may compose these but must NOT redefine them.
+   ============================================================ */
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: .01em;
+  padding: .85rem 1.5rem;
+  border-radius: var(--r-pill);
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform var(--dur-fast) var(--ease-out),
+              background var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out);
+}
+.btn:active { transform: translateY(1px); }
+
+.btn .icon { width: 1.1em; height: 1.1em; }
+
+/* Solid lime / ink text — the primary signal */
+.btn-accent {
+  background: var(--accent);
+  color: #08080A;
+  border-color: var(--accent);
+}
+.btn-accent:hover { background: var(--accent-press); border-color: var(--accent-press); }
+
+/* Ghost — hairline outline */
+.btn-ghost {
+  background: transparent;
+  color: var(--bone);
+  border: 1px solid var(--line);
+}
+.btn-ghost:hover { border-color: var(--metal); background: var(--obsidian-raise); }
+
+/* Icon-only round button (e.g. social) */
+.btn-icon {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--bone);
+}
+.btn-icon:hover { border-color: var(--metal); background: var(--obsidian-raise); }
+.btn-icon .icon { width: 1.25em; height: 1.25em; }
+
+/* ---------- Chip (mono, hairline, no fill) ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .04em;
+  color: var(--bone-soft);
+  padding: .4rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  white-space: nowrap;
+}
+
+/* ---------- Card (raised obsidian, hairline) ---------- */
+.card {
+  background: var(--obsidian-raise);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+  position: relative;
+}
+
+/* ---------- Status pill (Live / Prototype / Build) ---------- */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--bone-soft);
+  padding: .35rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: transparent;
+}
+.status-pill::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--metal);
+  flex: none;
+}
+/* Live = lime + pulse */
+.status-pill[data-status="live"] { color: var(--accent); border-color: rgba(200,255,61,.3); }
+.status-pill[data-status="live"]::before {
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent-glow);
+  animation: pill-ping 2.4s var(--ease-out) infinite;
+}
+/* Prototype = metal */
+.status-pill[data-status="prototype"] { color: var(--metal); }
+.status-pill[data-status="prototype"]::before { background: var(--metal); }
+/* Build = dim */
+.status-pill[data-status="build"] { color: var(--bone-dim); }
+.status-pill[data-status="build"]::before { background: var(--metal-dim); }
+
+@keyframes pill-ping {
+  0%   { box-shadow: 0 0 0 0 var(--accent-glow); }
+  70%  { box-shadow: 0 0 0 6px rgba(200,255,61,0); }
+  100% { box-shadow: 0 0 0 0 rgba(200,255,61,0); }
+}
+
+/* ---------- Badge (compact label) ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--accent);
+  padding: .3rem .6rem;
+  border: 1px solid rgba(200,255,61,.28);
+  border-radius: var(--r-sm);
+}
+
+/* ---------- Status dot (standalone, e.g. "available" badge) ---------- */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+  position: relative;
+}
+.status-dot--ping::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: dot-ping 2.4s var(--ease-out) infinite;
+}
+@keyframes dot-ping {
+  0%   { transform: scale(1);   opacity: .6; }
+  70%  { transform: scale(2.6); opacity: 0; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* ---------- Eyebrow with a leading lime tick ---------- */
+.eyebrow--tick {
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+}
+.eyebrow--tick::before {
+  content: "";
+  width: 1.4em;
+  height: 1px;
+  background: var(--accent);
+  display: inline-block;
+}
+
+/* ---------- Hairline divider (component variant) ---------- */
+.hairline {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  width: 100%;
+}
+
+/* ---------- Magnetic / cursor target hooks ---------- */
+[data-magnetic] { will-change: transform; }
+[data-cursor] { cursor: pointer; }
+/* On tier 1 the JS spotlights these; provide a CSS hover fallback. */
+@media (hover: hover) {
+  [data-cursor]:hover { }
+}
+
+/* ---------- Section eyebrow + title block helper ---------- */
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-width: 56ch;
+}
+.section-head .lead { margin-top: var(--sp-1); }
+
+/* ---------- Generic device-frame chrome (projects may use) ---------- */
+.device-frame {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--obsidian);
+  overflow: hidden;
+  position: relative;
+}
+.device-frame__bar {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .65rem .9rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  color: var(--metal);
+}
+.device-frame__dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--line); flex: none;
+}

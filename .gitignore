@@ -38,3 +38,4 @@ build/
 # API Keys (keep secure!)
 config.js
 secrets.js
+.gstack/

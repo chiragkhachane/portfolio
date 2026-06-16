@@ -1,0 +1,60 @@
+<nav class="s-nav" data-theme="dark" aria-label="Primary">
+  <div class="s-nav__inner container">
+    <a class="s-nav__brand" href="#home" aria-label="Chirag Khachane — home">
+      <span class="s-nav__monogram" aria-hidden="true">
+        <svg class="icon" aria-hidden="true"><use href="#i-monogram"/></svg>
+      </span>
+      <span class="s-nav__wordmark">CHIRAG KHACHANE</span>
+    </a>
+
+    <ul class="s-nav__menu" role="list">
+      <li><a class="s-nav__link" href="#home" data-nav-link>Home</a></li>
+      <li><a class="s-nav__link" href="#about" data-nav-link>About</a></li>
+      <li><a class="s-nav__link" href="#experience" data-nav-link>Experience</a></li>
+      <li><a class="s-nav__link" href="#projects" data-nav-link>Projects</a></li>
+      <li><a class="s-nav__link" href="#contact" data-nav-link>Contact</a></li>
+      <li class="s-nav__indicator" aria-hidden="true"></li>
+    </ul>
+
+    <div class="s-nav__actions">
+      <a class="btn btn-accent s-nav__cta" href="#contact" data-nav-hire
+         data-magnetic data-cursor="Book"
+         aria-label="Book a 30-minute call with Chirag">Hire me</a>
+      <button class="s-nav__burger" type="button" aria-label="Open menu"
+              aria-expanded="false" aria-controls="nav-overlay" data-nav-burger>
+        <span class="s-nav__burger-lines" aria-hidden="true">
+          <span></span><span></span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Full-screen mobile overlay menu -->
+  <div class="s-nav__overlay" id="nav-overlay" role="dialog" aria-modal="true"
+       aria-label="Site menu" hidden data-nav-overlay>
+    <div class="s-nav__overlay-inner">
+      <ul class="s-nav__overlay-menu" role="list">
+        <li><a class="s-nav__overlay-link" href="#home" data-nav-link data-overlay-link><span class="s-nav__overlay-index mono">01</span><span>Home</span></a></li>
+        <li><a class="s-nav__overlay-link" href="#about" data-nav-link data-overlay-link><span class="s-nav__overlay-index mono">02</span><span>About</span></a></li>
+        <li><a class="s-nav__overlay-link" href="#experience" data-nav-link data-overlay-link><span class="s-nav__overlay-index mono">03</span><span>Experience</span></a></li>
+        <li><a class="s-nav__overlay-link" href="#projects" data-nav-link data-overlay-link><span class="s-nav__overlay-index mono">04</span><span>Projects</span></a></li>
+        <li><a class="s-nav__overlay-link" href="#contact" data-nav-link data-overlay-link><span class="s-nav__overlay-index mono">05</span><span>Contact</span></a></li>
+      </ul>
+      <div class="s-nav__overlay-foot">
+        <a class="btn btn-accent s-nav__overlay-cta" href="#contact" data-nav-hire data-overlay-link
+           aria-label="Book a 30-minute call with Chirag">Hire me</a>
+        <div class="s-nav__overlay-social">
+          <a class="btn-icon" href="https://linkedin.com/in/chiragkhachane" target="_blank" rel="noopener noreferrer" aria-label="Chirag on LinkedIn" data-overlay-link>
+            <svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>
+          </a>
+          <a class="btn-icon" href="https://github.com/chiragkhachane" target="_blank" rel="noopener noreferrer" aria-label="Chirag on GitHub" data-overlay-link>
+            <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+          </a>
+          <a class="btn-icon" href="mailto:chiragkhachane.ck71@gmail.com" aria-label="Email Chirag" data-overlay-link>
+            <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>

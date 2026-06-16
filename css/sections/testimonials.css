@@ -1,0 +1,312 @@
+/* ============================================================
+   testimonials.css — "In their words" + PulseScribe design card.
+   Scoped under .s-testimonials. Tokens only; no glow/blur/emoji.
+   Desktop: pinned crossfade stage. Mobile: scroll-snap carousel.
+   ============================================================ */
+
+.s-testimonials {
+  position: relative;
+}
+
+.s-testimonials .section-head {
+  margin-bottom: var(--sp-6);
+}
+
+/* ---- Quote stage -------------------------------------------- */
+.s-testimonials__stage {
+  position: relative;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* Oversized faint serif quote mark (decorative). */
+.s-testimonials__mark {
+  position: absolute;
+  top: -.35em;
+  left: -.08em;
+  font-family: var(--font-display);
+  font-size: clamp(8rem, 6rem + 14vw, 18rem);
+  line-height: 1;
+  color: var(--line);
+  opacity: .55;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.s-testimonials__track {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  z-index: var(--z-content);
+}
+
+/* ---- A single quote ----------------------------------------- */
+.tm-quote {
+  position: relative;
+}
+
+.tm-quote__body {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.tm-quote__text {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.9rem);
+  line-height: 1.22;
+  color: var(--bone);
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* word-by-word reveal spans injected by JS */
+.tm-quote__text .tm-word {
+  display: inline-block;
+  white-space: pre;
+  will-change: transform, opacity;
+}
+
+.tm-quote__author {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+
+.tm-quote__avatar {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-pill);
+  padding: 2px;                 /* hairline ring gap */
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--obsidian-raise);
+}
+
+.tm-quote__avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--r-pill);
+}
+
+.tm-quote__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tm-quote__name {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  color: var(--bone);
+}
+
+.tm-quote__role {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .04em;
+  color: var(--metal);
+}
+
+/* ---- Dot pager ---------------------------------------------- */
+.s-testimonials__pager {
+  display: flex;
+  gap: var(--sp-1);
+  margin-top: var(--sp-5);
+  padding-left: 4px;
+}
+
+.tm-dot {
+  appearance: none;
+  width: 28px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  border: 0;
+  padding: 0;
+  background: var(--line);
+  cursor: pointer;
+  transition: background var(--dur-base) var(--ease-out),
+              width var(--dur-base) var(--ease-out);
+}
+
+.tm-dot:hover { background: var(--metal-dim); }
+
+.tm-dot.is-active {
+  width: 44px;
+  background: var(--accent);
+}
+
+/* ============================================================
+   DESKTOP (enhanced): crossfade stack. JS sets data-tm-mode="fade".
+   Quotes are absolutely stacked; only the active one is visible.
+   ============================================================ */
+.s-testimonials__stage[data-tm-mode="fade"] .s-testimonials__track {
+  display: grid;
+}
+.s-testimonials__stage[data-tm-mode="fade"] .tm-quote {
+  grid-area: 1 / 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.s-testimonials__stage[data-tm-mode="fade"] .tm-quote.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ============================================================
+   DEFAULT / MOBILE: scroll-snap carousel.
+   Used when JS hasn't upgraded (tier 0 / reduced) and on narrow
+   viewports. All quotes visible and swipeable.
+   ============================================================ */
+@media (max-width: 760px) {
+  .s-testimonials__mark {
+    font-size: clamp(6rem, 4rem + 16vw, 9rem);
+    top: -.3em;
+  }
+  .s-testimonials__track {
+    display: flex;
+    gap: var(--sp-4);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: var(--sp-2);
+  }
+  .s-testimonials__track::-webkit-scrollbar { display: none; }
+
+  .tm-quote {
+    flex: 0 0 88%;
+    scroll-snap-align: center;
+    opacity: 1 !important;       /* override any fade-mode state */
+    pointer-events: auto !important;
+  }
+  /* On mobile we never use crossfade stacking. */
+  .s-testimonials__stage[data-tm-mode="fade"] .s-testimonials__track {
+    display: flex;
+  }
+  .s-testimonials__stage[data-tm-mode="fade"] .tm-quote {
+    grid-area: auto;
+  }
+}
+
+/* ============================================================
+   Design Showcase — PulseScribe "open the prototype" card.
+   Full PulseScribe case study lives in the Projects section.
+   ============================================================ */
+.s-testimonials__design {
+  margin-top: var(--sp-8);
+}
+
+.tm-proto {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: var(--sp-5);
+  align-items: center;
+  padding: var(--sp-5);
+}
+
+.tm-proto__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.tm-proto__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-heading);
+  color: var(--bone);
+  margin: 0;
+}
+
+.tm-proto__desc {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--bone-soft);
+  margin: 0;
+  max-width: 42ch;
+}
+
+.tm-proto__inline {
+  color: var(--bone);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  transition: color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out);
+}
+.tm-proto__inline:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.tm-proto__btn {
+  margin-top: var(--sp-1);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.tm-proto__btn .icon {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.tm-proto__btn:hover .icon { transform: translateX(4px); }
+
+/* Framed poster (links to the live Figma proto) */
+.tm-proto__frame {
+  display: block;
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.tm-proto__poster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  background: var(--obsidian);
+  border-top: 1px solid var(--line);
+}
+
+.tm-proto__waves {
+  display: block;
+  width: 62%;
+  color: var(--accent);
+}
+
+.tm-proto__wave-svg {
+  display: block;
+  width: 100%;
+  height: 48px;
+  opacity: .85;
+}
+
+.tm-proto__poster-label {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--metal);
+}
+
+@media (max-width: 760px) {
+  .tm-proto {
+    grid-template-columns: 1fr;
+    gap: var(--sp-4);
+    padding: var(--sp-4);
+  }
+  .tm-proto__frame { order: 2; }
+}
