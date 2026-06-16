@@ -1,10 +1,14 @@
 /* ============================================================
-   js/sections/testimonials.js — "In their words".
-   Desktop (tier >= 1): pinned crossfade stage, scroll-driven
-   active index, word-by-word reveal of the active quote, dot
-   pager + keyboard. Tier 0 / reduced / mobile: native scroll-snap
-   carousel (markup already visible) — dots scroll into view.
-   Animates only transform/opacity. No layout thrash.
+   testimonials.js  ::  "In their words" pull-quote stage.
+
+   Desktop (tier >= 1): a pinned crossfade stage. Scroll progress
+   drives the active voice; each quote reveals word-by-word with a
+   masked rise (clip box + inner translate). A running index numeral
+   (01 / 03) updates with the active quote. Dot pager + keyboard.
+   Tier 0 / reduced / mobile: native scroll-snap carousel (markup is
+   already visible); dots scroll the target into view.
+
+   Animates transform/opacity only. No layout thrash.
    ============================================================ */
 
 import { EASE, DUR, STAGGER } from '../motion/tokens.js';
@@ -19,6 +23,9 @@ export function init(ctx) {
   const dots   = Array.from(root.querySelectorAll('[data-tm-dot]'));
   if (!stage || !track || !quotes.length) return;
 
+  const n = quotes.length;
+  const pad2 = (v) => String(v).padStart(2, '0');
+
   /* ---- Avatar fallback: ringed monogram if remote img 404s --- */
   root.querySelectorAll('.tm-quote__avatar img').forEach((img) => {
     const onErr = () => {
@@ -27,11 +34,10 @@ export function init(ctx) {
       const name = (img.getAttribute('alt') || '?').trim();
       const initials = name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
       img.remove();
-      wrap.classList.add('tm-quote__avatar--fallback');
       wrap.style.display = 'flex';
       wrap.style.alignItems = 'center';
       wrap.style.justifyContent = 'center';
-      wrap.style.color = 'var(--metal)';
+      wrap.style.color = 'var(--text-dim)';
       wrap.style.fontFamily = 'var(--font-mono)';
       wrap.style.fontSize = '1rem';
       wrap.textContent = initials;
@@ -40,7 +46,20 @@ export function init(ctx) {
     else img.addEventListener('error', onErr, { once: true });
   });
 
-  /* ---- Dot pager always works (mobile carousel + desktop) ----- */
+  /* ---- Running index numeral (decorative, aria-hidden) -------- */
+  let indexEl = stage.querySelector('.s-testimonials__index');
+  if (!indexEl) {
+    indexEl = document.createElement('span');
+    indexEl.className = 's-testimonials__index';
+    indexEl.setAttribute('aria-hidden', 'true');
+    stage.insertBefore(indexEl, track);
+  }
+  const setIndex = (idx) => {
+    indexEl.innerHTML = `<b>${pad2(idx + 1)}</b> / ${pad2(n)}`;
+  };
+  setIndex(0);
+
+  /* ---- Shared active-state setter (dots + quotes + index) ----- */
   const setActiveState = (idx) => {
     quotes.forEach((q, i) => q.classList.toggle('is-active', i === idx));
     dots.forEach((d, i) => {
@@ -48,23 +67,21 @@ export function init(ctx) {
       d.classList.toggle('is-active', on);
       d.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    setIndex(idx);
   };
 
   /* ============================================================
      TIER 0 / reduced / no-GSAP: native scroll-snap carousel.
-     Markup is fully visible. Dots scroll the target into view.
      ============================================================ */
   if (!ctx || ctx.tier === 0 || ctx.reduced || !ctx.gsap || !ctx.ScrollTrigger) {
+    indexEl.style.display = 'none';
     dots.forEach((dot, i) => {
       dot.addEventListener('click', () => {
         const target = quotes[i];
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }
+        if (target) target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         setActiveState(i);
       });
     });
-    // Reflect scroll position back into the dots on mobile swipe.
     let raf = 0;
     track.addEventListener('scroll', () => {
       if (raf) return;
@@ -84,43 +101,43 @@ export function init(ctx) {
   }
 
   /* ============================================================
-     TIER >= 1: pinned crossfade stage with scroll-driven index
-     and word-by-word reveal of the active quote.
+     TIER >= 1: pinned crossfade stage, scroll-driven index, and a
+     masked word-by-word reveal of the active quote.
      ============================================================ */
   const { gsap, ScrollTrigger } = ctx;
   const mm = gsap.matchMedia();
 
-  // Only run the pinned/fade enhancement on wider viewports; on
-  // narrow viewports the CSS scroll-snap carousel handles it.
   mm.add('(min-width: 761px)', () => {
     stage.setAttribute('data-tm-mode', 'fade');
 
-    // Pre-split each quote into word spans (preserve spacing).
+    // Wrap each word in a clip box (.tm-word) with an inner span that
+    // translates. Preserve the original whitespace between words.
     const wordSets = quotes.map((q) => {
       const p = q.querySelector('[data-tm-text]');
-      if (!p || p.dataset.tmSplit === '1') {
-        return p ? Array.from(p.querySelectorAll('.tm-word')) : [];
-      }
+      if (!p) return [];
+      if (p.dataset.tmSplit === '1') return Array.from(p.querySelectorAll('.tm-word > span'));
+
       const text = p.textContent;
       p.textContent = '';
       const frag = document.createDocumentFragment();
-      const parts = text.split(/(\s+)/); // keep whitespace tokens
-      const words = [];
-      parts.forEach((part) => {
+      const inners = [];
+      text.split(/(\s+)/).forEach((part) => {
         if (!part) return;
         if (/^\s+$/.test(part)) {
           frag.appendChild(document.createTextNode(part));
         } else {
-          const span = document.createElement('span');
-          span.className = 'tm-word';
-          span.textContent = part;
-          frag.appendChild(span);
-          words.push(span);
+          const box = document.createElement('span');
+          box.className = 'tm-word';
+          const inner = document.createElement('span');
+          inner.textContent = part;
+          box.appendChild(inner);
+          frag.appendChild(box);
+          inners.push(inner);
         }
       });
       p.appendChild(frag);
       p.dataset.tmSplit = '1';
-      return words;
+      return inners;
     });
 
     let current = -1;
@@ -129,30 +146,24 @@ export function init(ctx) {
     const showQuote = (idx) => {
       if (idx === current) return;
       const words = wordSets[idx] || [];
-      // hide all non-active word sets (so re-entry replays cleanly)
-      wordSets.forEach((set, i) => {
-        if (i !== idx) gsap.set(set, { opacity: 0, y: 0 });
-      });
+      // park other word-sets below their clip so re-entry replays clean
+      wordSets.forEach((set, i) => { if (i !== idx) gsap.set(set, { yPercent: 110 }); });
       setActiveState(idx);
       current = idx;
 
       if (revealTween) revealTween.kill();
-      gsap.set(words, { opacity: 0.12, y: '0.35em' });
+      gsap.set(words, { yPercent: 110 });
       revealTween = gsap.to(words, {
-        opacity: 1,
-        y: '0em',
-        duration: DUR.base,
+        yPercent: 0,
+        duration: DUR.slow,
         ease: EASE.out,
         stagger: STAGGER.tight,
         overwrite: true,
       });
     };
 
-    // Initial paint of the first quote.
     showQuote(0);
 
-    // Pin the stage and map scroll progress -> active index.
-    const n = quotes.length;
     const st = ScrollTrigger.create({
       trigger: stage,
       start: 'center center',
@@ -166,38 +177,23 @@ export function init(ctx) {
       },
     });
 
-    // Dots: clicking scrolls to the slice of the pin that shows quote i.
-    dots.forEach((dot, i) => {
-      dot.addEventListener('click', () => {
-        const start = st.start;
-        const end = st.end;
-        const target = start + ((i + 0.5) / n) * (end - start);
-        if (ctx.lenis && typeof ctx.lenis.scrollTo === 'function') {
-          ctx.lenis.scrollTo(target);
-        } else {
-          window.scrollTo({ top: target, behavior: 'smooth' });
-        }
-      });
+    // Dots scroll to the slice of the pin that shows quote i.
+    const dotHandlers = dots.map((dot, i) => {
+      const handler = () => {
+        const target = st.start + ((i + 0.5) / n) * (st.end - st.start);
+        window.scrollTo({ top: target, behavior: 'smooth' });
+      };
+      dot.addEventListener('click', handler);
+      return [dot, handler];
     });
 
     return () => {
       if (revealTween) revealTween.kill();
       st.kill();
+      dotHandlers.forEach(([dot, handler]) => dot.removeEventListener('click', handler));
       stage.removeAttribute('data-tm-mode');
+      wordSets.forEach((set) => gsap.set(set, { clearProps: 'transform' }));
       current = -1;
     };
   });
-
-  /* ---- Design card: arrow nudge + region distortion on enter -- */
-  const protoFrame = root.querySelector('.tm-proto__frame');
-  if (protoFrame && window.__aurora) {
-    ScrollTrigger.create({
-      trigger: protoFrame,
-      start: 'top 80%',
-      once: true,
-      onEnter: () => {
-        try { window.__aurora?.distortRegion?.(protoFrame.getBoundingClientRect()); } catch (_) {}
-      },
-    });
-  }
 }

@@ -1,7 +1,12 @@
 /* ============================================================
-   css/sections/strips.css — Featured-in reel · Stats odometer ·
-   Trusted-companies marquee. All selectors scoped under .s-strips.
-   Tokens only; no blur/glow/rainbow/emoji.
+   strips.css  ::  Featured-in reel . Stats (editorial numerals) .
+   Trusted marquee. All selectors scoped under .s-strips.
+   Tokens only; no blur/glow/rainbow/emoji/em-dash.
+
+   The dark band that opens the page after the white hero. Three
+   stacked beats separated by heavy ink rules: an editorial credit
+   reel, a row of oversized count-up numerals, and a velocity-aware
+   logo marquee.
    ============================================================ */
 
 .s-strips {
@@ -13,41 +18,53 @@
 .s-strips .container {
   display: flex;
   flex-direction: column;
-  gap: clamp(var(--sp-6), 8vw, var(--sp-8));
+  gap: clamp(var(--sp-5), 7vw, var(--sp-7));
 }
 
-/* ---------- shared edge-fade mask for marquee viewports ---------- */
+/* Heavy editorial separators between the three beats */
+.s-strips .container > * + * {
+  position: relative;
+}
+.s-strips .container > * + *::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * clamp(var(--sp-5), 7vw, var(--sp-7)) / 2);
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line-soft);
+}
+
+/* shared edge-fade mask for marquee viewports */
 .strips-featured__viewport,
 .strips-trusted__viewport {
   position: relative;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
-          mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+          mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
 }
 
 /* ============================================================
-   1. FEATURED-IN — editorial credit reel
+   1. FEATURED-IN  ::  editorial credit reel
    ============================================================ */
 .strips-featured {
   display: grid;
   grid-template-columns: max-content 1fr;
   align-items: center;
-  gap: var(--sp-4);
-  padding-block: var(--sp-3);
-  border-block: 1px solid var(--line);
+  gap: clamp(var(--sp-3), 4vw, var(--sp-5));
 }
 
 .strips-featured__label {
   font-size: var(--fs-eyebrow);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--metal);
+  color: var(--text-dim);
   white-space: nowrap;
 }
 
 .strips-featured__track {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: clamp(var(--sp-4), 5vw, var(--sp-6));
   width: max-content;
   margin: 0;
@@ -59,7 +76,7 @@
 .fi-credit {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.6em;
+  gap: 0.55em;
   white-space: nowrap;
 }
 
@@ -67,28 +84,27 @@
   font-size: var(--fs-small);
   color: var(--accent);
   letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
 .fi-credit__name {
-  font-family: var(--font-mono);
-  font-size: var(--fs-small);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--bone-soft);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 0.9rem + 0.7vw, 1.55rem);
+  letter-spacing: -0.01em;
+  color: var(--text-soft);
   transition: color var(--dur-base) var(--ease-out);
 }
 
 .fi-credit:hover .fi-credit__name {
-  color: var(--bone);
+  color: var(--text);
 }
 
 /* ============================================================
-   2. STATS — pinned odometer count-up
+   2. STATS  ::  oversized editorial numerals, count-up
+   Left-aligned baseline grid. Display font, heavy weight, strong
+   size contrast against the labels. NOT a centered SaaS metric row.
    ============================================================ */
-.strips-stats__pin {
-  border-block: 1px solid var(--line);
-}
-
 .strips-stats__grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -100,17 +116,20 @@
 .stat {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  text-align: left;
   gap: var(--sp-2);
-  padding: clamp(var(--sp-5), 6vw, var(--sp-7)) var(--sp-3);
+  padding: clamp(var(--sp-3), 3vw, var(--sp-5)) clamp(var(--sp-3), 3vw, var(--sp-5));
+  padding-left: 0;
   position: relative;
 }
+.stat:not(:first-child) { padding-left: clamp(var(--sp-3), 3vw, var(--sp-5)); }
 
+/* hairline between columns */
 .stat + .stat::before {
   content: "";
   position: absolute;
-  inset-block: 22%;
+  inset-block: 0.4em 0.9em;
   inset-inline-start: 0;
   width: 1px;
   background: var(--line);
@@ -118,30 +137,36 @@
 
 .stat__value {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.04em;
-  line-height: 1;
+  align-items: flex-start;
+  gap: 0.02em;
+  line-height: 0.9;
 }
 
 .stat__num {
-  font-size: clamp(2.4rem, 5.5vw, var(--fs-h2));
-  font-weight: 500;
-  color: var(--metal);
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 1.6rem + 6vw, 6rem);
+  font-weight: 800;
+  color: var(--text);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
 }
 
 .stat__suffix {
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 0.9rem + 2.4vw, 2.6rem);
+  font-weight: 800;
   color: var(--accent);
+  line-height: 1;
+  align-self: flex-start;
+  margin-top: 0.12em;
 }
 
-/* baseline draw rule under each number */
+/* baseline draw rule under each number (animates scaleX) */
 .stat__rule {
   display: block;
-  width: clamp(28px, 5vw, 48px);
-  height: 1px;
+  width: clamp(36px, 6vw, 64px);
+  height: 2px;
   background: var(--accent);
   transform: scaleX(0);
   transform-origin: left center;
@@ -149,13 +174,14 @@
 
 .stat__label {
   font-size: var(--fs-eyebrow);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--bone-soft);
+  color: var(--text-soft);
+  max-width: 16ch;
 }
 
 /* ============================================================
-   3. TRUSTED — grayscale logo marquee
+   3. TRUSTED  ::  grayscale logo marquee
    ============================================================ */
 .strips-trusted {
   display: flex;
@@ -165,10 +191,9 @@
 
 .strips-trusted__label {
   font-size: var(--fs-eyebrow);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--metal);
-  text-align: center;
+  color: var(--text-dim);
 }
 
 .strips-trusted__track {
@@ -193,9 +218,10 @@
 .tc-logo img {
   height: 100%;
   width: auto;
-  max-width: 160px;
+  max-width: 170px;
   object-fit: contain;
-  filter: grayscale(1) brightness(0) invert(0.62);
+  /* near-white wash on the dark band; full color on hover */
+  filter: grayscale(1) brightness(0) invert(0.66);
   opacity: 0.55;
   transition: filter var(--dur-base) var(--ease-out),
               opacity var(--dur-base) var(--ease-out);
@@ -207,15 +233,19 @@
 }
 
 /* ============================================================
-   Reduced motion / Tier 0 — marquees static, numbers final
+   Reduced motion / Tier 0  ::  marquees static, numbers final
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
   .strips-featured__track,
   .strips-trusted__track {
     flex-wrap: wrap;
     width: auto;
-    justify-content: center;
   }
+  .strips-trusted__track { justify-content: flex-start; }
+  /* when the reel wraps to multiple static rows, top-align the
+     "AS SEEN IN" label with the first row instead of floating it
+     in the vertical center of the stacked block */
+  .strips-featured { align-items: start; }
   .stat__rule { transform: scaleX(1); }
 }
 
@@ -223,28 +253,31 @@ html[data-tier="0"] .strips-featured__track,
 html[data-tier="0"] .strips-trusted__track {
   flex-wrap: wrap;
   width: auto;
-  justify-content: center;
 }
+html[data-tier="0"] .strips-featured { align-items: start; }
 html[data-tier="0"] .stat__rule { transform: scaleX(1); }
 
 /* ---------- responsive ---------- */
+@media (max-width: 860px) {
+  .strips-stats__grid { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(3),
+  .stat:nth-child(4) {
+    border-top: 1px solid var(--line);
+    padding-top: var(--sp-4);
+  }
+  /* only keep the vertical rule between the two columns of each row */
+  .stat:nth-child(even)::before { content: ""; }
+  .stat:nth-child(odd) + .stat::before { content: ""; }
+}
+
 @media (max-width: 720px) {
   .strips-featured {
     grid-template-columns: 1fr;
     gap: var(--sp-2);
   }
-  .strips-stats__grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  /* vertical divider only between columns (odd children) */
-  .stat:nth-child(odd) + .stat::before {
-    content: "";
-  }
-  .stat:nth-child(even) + .stat::before {
-    content: none;
-  }
-  .stat:nth-child(3),
-  .stat:nth-child(4) {
-    border-top: 1px solid var(--line);
-  }
+}
+
+@media (max-width: 520px) {
+  .strips-stats__grid { grid-template-columns: 1fr 1fr; }
+  .stat__num { font-size: clamp(2.4rem, 9vw, 3.4rem); }
 }

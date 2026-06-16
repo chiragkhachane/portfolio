@@ -1,19 +1,23 @@
 /* ============================================================
-   experience.css — 7-role timeline with lime progress filament.
-   All selectors scoped under .s-exp.
+   experience.css — 7-role flowing timeline on the BLACK feature
+   band. A signal-red progress filament draws with scroll; nodes
+   ignite as the draw-head passes; cards slide in alternating L/R.
+   Scoped under .s-exp. Tokens/aliases only (this section root is
+   data-theme="dark", so aliases resolve to the dark palette).
    ============================================================ */
 
-.s-exp {
-  position: relative;
-}
+.s-exp { position: relative; }
 
 .s-exp .section-head {
-  margin-bottom: clamp(var(--sp-5), 6vw, var(--sp-7));
+  margin-bottom: clamp(var(--sp-6), 7vw, var(--sp-8));
 }
+.s-exp .section-title { font-size: var(--fs-display); }
 
 /* --- Timeline shell --- */
 .s-exp .exp-timeline {
   position: relative;
+  max-width: 1200px;
+  margin-inline: auto;
 }
 
 .s-exp .exp-list {
@@ -50,41 +54,41 @@
   stroke-width: 4;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 6px var(--accent-glow, rgba(230, 57, 70, 0.5)));
 }
 
 /* --- Rows --- */
 .s-exp .exp-row {
   position: relative;
   /* mobile/default: card to the right of the left rail */
-  padding-left: calc(var(--sp-4) + 12px);
+  padding-left: calc(var(--sp-5) + 12px);
   padding-bottom: clamp(var(--sp-4), 5vw, var(--sp-6));
   z-index: 1;
 }
-.s-exp .exp-row:last-child {
-  padding-bottom: 0;
-}
+.s-exp .exp-row:last-child { padding-bottom: 0; }
 
 /* --- Node dot --- */
 .s-exp .exp-node {
   position: absolute;
   top: 6px;
-  left: 5px;
-  width: 16px;
-  height: 16px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: var(--obsidian-high);
+  background: var(--surface-3);
   border: 2px solid var(--line);
   z-index: 2;
+  transition: background var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out);
 }
 
-/* The lit/ignited state (toggled by JS, or forced on tier 0) */
+/* lit/ignited (toggled by JS, or forced on tier 0) */
 .s-exp .exp-node.is-lit {
   background: var(--accent);
   border-color: var(--accent);
 }
 
-/* Ping ring for current roles — pure CSS keyframe, slow infinite.
-   Only animates on lit current nodes; transform/opacity only. */
+/* Ping ring for current roles — pure CSS keyframe. */
 .s-exp .exp-row[data-exp-current] .exp-node.is-lit::after {
   content: "";
   position: absolute;
@@ -96,13 +100,23 @@
 
 @keyframes exp-ping {
   0%   { transform: scale(1);   opacity: 0.7; }
-  70%  { transform: scale(2.4); opacity: 0; }
-  100% { transform: scale(2.4); opacity: 0; }
+  70%  { transform: scale(2.6); opacity: 0; }
+  100% { transform: scale(2.6); opacity: 0; }
 }
 
-/* --- Card --- */
+/* --- Card: borderless editorial panel, hairline framed --- */
 .s-exp .exp-card {
-  padding: clamp(var(--sp-3), 3vw, var(--sp-4));
+  position: relative;
+  padding: clamp(var(--sp-4), 3vw, var(--sp-5));
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  transition: border-color var(--dur-base) var(--ease-out),
+              transform var(--dur-base) var(--ease-out);
+}
+.s-exp .exp-card:hover {
+  border-color: var(--text-dim);
+  transform: translateY(-3px);
 }
 
 .s-exp .exp-card__head {
@@ -110,18 +124,18 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
-  margin-bottom: var(--sp-2);
+  margin-bottom: var(--sp-3);
 }
 
 .s-exp .exp-card__logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--r-sm);
   border: 1px solid var(--line);
-  background: var(--obsidian);
+  background: var(--surface-3);
   overflow: hidden;
   flex: none;
 }
@@ -129,7 +143,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 5px;
+  padding: 6px;
 }
 
 .s-exp .exp-card__id {
@@ -138,43 +152,44 @@
   gap: var(--sp-2);
 }
 
-.s-exp .exp-card__num {
-  color: var(--accent);
-  font-size: var(--fs-small);
-  letter-spacing: .06em;
-}
-
 .s-exp .exp-card__badge {
   text-transform: uppercase;
   letter-spacing: .14em;
   font-size: var(--fs-eyebrow);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-pill);
+  padding: 3px 10px;
 }
 
 .s-exp .exp-card__role {
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: var(--fs-h3);
   line-height: var(--lh-heading);
-  color: var(--bone);
+  letter-spacing: -0.01em;
+  color: var(--text);
   margin: 0 0 var(--sp-1);
 }
 
 .s-exp .exp-card__company {
-  color: var(--bone-soft);
+  color: var(--text);
   font-size: var(--fs-small);
   margin: 0;
 }
 
 .s-exp .exp-card__dates {
-  color: var(--bone-dim);
+  color: var(--text-dim);
   font-size: var(--fs-eyebrow);
   letter-spacing: .08em;
-  margin: 2px 0 var(--sp-2);
+  margin: 4px 0 var(--sp-3);
 }
 
 .s-exp .exp-card__desc {
-  color: var(--bone-soft);
+  color: var(--text-soft);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
-  margin: 0 0 var(--sp-2);
+  margin: 0 0 var(--sp-3);
 }
 
 .s-exp .exp-card__bullets {
@@ -182,12 +197,12 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 6px;
+  gap: 7px;
 }
 .s-exp .exp-card__bullets li {
   position: relative;
   padding-left: var(--sp-3);
-  color: var(--bone-soft);
+  color: var(--text-soft);
   font-size: var(--fs-small);
   line-height: var(--lh-body);
 }
@@ -195,7 +210,7 @@
   content: "";
   position: absolute;
   left: 0;
-  top: 0.6em;
+  top: 0.62em;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -224,21 +239,29 @@
   }
 
   .s-exp .exp-card {
-    width: calc(50% - clamp(var(--sp-4), 4vw, var(--sp-6)));
+    width: calc(50% - clamp(var(--sp-5), 4vw, var(--sp-7)));
   }
 
-  .s-exp .exp-row--left {
-    justify-content: flex-start;
+  .s-exp .exp-row--left { justify-content: flex-start; }
+  .s-exp .exp-row--right { justify-content: flex-end; }
+
+  /* a hairline connector from the spine to each card */
+  .s-exp .exp-card::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    width: clamp(var(--sp-4), 3.4vw, var(--sp-6));
+    height: 1px;
+    background: var(--line);
   }
-  .s-exp .exp-row--right {
-    justify-content: flex-end;
-  }
+  .s-exp .exp-row--left .exp-card::before { right: calc(-1 * clamp(var(--sp-4), 3.4vw, var(--sp-6))); }
+  .s-exp .exp-row--right .exp-card::before { left: calc(-1 * clamp(var(--sp-4), 3.4vw, var(--sp-6))); }
 }
 
 /* ============================================================
-   Pre-reveal hidden states for cards (JS-driven enhance).
-   Only applied when [data-exp-anim] is set on the timeline root
-   by JS, so tier 0 / reduced-motion never hide content.
+   Pre-reveal hidden states (JS-driven enhance). Only applied
+   when [data-exp-anim] is set on the timeline root by JS, so
+   tier 0 / reduced-motion never hide content.
    ============================================================ */
 .s-exp .exp-timeline[data-exp-anim] .exp-card {
   opacity: 0;
@@ -246,15 +269,15 @@
 }
 @media (min-width: 901px) {
   .s-exp .exp-timeline[data-exp-anim] .exp-row--left .exp-card {
-    transform: translateX(-32px);
+    transform: translateX(-36px);
   }
   .s-exp .exp-timeline[data-exp-anim] .exp-row--right .exp-card {
-    transform: translateX(32px);
+    transform: translateX(36px);
   }
 }
 @media (max-width: 900px) {
   .s-exp .exp-timeline[data-exp-anim] .exp-card {
-    transform: translateY(28px);
+    transform: translateY(30px);
   }
 }
 
@@ -265,3 +288,16 @@
     opacity: 0;
   }
 }
+
+/* ---- Section 3D artifact (wireframe icosahedron) sits behind content ---- */
+.s-exp { position: relative; overflow: hidden; }
+.s-exp > .artifact-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .9;
+}
+.s-exp > .container { position: relative; z-index: 1; }

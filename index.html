@@ -11,21 +11,21 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="theme-color" content="#08080A">
+    <meta name="theme-color" content="#FFFFFF">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://chiragkhachane.com">
     <meta property="og:title" content="Chirag Khachane, AI Product Leader & Founder">
     <meta property="og:description" content="Production GenAI, HIPAA-compliant healthcare agents, and 0-to-1 products. Founder of Vantrexia, founding PM at MyTreks.ai.">
-    <meta property="og:image" content="https://chiragkhachane.com/Chirag_Profile_Pic.png">
+    <meta property="og:image" content="https://chiragkhachane.com/Chirag_Profile_Pic-clean.png">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://chiragkhachane.com">
     <meta name="twitter:title" content="Chirag Khachane, AI Product Leader & Founder">
     <meta name="twitter:description" content="Production GenAI, HIPAA-compliant healthcare agents, and 0-to-1 products. Founder of Vantrexia, founding PM at MyTreks.ai.">
-    <meta name="twitter:image" content="https://chiragkhachane.com/Chirag_Profile_Pic.png">
+    <meta name="twitter:image" content="https://chiragkhachane.com/Chirag_Profile_Pic-clean.png">
 
     <link rel="canonical" href="https://chiragkhachane.com">
 
@@ -41,8 +41,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Expanded:wght@600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- Hero image preload (LCP) -->
-    <link rel="preload" href="Chirag_Profile_Pic.png" as="image" fetchpriority="high">
+    <!-- Hero portrait cutout preload (LCP) -->
+    <link rel="preload" href="Chirag_Profile_BG_removed-clean.png" as="image" fetchpriority="high">
 
     <!-- Resource hints for module CDN -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -74,21 +74,21 @@
     </script>
 
     <!-- Stylesheets (cascade: tokens -> base -> components -> sections, hero last) -->
-    <link rel="stylesheet" href="css/tokens.css?v=3">
-    <link rel="stylesheet" href="css/base.css?v=3">
-    <link rel="stylesheet" href="css/components.css?v=3">
-    <link rel="stylesheet" href="css/sections/nav.css?v=3">
-    <link rel="stylesheet" href="css/sections/strips.css?v=3">
-    <link rel="stylesheet" href="css/sections/about.css?v=3">
-    <link rel="stylesheet" href="css/sections/experience.css?v=3">
-    <link rel="stylesheet" href="css/sections/projects.css?v=3">
-    <link rel="stylesheet" href="css/sections/testimonials.css?v=3">
-    <link rel="stylesheet" href="css/sections/contact.css?v=3">
-    <link rel="stylesheet" href="css/sections/footer.css?v=3">
-    <link rel="stylesheet" href="css/sections/hero.css?v=3">
+    <link rel="stylesheet" href="css/tokens.css?v=4">
+    <link rel="stylesheet" href="css/base.css?v=4">
+    <link rel="stylesheet" href="css/components.css?v=4">
+    <link rel="stylesheet" href="css/sections/nav.css?v=4">
+    <link rel="stylesheet" href="css/sections/strips.css?v=4">
+    <link rel="stylesheet" href="css/sections/about.css?v=4">
+    <link rel="stylesheet" href="css/sections/experience.css?v=4">
+    <link rel="stylesheet" href="css/sections/projects.css?v=4">
+    <link rel="stylesheet" href="css/sections/testimonials.css?v=4">
+    <link rel="stylesheet" href="css/sections/contact.css?v=4">
+    <link rel="stylesheet" href="css/sections/footer.css?v=4">
+    <link rel="stylesheet" href="css/sections/hero.css?v=4">
 
     <!-- App entry -->
-    <script type="module" src="js/main.js?v=4"></script>
+    <script type="module" src="js/main.js?v=5"></script>
 
     <!-- JSON-LD Person -->
     <script type="application/ld+json">
@@ -97,7 +97,7 @@
       "@type": "Person",
       "name": "Chirag Khachane",
       "url": "https://chiragkhachane.com",
-      "image": "https://chiragkhachane.com/Chirag_Profile_Pic.png",
+      "image": "https://chiragkhachane.com/Chirag_Profile_Pic-clean.png",
       "jobTitle": "AI Product Leader and Solutions Architect",
       "description": "AI Product Leader and founder shipping production GenAI: HIPAA-compliant healthcare agents, LLM risk engines, and 0-to-1 products.",
       "email": "chiragkhachane.ck71@gmail.com",
@@ -135,12 +135,10 @@
         <div class="loader-text">Loading</div>
     </div>
 
-    <!-- WebGL aurora canvas (tier >= 1 mounts a scene here) -->
+    <!-- Site-wide subtle WebGL layer (tier >= 1 mounts a scene here) -->
     <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
-    <!-- Custom cursor (tier 1 / fine pointer only) -->
-    <div class="cursor-ring" aria-hidden="true"></div>
-    <div class="cursor-dot" aria-hidden="true"></div>
+    <!-- Native cursor only. The custom cursor was removed by direction. -->
 
     <!-- ============================================================
          Inline SVG icon sprite (hidden). 24px grid, 1.5px stroke,
@@ -186,7 +184,7 @@
          NAVIGATION
          ============================================================ -->
     <!-- SECTION:nav -->
-    <nav class="s-nav" data-theme="dark" aria-label="Primary">
+    <nav class="s-nav" aria-label="Primary">
       <div class="s-nav__inner container">
         <a class="s-nav__brand" href="#home" aria-label="Chirag Khachane, home">
           <span class="s-nav__monogram" aria-hidden="true">
@@ -249,33 +247,46 @@
     <!-- /SECTION:nav -->
 
     <main>
-        <!-- HERO -->
+        <!-- HERO: restored 3-column layout (the signature):
+             LEFT  status + big headline
+             CENTER transparent portrait cutout, large, with a hero-local
+                    WebGL canvas mounted BEHIND it (tier >= 1)
+             RIGHT intro paragraph + CTAs (Hire me / Resume / LinkedIn)
+             Full-bleed white section. -->
         <!-- SECTION:hero -->
         <section class="section s-hero" id="home">
-          <div class="s-hero__inner">
+          <!-- hero-local 3D mount: sits behind the portrait cutout, in front of
+               the site-wide #bg-canvas. The world agent owns what renders here. -->
+          <canvas class="hero-canvas" data-hero3d aria-hidden="true"></canvas>
 
-            <header class="s-hero__meta">
-              <span class="s-hero__name">Chirag Khachane</span>
-              <span class="s-hero__role">AI Product Leader &amp; Founder</span>
-              <span class="s-hero__status"><span class="s-hero__dot" aria-hidden="true"></span>Open to AI product roles</span>
-            </header>
+          <div class="s-hero__grid">
 
-            <h1 class="s-hero__headline">
-              <span class="s-hero__line">I build <em class="accent-word">AI</em> products</span>
-              <span class="s-hero__line">that ship and</span>
-              <span class="s-hero__line">pay for themselves.</span>
-            </h1>
+            <!-- LEFT: status + headline -->
+            <div class="s-hero__left">
+              <span class="s-hero__status">
+                <span class="s-hero__dot" aria-hidden="true"></span>
+                Open to AI product roles
+              </span>
 
+              <h1 class="s-hero__headline">
+                <span class="s-hero__line">I build <span class="scramble accent-word" data-text="AI">AI</span> products</span>
+                <span class="s-hero__line">that ship and</span>
+                <span class="s-hero__line">pay for themselves.</span>
+              </h1>
+            </div>
+
+            <!-- CENTER: portrait cutout (transparent PNG) -->
             <figure class="s-hero__photo">
               <img
                 class="s-hero__photo-img"
-                src="Chirag_Profile_Pic.png"
+                src="Chirag_Profile_BG_removed-clean.png"
                 alt="Chirag Khachane, AI product leader and founder"
                 width="1024" height="1024"
                 fetchpriority="high" decoding="async">
             </figure>
 
-            <div class="s-hero__intro">
+            <!-- RIGHT: intro + CTAs -->
+            <div class="s-hero__right">
               <p class="s-hero__lead">AI Product Leader and Solutions Architect. I take GenAI from prototype to production: HIPAA-compliant healthcare agents, risk-prediction engines, and 0&#8594;1 products for Fortune 500s and startups.</p>
               <div class="s-hero__cta">
                 <a
@@ -303,12 +314,13 @@
               </div>
             </div>
 
-            <a class="s-hero__scroll" href="#about" aria-label="Scroll to selected work">
-              <span>Selected work</span>
-              <svg class="icon s-hero__scroll-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
-            </a>
-
           </div>
+
+          <!-- scroll cue -->
+          <a class="s-hero__scroll" href="#about" aria-label="See the work">
+            <span>See the work</span>
+            <svg class="icon s-hero__scroll-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
         </section>
         <!-- /SECTION:hero -->
 
@@ -399,7 +411,7 @@
 
         <!-- ABOUT (about + why-me + key highlights + skills) -->
         <!-- SECTION:about -->
-        <section class="section s-about" data-theme="dark" id="about">
+        <section class="section s-about" id="about">
           <div class="container">
 
             <!-- Section head -->
@@ -544,6 +556,7 @@
         <!-- EXPERIENCE -->
         <!-- SECTION:experience -->
         <section class="section s-exp" data-theme="dark" id="experience">
+          <canvas class="artifact-canvas" data-artifact3d data-artifact-theme="dark" aria-hidden="true"></canvas>
           <div class="container">
             <div class="section-head" data-reveal="up">
               <h2 class="section-title">Experience</h2>
@@ -728,7 +741,7 @@
 
         <!-- PROJECTS (operating theatre + design showcase) -->
         <!-- SECTION:projects -->
-        <section class="section s-projects" data-theme="dark" id="projects">
+        <section class="section s-projects" id="projects">
           <div class="container">
 
             <div class="section-head s-projects__head" data-reveal="up">
@@ -1290,7 +1303,7 @@
 
         <!-- CONTACT -->
         <!-- SECTION:contact -->
-        <section class="section s-contact" data-theme="dark" id="contact">
+        <section class="section s-contact" id="contact">
           <div class="container s-contact__grid">
 
             <div class="s-contact__lead" data-reveal="up">

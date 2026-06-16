@@ -28,8 +28,8 @@ html, body {
   text-rendering: optimizeLegibility;
 }
 
-/* Smooth native scroll only when the user has no preference.
-   Lenis handles smoothing on tier>=1; this is the tier-0 baseline. */
+/* Native scroll only (no smooth-scroll library). Soft scroll-behavior for
+   in-page anchor jumps when the user has no motion preference. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
@@ -105,18 +105,36 @@ h1, h2, h3, h4 { text-wrap: balance; }
 .mono { font-family: var(--font-mono); }
 .serif { font-family: var(--font-display); }
 
-/* ---------- Layout primitives ---------- */
+/* ---------- Layout primitives ----------
+   Full-bleed system: .container spans the full screen width with generous
+   fluid gutters. The old 1320px cap is gone — sections breathe edge to edge.
+   Only long-form text columns get a readable cap via .measure. */
 .container {
   width: 100%;
-  max-width: var(--container-max);
+  max-width: var(--container-wide);   /* full-bleed (100%) */
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, .5rem + 3vw, 2rem);
+  padding-inline: var(--gutter);
+}
+
+/* Readable text column. Apply to long-form prose blocks ONLY (not whole
+   sections). Pairs with the full-bleed .container. */
+.measure {
+  max-width: var(--measure);
 }
 
 .section {
   padding-block: var(--section-pad-y);
   position: relative;
   z-index: var(--z-content);
+}
+
+/* Dark feature sections actually paint their surface + text. Any element
+   carrying data-theme="dark" (a <section>, <nav>, <footer> ...) gets the
+   black ground + near-white ink. Tokens.css flips the aliases; this applies
+   them. White (default) sections inherit the page background. */
+[data-theme="dark"] {
+  background: var(--bg);
+  color: var(--text);
 }
 
 /* Hero must allow the aurora canvas to show through.
@@ -167,9 +185,19 @@ body::after {
 }
 
 /* ---------- Background canvas ----------
-   Swiss direction drops the WebGL aurora (it was the AI tell). The canvas
-   stays in the DOM but is not rendered to; the page background is solid. */
-#bg-canvas { display: none; }
+   Site-wide subtle WebGL layer (tier >= 1). Fixed behind all content,
+   non-interactive. The hero mounts its own dedicated canvas (.hero-canvas)
+   in front of this one but behind the portrait cutout. On tier 0 / reduced
+   motion nothing renders here and the solid page background shows through. */
+#bg-canvas {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-canvas);
+  pointer-events: none;
+}
 
 /* ---------- Custom scrollbar ---------- */
 html {
@@ -235,35 +263,9 @@ html {
   text-align: center;
 }
 
-/* ---------- Custom cursor (desktop / tier 1 only) ---------- */
-.cursor-ring,
-.cursor-dot {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: var(--z-cursor);
-  pointer-events: none;
-  border-radius: 50%;
-  mix-blend-mode: difference;
-  opacity: 0;
-  will-change: transform;
-}
-.cursor-ring {
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border: 1.5px solid var(--bone);
-}
-.cursor-dot {
-  width: 5px;
-  height: 5px;
-  margin: -2.5px 0 0 -2.5px;
-  background: var(--bone);
-}
-html[data-cursor="on"] .cursor-ring,
-html[data-cursor="on"] .cursor-dot { opacity: 1; }
-/* Hide native cursor only when custom cursor is active */
-html[data-cursor="on"], html[data-cursor="on"] * { cursor: none; }
+/* Custom cursor removed by direction: native cursor only. No .cursor-ring /
+   .cursor-dot styles, no html[data-cursor]{cursor:none}. Magnetic targets
+   keep the native pointer. */
 
 /* Inline SVG sprite source is hidden but referenceable */
 .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }

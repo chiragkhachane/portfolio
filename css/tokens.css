@@ -1,41 +1,67 @@
 /* ============================================================
-   tokens.css — "Grid" design system (Swiss / International Typographic Style)
-   Off-white + ink + ONE decisive accent (signal red, Müller-Brockmann lineage).
-   OKLCH throughout. Token NAMES preserved from prior system so section CSS
-   keeps resolving; values + fonts are the new light Swiss language.
+   tokens.css — Editorial high-contrast system.
+   WHITE base (near-white surfaces) with BLACK feature sections mixed in
+   for editorial rhythm. ONE restrained accent: signal red, used sparingly.
+   OKLCH throughout.
+
+   Two themes:
+     :root (default)         -> LIGHT surface (white page, near-black ink)
+     [data-theme="dark"]     -> DARK feature section (#0A0A0A, near-white text)
+   Sections flip by setting data-theme="dark" on the section root. Every
+   semantic alias (--surface / --text / --text-soft / --line ...) re-binds
+   inside the dark block, so component + section CSS that references the
+   aliases automatically inverts. Legacy token NAMES are preserved (--bone,
+   --obsidian, etc.) so existing section CSS keeps resolving; they now map to
+   the active theme.
    ============================================================ */
 
 :root {
-  /* ---- Color: surfaces (page -> raised). True neutral off-white, NOT cream. ---- */
-  --bg:             oklch(98.6% 0 0);   /* page: near-white, chroma 0 (no warm tint) */
-  --obsidian:       oklch(98.6% 0 0);   /* legacy name -> page base */
-  --obsidian-raise: oklch(100% 0 0);    /* legacy name -> white raised surface */
-  --obsidian-high:  oklch(96.4% 0 0);   /* legacy name -> faint gray block */
+  /* ===========================================================
+     LIGHT THEME (default) — white page, near-black ink
+     =========================================================== */
 
-  /* ---- Color: hairlines (the Swiss rule) ---- */
+  /* ---- Raw palette (theme-independent reference values) ---- */
+  --c-white:    oklch(99% 0 0);     /* page base, near-white, neutral (no warm cream) */
+  --c-paper:    oklch(100% 0 0);    /* pure white raised surface */
+  --c-mist:     oklch(96.5% 0 0);   /* faint gray block */
+  --c-ink:      oklch(18% 0 0);     /* near-black #0F0F0F-ish primary ink */
+  --c-black:    oklch(12% 0 0);     /* #0A0A0A dark-section base */
+  --c-black-2:  oklch(16% 0 0);     /* raised surface on black */
+  --c-black-3:  oklch(20% 0 0);     /* higher surface on black */
+
+  /* ---- Accent: signal red. The only chroma on the page. ---- */
+  --accent:        oklch(58% 0.218 27);   /* signal red */
+  --accent-press:  oklch(50% 0.20 27);    /* darker: white text clears AA */
+  --accent-glow:   color-mix(in oklch, var(--accent) 16%, transparent);
+  --accent-ink:    oklch(99% 0 0);         /* text on the red fill */
+
+  /* ---- Surfaces (page -> raised). Legacy names preserved. ---- */
+  --bg:             var(--c-white);
+  --obsidian:       var(--c-white);   /* legacy name -> page base */
+  --obsidian-raise: var(--c-paper);   /* legacy name -> white raised surface */
+  --obsidian-high:  var(--c-mist);    /* legacy name -> faint gray block */
+
+  /* ---- Hairlines (the rule) ---- */
   --line:      oklch(89% 0 0);
   --line-soft: oklch(93.5% 0 0);
-  --rule:      oklch(20% 0 0);          /* the heavy ink rule (Swiss separator) */
+  --rule:      oklch(18% 0 0);        /* heavy ink rule (editorial separator) */
 
-  /* ---- Color: text. Dark ink for real contrast (no light-gray "elegance"). ---- */
-  --bone:      oklch(20% 0 0);          /* legacy name -> primary ink */
-  --bone-soft: oklch(43% 0 0);          /* secondary (~6:1 on bg) */
-  --bone-dim:  oklch(55% 0 0);          /* tertiary, large/graphic only */
+  /* ---- Text. Legacy names preserved. ---- */
+  --bone:      var(--c-ink);          /* primary ink */
+  --bone-soft: oklch(42% 0 0);        /* secondary (~6.6:1 on white) */
+  --bone-dim:  oklch(54% 0 0);        /* tertiary, large/graphic only (~4.7:1) */
 
-  /* ---- Color: accent. Signal red. The only chroma on the page. ---- */
-  --accent:        oklch(58% 0.218 27);   /* ~ #E5331A — Swiss poster red */
-  --accent-press:  oklch(50% 0.20 27);    /* darker: white text clears AA */
-  --accent-glow:   color-mix(in oklch, var(--accent) 14%, transparent);
-  --accent-ink:    oklch(99% 0 0);        /* text on the red fill */
-
-  /* ---- Color: "metal" (legacy) -> neutral grays ---- */
-  --metal:     oklch(48% 0 0);
+  /* ---- "metal" (legacy) -> neutral grays ---- */
+  --metal:     oklch(46% 0 0);
   --metal-dim: oklch(72% 0 0);
 
-  /* ---- Shadow: Swiss is near-flat. One restrained elevation. ---- */
-  --shadow: 0 1px 2px oklch(20% 0 0 / .05), 0 22px 48px oklch(20% 0 0 / .09);
+  /* ---- Shadow: editorial near-flat. One restrained elevation. ---- */
+  --shadow: 0 1px 2px oklch(18% 0 0 / .05), 0 22px 48px oklch(18% 0 0 / .09);
 
-  /* ---- Semantic aliases (components reference these) ---- */
+  /* ===========================================================
+     SEMANTIC ALIASES — sections + components reference THESE.
+     They flip with data-theme (see the dark block below).
+     =========================================================== */
   --surface:    var(--bg);
   --surface-2:  var(--obsidian-raise);
   --surface-3:  var(--obsidian-high);
@@ -43,22 +69,25 @@
   --text-soft:  var(--bone-soft);
   --text-dim:   var(--bone-dim);
 
-  /* ---- Font stacks. Single grotesque w/ wide-display sibling. No reflex fonts. ---- */
+  /* ===========================================================
+     Typography — Archivo (body/UI) + Archivo Expanded (display).
+     Heavy weight + strong size contrast.
+     =========================================================== */
   --font-display: 'Archivo Expanded', 'Archivo', system-ui, sans-serif;
   --font-body:    'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono:    'Archivo', ui-monospace, 'SFMono-Regular', Menlo, monospace; /* data uses tabular-nums, not a mono tell */
+  --font-mono:    'Archivo', ui-monospace, 'SFMono-Regular', Menlo, monospace; /* data uses tabular-nums */
 
-  /* ---- Fluid type scale. Display capped <=6rem; tight tracking on big type. ---- */
-  --fs-display: clamp(2.9rem, 1.6rem + 5.6vw, 6rem);
-  --fs-h2:      clamp(2rem, 1.4rem + 2.6vw, 3.4rem);
+  /* ---- Fluid type scale. Big display, strong contrast. ---- */
+  --fs-display: clamp(3rem, 1.4rem + 6.4vw, 7rem);
+  --fs-h2:      clamp(2.1rem, 1.4rem + 2.8vw, 3.8rem);
   --fs-h3:      clamp(1.35rem, 1.15rem + 1vw, 2rem);
   --fs-lead:    clamp(1.2rem, 1.05rem + .6vw, 1.55rem);
   --fs-body:    clamp(1rem, .97rem + .16vw, 1.08rem);
   --fs-small:   clamp(.84rem, .82rem + .1vw, .92rem);
-  --fs-eyebrow: clamp(.78rem, .76rem + .1vw, .9rem); /* label, not a tracked kicker */
+  --fs-eyebrow: clamp(.78rem, .76rem + .1vw, .9rem);
 
   /* ---- Line heights ---- */
-  --lh-display: 0.98;
+  --lh-display: 0.96;
   --lh-heading: 1.05;
   --lh-body:    1.6;
 
@@ -67,10 +96,18 @@
   --sp-5:  3rem;   --sp-6: 4rem;  --sp-7: 6rem;   --sp-8: 8rem;
 
   --section-pad-y: clamp(5rem, 3rem + 7vw, 9rem);
-  --container-max: 1320px;
-  --gutter:        clamp(1.25rem, .6rem + 3vw, 3rem);
 
-  /* ---- Radii: Swiss is square. Minimal rounding. ---- */
+  /* ---- Width system ----
+     --container-wide : full-bleed sections (100vw with generous gutters)
+     --container-max  : legacy alias kept; now resolves to the wide track
+     --measure        : readable max-width for long-form text columns (~66ch)
+     --gutter         : fluid side padding for full-bleed sections */
+  --gutter:         clamp(1.25rem, .6rem + 4vw, 5rem);
+  --container-wide: 100%;
+  --container-max:  var(--container-wide);   /* legacy name -> full-bleed */
+  --measure:        66ch;
+
+  /* ---- Radii: editorial is mostly square. Minimal rounding. ---- */
   --r-sm:   3px;
   --r-md:   4px;
   --r-lg:   6px;
@@ -88,8 +125,43 @@
   --z-grain:    1;
   --z-content:  2;
   --z-nav:      100;
-  --z-cursor:   9000;
   --z-loader:   9999;
 
   color-scheme: light;
+}
+
+/* ============================================================
+   DARK FEATURE THEME — #0A0A0A sections with near-white text.
+   Applied via data-theme="dark" on a section (or any) root. Re-binds the
+   raw surface/text legacy names AND the semantic aliases so everything
+   inside inverts. Accent (red) stays constant.
+   ============================================================ */
+[data-theme="dark"] {
+  --bg:             var(--c-black);
+  --obsidian:       var(--c-black);
+  --obsidian-raise: var(--c-black-2);
+  --obsidian-high:  var(--c-black-3);
+
+  --line:      oklch(30% 0 0);
+  --line-soft: oklch(24% 0 0);
+  --rule:      oklch(82% 0 0);
+
+  --bone:      oklch(96% 0 0);        /* near-white primary text */
+  --bone-soft: oklch(76% 0 0);        /* secondary (~7:1 on #0A0A0A) */
+  --bone-dim:  oklch(62% 0 0);        /* tertiary (~4.6:1) */
+
+  --metal:     oklch(70% 0 0);
+  --metal-dim: oklch(44% 0 0);
+
+  --shadow: 0 1px 2px oklch(0% 0 0 / .4), 0 24px 60px oklch(0% 0 0 / .55);
+
+  /* Re-bind the semantic aliases to the dark values. */
+  --surface:    var(--bg);
+  --surface-2:  var(--obsidian-raise);
+  --surface-3:  var(--obsidian-high);
+  --text:       var(--bone);
+  --text-soft:  var(--bone-soft);
+  --text-dim:   var(--bone-dim);
+
+  color-scheme: dark;
 }

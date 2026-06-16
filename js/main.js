@@ -11,11 +11,11 @@ import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
 
 import { detectTier, reduced, startFpsSampler } from './core/tier.js';
-import { initLenis, getLenis } from './core/lenis-scroll.js';
-import { initRaf, setWebglRender, setLenis } from './core/raf.js';
+import { initRaf, setWebglRender } from './core/raf.js';
 import { initReveal } from './motion/reveal.js';
-import { initCursor } from './ui/cursor.js';
 import { initMagnetic } from './ui/magnetic.js';
+// Custom cursor removed by direction (native cursor only). js/ui/cursor.js
+// remains on disk but is no longer imported.
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -52,7 +52,6 @@ function boot() {
 
   // ---- Motion + UI core ----
   safe('reveal', () => initReveal(ctx));
-  safe('cursor', () => initCursor(tier));
   safe('magnetic', () => initMagnetic(tier));
 
   // ---- Loader dismissal helper ----
@@ -86,10 +85,42 @@ function afterLoad() {
       .catch(() => { /* section not present yet (empty slot) — graceful */ });
   });
 
-  // WebGL aurora intentionally disabled. The Swiss/International-Typographic
-  // direction carries its "wow" through grid, type, and one decisive accent —
-  // a generative shader backdrop was the exact AI-portfolio tell we removed.
-  // (js/webgl/* and setWebglRender remain available if ever reinstated.)
+  // Hero 3D world — tier-gated (>=1), reduced-motion-gated, lazy-loaded so it
+  // never blocks first paint. Mounts on the hero-local canvas (.hero-canvas /
+  // [data-hero3d]); the world agent owns what renders. Its render(time, dt) is
+  // registered into the single rAF loop. Exposed as window.__hero3d.
+  if (ctx.tier >= 1 && !ctx.reduced) {
+    const heroCanvas = document.querySelector('[data-hero3d]');
+    if (heroCanvas) {
+      import('./webgl/hero-world.js')
+        .then((m) => {
+          if (!m || typeof m.init !== 'function') return;
+          safe('hero3d', () => {
+            const world = m.init(ctx, heroCanvas);
+            if (world) {
+              window.__hero3d = world;
+              if (typeof world.render === 'function') setWebglRender(world.render);
+            }
+          });
+        })
+        .catch(() => { /* 3D is an enhancement — page renders without it */ });
+    }
+
+    // Secondary 3D artifact (wireframe icosahedron in a dark band). Additive,
+    // same gating + graceful degradation as the hero world.
+    const artifactCanvas = document.querySelector('[data-artifact3d]');
+    if (artifactCanvas) {
+      import('./webgl/section-artifact.js')
+        .then((m) => {
+          if (!m || typeof m.init !== 'function') return;
+          safe('artifact3d', () => {
+            const art = m.init(ctx, artifactCanvas);
+            if (art && typeof art.render === 'function') setWebglRender(art.render);
+          });
+        })
+        .catch(() => { /* additive — page is fine without it */ });
+    }
+  }
 
   // Refresh once more after sections mount.
   requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -101,10 +132,10 @@ function demote(newTier) {
   ctx.tier = newTier;
   document.documentElement.dataset.tier = String(newTier);
   if (newTier === 0) {
-    // Tear down WebGL + smooth scroll.
-    try { window.__aurora && window.__aurora.dispose && window.__aurora.dispose(); } catch (_) {}
+    // Tear down the hero 3D world and unregister its render.
+    try { window.__hero3d && window.__hero3d.dispose && window.__hero3d.dispose(); } catch (_) {}
     setWebglRender(null);
-    window.__aurora = null;
+    window.__hero3d = null;
   }
 }
 

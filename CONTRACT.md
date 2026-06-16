@@ -1,255 +1,297 @@
-# CONTRACT.md — Foundation contract for the parallel build phase
+# CONTRACT.md — Foundation contract (Phase 1, LOCKED direction)
 
-This file is **law** for the 8 parallel section agents and the Integration agent.
-The Foundation phase wrote: `index.html`, `css/tokens.css`, `css/base.css`,
-`css/components.css`, all `js/core/*`, all `js/motion/*`, `js/ui/*`, `js/main.js`.
+This file is **law** for the parallel section agents and the Integration agent.
+Foundation owns: `index.html`, `css/tokens.css`, `css/base.css`,
+`css/components.css`, `js/main.js`, `js/webgl/hero-world.js`, image cleanup.
 
-**Read this first. Then read `COPY.md` (verbatim strings) and `_legacy/index.html` (content source).**
-
----
-
-## 0. Hard rules (non-negotiable)
-
-- **All-dark "Obsidian" system.** No light/paper surfaces. No rainbow gradients.
-  No glassmorphism / `backdrop-filter: blur`. No colored glows — hairline borders only.
-- **NO emoji anywhere.** Use the inline SVG sprite (see §7). Font Awesome is allowed
-  ONLY for residual brand glyphs that have no sprite icon.
-- **Use ONLY the tokens in §1.** Never hardcode hex values. Reference `var(--token)`.
-- **Fonts:** Instrument Serif (display headings, weight 400, never bold), Inter (body/UI),
-  JetBrains Mono (eyebrows / labels / numbers).
-- **Motion:** every animation must guard on `ctx.tier` AND `prefers-reduced-motion`.
-  Tier 0 = instant/visible (no WebGL, no scrub, no scroll-trap). Animate only
-  `transform`, `opacity`, `clip-path`.
-- **One writer per file.** Each section agent owns exactly three files:
-  `partials/<name>.html`, `css/sections/<name>.css`, `js/sections/<name>.js`.
-  Do NOT touch `index.html`, `css/tokens.css`, `css/base.css`, `css/components.css`,
-  `js/main.js`, `js/core/*`, `js/motion/*`, `js/ui/*`, or another section's files.
-- **Accessibility:** real `<a href>` anchors, `:focus-visible` (handled globally),
-  `aria-label`s per `COPY.md`, no scroll traps, keyboard operable.
+**Read this first. Then read `COPY.md` (verbatim strings) and `_legacy/index.html`
+(content source).**
 
 ---
 
-## 1. Design tokens (`css/tokens.css`, on `:root`)
+## 0. Hard rules (non-negotiable — the user rejected 3 prior attempts; honor this)
 
-Reference via `var(--token)`. Do not redefine.
-
-**Surfaces:** `--bg #08080A` · `--obsidian #0B0B0E` · `--obsidian-raise #141419` · `--obsidian-high #1C1C22`
-**Hairlines:** `--line #26262E` · `--line-soft #1A1A20`
-**Text:** `--bone #F4F1EA` · `--bone-soft #9A9AA6` · `--bone-dim #6E6E78`
-**Accent (lime):** `--accent #C8FF3D` · `--accent-press #A6DC1F` · `--accent-glow rgba(200,255,61,.22)`
-**Metal:** `--metal #8A8FA3` · `--metal-dim #5A5E6B`
-**Shadow (only one):** `--shadow`
-**Semantic aliases:** `--surface` `--surface-2` `--surface-3` `--text` `--text-soft` `--text-dim`
-
-**Fonts:** `--font-display` · `--font-body` · `--font-mono`
-
-**Type scale:** `--fs-display` · `--fs-h2` · `--fs-h3` · `--fs-lead` · `--fs-body` · `--fs-small` · `--fs-eyebrow`
-**Line heights:** `--lh-display` · `--lh-heading` · `--lh-body`
-
-**Spacing (8px base):** `--sp-1`..`--sp-8` · `--section-pad-y` · `--container-max 1400px`
-**Radii:** `--r-sm 8px` · `--r-md 14px` · `--r-lg 20px` · `--r-pill 100px`
-**Motion:** `--ease-out cubic-bezier(.16,1,.30,1)` · `--ease-inout cubic-bezier(.65,0,.35,1)` ·
-`--dur-fast .18s` · `--dur-base .32s` · `--dur-slow .6s`
-**Z-index:** `--z-canvas -2` · `--z-grain 1` · `--z-content 2` · `--z-nav 100` · `--z-cursor 9000` · `--z-loader 9999`
+- **Theme = WHITE base + BLACK feature sections MIXED IN.** Near-white page
+  surfaces with full-black (`#0A0A0A`) sections interleaved for high-contrast
+  **editorial rhythm**. NOT warm cream. NOT all-dark. NOT all-light.
+- **ONE restrained accent = signal red**, used sparingly (a word, a tick, a
+  status dot, the primary button). Never as fills/glows across a section.
+- **Fonts:** Archivo (body/UI) + Archivo Expanded (display). Heavy weight, strong
+  size contrast. Already loaded in `<head>`.
+- **Full screen width.** Sections are full-bleed (`100%` width via `.container`,
+  generous `--gutter`). The old 1320px cap is GONE. Only long-form text columns
+  get a readable cap via `.measure`.
+- **Everything flowing.** Smooth GSAP scroll-reveals + transitions, intentional
+  and **varied** (not one uniform fade). **Native scroll** (no Lenis, no
+  smooth-scroll lib). Animate **only** `transform`, `opacity`, `clip-path`,
+  `filter`.
+- **NO custom cursor.** Native cursor only. The `.cursor-ring`/`.cursor-dot` DOM,
+  CSS, and the `js/ui/cursor.js` import are all removed. `data-magnetic` is fine
+  (subtle pull, native pointer). Do NOT reintroduce `html[data-cursor]{cursor:none}`.
+- **NO emoji.** Use the inline SVG sprite (§7). Font Awesome only for residual
+  brand glyphs with no sprite icon.
+- **NO em-dashes in copy.** Use a colon, period, or "to" (e.g. "0 to 1", "May 2024,
+  Present"). Use ONLY the tokens in §1 — never hardcode hex; reference `var(--token)`.
+- **Accessibility:** real `<a href>` anchors, `:focus-visible` (global), `aria-label`s
+  per COPY, no scroll traps, keyboard operable. Text contrast >= 4.5:1 (near-white on
+  black sections, near-black on white).
+- **One writer per file.** Each section agent owns `partials/<name>.html`,
+  `css/sections/<name>.css`, `js/sections/<name>.js`. Do NOT touch Foundation files.
 
 ---
 
-## 2. Global element/role classes (`css/base.css`)
+## 1. Design tokens (`css/tokens.css`)
 
-Already provided — use, don't redefine:
-- `.eyebrow` (mono, uppercase, +.18em, metal) · `.eyebrow--tick` (lime leading tick, in components)
-- `.display` (font-display) · `.section-title` (font-display, --fs-h2) · `.lead`
-- `.accent-word { color: var(--accent) }` — wrap the lime word in titles, e.g.
-  `About <span class="accent-word">Chirag</span>`
-- `.mono` · `.serif`
-- `.container` (max 1400px, fluid padding) · `.section` (vertical rhythm + z-index)
-- `.divider` / `.hairline` (1px line)
-- `.visually-hidden` (for SR-only labels)
-- `.skip-link`, custom scrollbar, grain, cursor styles — all global, leave alone.
-- Reduced-motion + tier-0 reveal reset is global. `html[data-tier="0"] [data-reveal]`
-  and the `prefers-reduced-motion` block force reveals visible — you still must guard JS.
+Reference via `var(--token)`. **Two themes**, flipped by `data-theme`:
+`:root` = LIGHT (default), `[data-theme="dark"]` = BLACK feature section.
 
-`#bg-canvas` is fixed at `z-index:-2`. Your section backgrounds are transparent or use
-`--bg`/`--obsidian`/`--obsidian-raise` so the aurora can bleed where intended.
+### Semantic aliases (USE THESE — they flip automatically with `data-theme`)
+| Alias | Light value | Dark value | Use |
+|---|---|---|---|
+| `--surface`    | near-white | `#0A0A0A`     | section/page ground |
+| `--surface-2`  | white      | raised black  | cards, panels |
+| `--surface-3`  | faint gray | higher black  | insets |
+| `--text`       | near-black | near-white    | primary text |
+| `--text-soft`  | gray ~6.6:1| gray ~7:1     | secondary text |
+| `--text-dim`   | gray ~4.7:1| gray ~4.6:1   | tertiary / large only |
+| `--line`       | light rule | dark rule     | hairlines |
+| `--line-soft`  | lighter    | darker        | faint hairlines |
+| `--rule`       | ink rule   | bone rule     | heavy editorial separator |
+
+**Accent (constant across themes):** `--accent` signal red `oklch(58% 0.218 27)` ·
+`--accent-press` (darker, AA on white text) · `--accent-glow` · `--accent-ink`
+(text on the red fill).
+
+**Legacy names still resolve** (mapped to the active theme so existing section CSS
+keeps working): surfaces `--bg --obsidian --obsidian-raise --obsidian-high`;
+text `--bone --bone-soft --bone-dim`; `--metal --metal-dim`; `--shadow`.
+Prefer the semantic aliases in new CSS.
+
+**`data-theme="dark"` usage:** put `data-theme="dark"` on a `<section>`/`<nav>`/
+`<footer>` root. `base.css` paints `{ background: var(--bg); color: var(--text); }`
+for it, and tokens.css re-binds every alias inside. No other work needed to flip a
+section. Scope your section CSS to the aliases and it inverts for free.
+
+**Fonts:** `--font-display` (Archivo Expanded) · `--font-body` (Archivo) ·
+`--font-mono` (Archivo + tabular-nums, NOT a real mono).
+
+**Type scale:** `--fs-display` (up to 7rem) · `--fs-h2` · `--fs-h3` · `--fs-lead` ·
+`--fs-body` · `--fs-small` · `--fs-eyebrow`. Line heights `--lh-display .96` ·
+`--lh-heading 1.05` · `--lh-body 1.6`.
+
+**Width system:** `--container-wide: 100%` (full-bleed) · `--container-max` (legacy
+alias -> wide) · `--measure: 66ch` (text columns) · `--gutter`
+(`clamp(1.25rem, .6rem + 4vw, 5rem)`).
+
+**Spacing** `--sp-1..8`, `--section-pad-y`. **Radii** `--r-sm/md/lg` (mostly square),
+`--r-pill`. **Motion** `--ease-out` `--ease-inout` `--dur-fast/.base/.slow`.
+**Z-index** `--z-canvas -2` · `--z-grain 1` · `--z-content 2` · `--z-nav 100` ·
+`--z-loader 9999`.
+
+---
+
+## 2. Layout / global classes (`css/base.css`)
+
+- `.container` — **full-bleed**: `width:100%`, `max-width: var(--container-wide)`,
+  `padding-inline: var(--gutter)`. Spans the screen. Use for every section wrapper.
+- `.measure` — `max-width: var(--measure)` (~66ch). Apply to **long-form prose
+  blocks only**, never to whole sections.
+- `.section` — vertical rhythm + `z-index: var(--z-content)`.
+- `[data-theme="dark"]` — paints the black ground + near-white text (see §1).
+- Typography roles: `.display` `.section-title` `.lead` `.eyebrow`
+  (`.eyebrow--tick` in components) `.mono` `.serif` (`.serif` = display font)
+  `.accent-word` (red). `.visually-hidden`, `.skip-link`, custom scrollbar, grain,
+  icon helper, `.svg-sprite` — global, leave alone.
+- **Grain** is a very subtle fixed `body::after` (opacity .02, multiply) — kept light
+  on white. Do not amplify it.
+- Reduced-motion + `html[data-tier="0"] [data-reveal]` force reveals visible
+  (global). You still must guard JS on `ctx.tier`/`ctx.reduced`.
+- **No custom-cursor CSS exists** anymore. Native pointer only.
+
+`#bg-canvas` is `position:fixed; inset:0; z-index:-2; display:block;
+pointer-events:none` — a site-wide subtle WebGL layer behind everything. The hero
+mounts its OWN canvas (see §8). Section backgrounds use `--surface`/`--bg`/etc.
 
 ---
 
 ## 3. Shared components (`css/components.css`)
 
-Compose these; do not redefine:
-- `.btn` + `.btn-accent` (lime fill / ink `#08080A` text) + `.btn-ghost` (hairline) + `.btn-icon` (round)
-- `.chip` (mono, hairline, no fill — use for tech tags)
-- `.card` (obsidian-raise, hairline, radius `--r-md`, `--shadow`)
-- `.status-pill` with `data-status="live|prototype|build"` (CSS dot, no emoji; `live` pulses lime)
-- `.badge` (lime hairline label)
-- `.status-dot` (+ `.status-dot--ping` for the "available" badge)
-- `.section-head` (eyebrow + title + lead stack)
-- `.device-frame` + `.device-frame__bar` + `.device-frame__dot` (projects previews; hairline chrome)
-- Magnetic/cursor hooks: add `data-magnetic` (optional `data-magnetic-strength="0.4"`) and
-  `data-cursor` attributes — the UI layer wires them on tier 1.
+Compose; do not redefine: `.btn` + `.btn-accent` (red fill, light ink) + `.btn-ghost`
+(ink outline, inverts on hover) + `.btn-icon` (square). `.chip` (hairline). `.card`
+(raised surface, hairline, `--shadow`). `.status-pill` `data-status="live|prototype|build"`
+(CSS dot, live pulses accent). `.badge`. `.status-dot` (+ `--ping`). `.section-head`.
+`.device-frame` + `.device-frame__bar` + `.device-frame__dot`. Magnetic hook:
+`data-magnetic` (optional `data-magnetic-strength="0.4"`) — wired on tier 1.
+`data-cursor` may remain in markup (harmless: it just sets `cursor:pointer`); the
+custom-cursor JS is gone.
 
 ---
 
-## 4. Section partial structure
+## 4. Section theme assignments (the editorial RHYTHM — set on the section roots in index.html)
 
-Each section agent produces `partials/<name>.html`. Integration inlines its contents into the
-matching `<!-- SECTION:<name> -->...<!-- /SECTION:<name> -->` markers in `index.html` (§6).
+White (default, no attr) and black (`data-theme="dark"`) alternate:
 
-**Root element convention (required):**
-```html
-<section class="section s-<name>" data-theme="dark" id="<anchor-id-if-any>">
-  <div class="container"> ... </div>
-</section>
+| Order | Section | Theme | Notes |
+|---|---|---|---|
+| nav      | `nav`          | **adaptive/white** | no `data-theme` — sits over white hero; dark text |
+| 1 | `hero`         | **WHITE** | the signature 3-col hero (§5) |
+| 2 | `strips`       | **DARK**  | featured-in + stats + trusted, high-impact band |
+| 3 | `about`        | **WHITE** | about + why-me + highlights + stack |
+| 4 | `experience`   | **DARK**  | timeline with accent filament |
+| 5 | `projects`     | **WHITE** | Selected Work (full-bleed h-track) + PulseScribe |
+| 6 | `testimonials` | **DARK**  | quote stage |
+| 7 | `contact`      | **WHITE** | form + channels |
+| footer | `footer`     | **DARK**  | dark anchor |
+| sticky-hire-bar | —      | own | mobile CTA |
+
+Section agents: **do NOT hardcode light/dark colors.** Reference the semantic
+aliases (`--surface`, `--text`, `--line`, ...) and your section inverts correctly
+in whichever theme Integration assigns its root. If your section looks wrong in the
+opposite theme, you used a raw value — fix it to an alias.
+
+---
+
+## 5. Hero markup structure (Foundation owns; the signature the user loves)
+
+Root: `<section class="section s-hero" id="home">` (WHITE, no data-theme). Anchor
+`#home` must exist. Structure:
+
 ```
-- `s-<name>` is your CSS namespace root. **Scope ALL your selectors under `.s-<name>`**
-  (e.g. `.s-about .card { ... }`) so styles never leak across sections.
-- Nav and Footer are not inside `<main>`. Nav root may be `<nav class="s-nav">…`,
-  footer `<footer class="s-footer">…`. Sticky bar fills the `sticky-hire-bar` slot.
-- **Anchor IDs that MUST exist** (anchors/nav depend on them):
-  `#home` (hero root), `#about`, `#experience`, `#projects`, `#contact`.
-  (Legacy `#design` is folded into Projects — keep a `#design`-targetable element inside
-  the projects section if you want the design sub-nav to work, otherwise drop the nav link.)
+.s-hero
+  canvas.hero-canvas[data-hero3d]      <- hero-local 3D mount (BEHIND the cutout)
+  .s-hero__grid                        <- 3 cols: 1fr | cutout | 1fr
+    .s-hero__left
+      .s-hero__status (.s-hero__dot)   <- "Open to AI product roles"
+      h1.s-hero__headline              <- COPY headline; "AI" = <span class="scramble accent-word" data-text="AI">AI</span>
+        span.s-hero__line  (x3)
+    figure.s-hero__photo               <- CENTER, transparent cutout
+      img.s-hero__photo-img            <- src="Chirag_Profile_BG_removed-clean.png"
+    .s-hero__right
+      p.s-hero__lead                   <- COPY intro
+      .s-hero__cta                     <- btn-accent "Hire me" (Calendly) / btn-ghost "Résumé" (Drive) / btn-icon LinkedIn
+  a.s-hero__scroll[href="#about"]      <- "See the work" cue
+```
 
----
-
-## 5. Reveal API (declarative, `js/motion/reveal.js`)
-
-Add `data-reveal="<type>"` to any element to animate it in on scroll.
-`main.js` calls `initReveal(ctx)` once at boot; `ScrollTrigger.batch` fires at `top 85%` with stagger.
-
-**Types:** `up` (fade + rise 40px) · `fade` · `scale` (from .94) · `line` (clip-path wipe up) ·
-`split` (per-line; pair with the SplitText helper — see below).
-
-- Initial hidden states are set by `reveal.js`. **Do not** also set `opacity:0` in your CSS for
-  `[data-reveal]` elements (double-hide → flash). If you need a custom reveal, run your own
-  GSAP in your `init(ctx)` and DON'T add `data-reveal`.
-- Tier 0 / reduced motion: everything is forced visible (global CSS + JS guard).
-- Optional masked per-line headline reveal: `import { splitLines } from '../motion/split.js'`
-  then `await splitLines(el, ctx, { autoplay: true })`. It waits for `document.fonts.ready`
-  internally (avoids CLS). Returns `{ animate, lines }` or `null` on tier 0.
-- Scramble-decode: `import { scramble } from '../motion/scramble.js'`;
-  `scramble(el, 'AI', ctx, { duration: 0.9 })`. Pre-sizes to avoid reflow. The hero "AI" word
-  should be `<span class="scramble" data-text="AI">AI</span>` (see COPY).
+The portrait is a **transparent PNG cutout** (no frame box, soft drop-shadow grounds
+it). `css/sections/hero.css` (Foundation) owns the layout; the **3D world agent owns
+what renders on `.hero-canvas`**.
 
 ---
 
 ## 6. Section JS modules (`js/sections/<name>.js`)
 
-- Each module **must** export `export function init(ctx) { ... }`.
+- Export `export function init(ctx) { ... }`. No import-time side effects.
 - `ctx = { tier, reduced, gsap, ScrollTrigger, lenis }`.
   - `tier`: `0 | 1 | 2` (0 = no motion/WebGL; 1 = full; 2 = mobile/low-power).
   - `reduced`: boolean (`prefers-reduced-motion`).
-  - `gsap`, `ScrollTrigger`: already plugin-registered (ScrollTrigger, SplitText, CustomEase).
-  - `lenis`: the Lenis instance or `null` (tier 0 = native scroll).
-- **No global side effects at import time.** Do all work inside `init(ctx)`.
-- `main.js` dynamically imports `./sections/<name>.js` for
+  - `gsap`, `ScrollTrigger`: plugin-registered (ScrollTrigger, SplitText, CustomEase).
+  - `lenis`: **always `null`** (native scroll). Do not use it.
+- `main.js` lazy-imports `./sections/<name>.js` for
   `[nav, hero, strips, about, experience, projects, testimonials, contact, footer]`
-  after `window.load`, each wrapped in try/catch — one failure cannot break the page.
-  A missing module is fine (the page renders without it).
-- Import shared helpers via relative paths: `'../motion/tokens.js'` (EASE/DUR/STAGGER/DISTANCE,
-  and a registered CustomEase `'ckOut'` mirroring `--ease-out`), `'../motion/split.js'`,
-  `'../motion/scramble.js'`. Import libs by bare specifier: `'gsap'`, `'gsap/ScrollTrigger'`,
-  `'gsap/SplitText'`, `'gsap/CustomEase'`, `'lenis'`, `'three'` (§9).
-- Use `ctx.gsap` / `ctx.ScrollTrigger` (or import them — same singletons).
-- If you create ScrollTriggers, they're refreshed centrally by `main.js` after fonts + hero image
-  load. If you mutate layout async, call `ctx.ScrollTrigger.refresh()` yourself.
-
-**Motion guard pattern (use this):**
-```js
-export function init(ctx) {
-  if (ctx.tier === 0 || ctx.reduced) return; // markup already visible; enhance only
-  const { gsap, ScrollTrigger } = ctx;
-  // ...transform/opacity/clip-path only...
-}
-```
+  after `window.load`, each in try/catch. A missing/throwing module never breaks the page.
+- Import shared helpers by relative path (`'../motion/...'`); libs by bare specifier
+  (`'gsap'`, `'gsap/ScrollTrigger'`, `'gsap/SplitText'`, `'gsap/CustomEase'`, `'three'`).
+- **Motion guard pattern:** `if (ctx.tier === 0 || ctx.reduced) return;` then animate
+  only transform/opacity/clip-path/filter. Vary the reveals — masked line wipes,
+  letter-swaps, kinetic scroll, stacking cards — NOT one uniform fade everywhere.
+- Reveal API: add `data-reveal="up|fade|scale|line|split"`; `main.js` calls
+  `initReveal(ctx)` once. Do NOT also set `opacity:0` in CSS on `[data-reveal]` (double-hide).
 
 ---
 
 ## 7. Inline SVG icon sprite (in `index.html`, hidden)
 
-Reference: `<svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>`
-(`.icon` = 1.25em, currentColor, 1.5px stroke). Available ids:
-
+`<svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>`. Ids:
 `i-target` · `i-growth` · `i-bridge` · `i-rocket` · `i-spark` · `i-dot` · `i-arrow` ·
-`i-linkedin` · `i-github` · `i-mail` · `i-monogram`
-
-Map for Why-Me cards (COPY order): 1 Strategy → `i-target`, 2 Outcomes → `i-growth`,
-3 Regulated → `i-bridge`, 4 0-to-1 → `i-rocket`. Nav logo → `i-monogram`. Arrows → `i-arrow`.
-Status dots → CSS dot on `.status-pill` / `.status-dot` (don't use `i-dot` for those).
-If you need an icon not in the sprite, prefer adding it visually with stroke paths inline in
-your partial (still currentColor, 1.5px) rather than emoji or Font Awesome.
+`i-linkedin` · `i-github` · `i-mail` · `i-monogram`. No emoji; no Font Awesome except
+residual brand glyphs.
 
 ---
 
-## 8. WebGL API — `window.__aurora`
+## 8. Hero 3D — `window.__hero3d` (Foundation infra; world agent fills the visuals)
 
-The WebGL agent (`js/webgl/scene.js`) exports `initAurora(ctx)`; `main.js` calls it on tier ≥ 1
-only, stores the return on `window.__aurora`, and registers its `render(time, dt)` into the single
-`gsap.ticker` loop. The persistent canvas is `#bg-canvas` (fixed, `z-index:-2`).
-
-`window.__aurora` exposes (hero/projects MAY call — **always guard with optional chaining**, it is
-`null` on tier 0 / mobile-demoted / not yet loaded):
-```js
-window.__aurora?.setReveal(v);        // v 0..1 — hero entrance reveal of the field
-window.__aurora?.setScroll(p);        // p 0..1 — global scroll progress (curtains drift/disperse)
-window.__aurora?.distortRegion(rect); // DOMRect — RGB-shift/slice distortion at a region
-window.__aurora?.dispose();           // teardown (main.js calls on demotion to tier 0)
-```
-Never assume it exists. Example: `if (window.__aurora) window.__aurora.setScroll(p)`.
+- **Canvas selector:** `.hero-canvas` / `[data-hero3d]` inside `.s-hero`. CSS places it
+  `position:absolute; inset:0; z-index:0` — BEHIND the cutout (`z-index:2`), in front of
+  `#bg-canvas`. Never blocks first paint.
+- **Module:** `js/webgl/hero-world.js`, lazy-imported by `main.js` only on
+  `ctx.tier >= 1 && !ctx.reduced`. Real Three.js (r0.160, import specifier `"three"`).
+- **API the world agent MUST keep stable** (main.js depends on it):
+  ```js
+  export function init(ctx, canvas) -> world | null   // null => page renders without 3D
+  world.render(time, dt)   // registered into the single rAF loop via setWebglRender
+  world.setReveal(v 0..1)  // hero entrance reveal (optional)
+  world.setScroll(p 0..1)  // scroll-progress hook (optional)
+  world.dispose()          // full GPU teardown; main.js calls on demotion to tier 0
+  ```
+- `main.js` stores the return on `window.__hero3d` and registers `world.render`.
+  Anyone calling it must guard: `window.__hero3d?.setScroll(p)`.
+- Requirements (already met by the Foundation default; keep them): DPR-capped, sized to
+  the **canvas box** (not window), monochrome-friendly (quiet near-ink field + sparse
+  signal-red, transparent so the white hero shows through), handles
+  `webglcontextlost/restored`, disposes geometry+material+renderer.
+- The current default is a drifting depth-faded point lattice with pointer parallax —
+  **the world agent may replace the visible content** (e.g. ASCII/displaced geometry)
+  but must honor the API + constraints above. NOT aurora/beams/globe.
 
 ---
 
-## 9. Import map specifiers (use these exact bare names)
+## 9. Import map specifiers (exact bare names, in `index.html`)
 
 ```
-three               -> three@0.160.0  (build/three.module.js)
-gsap                -> gsap@3.12.5
-gsap/ScrollTrigger  -> gsap@3.12.5 ScrollTrigger.js
-gsap/SplitText      -> gsap@3.12.5 SplitText.js
-gsap/CustomEase     -> gsap@3.12.5 CustomEase.js
-lenis               -> lenis@1.1.18 (dist/lenis.mjs)
+three               -> three@0.160.0 (build/three.module.js)
+gsap                -> gsap@3.13.0
+gsap/ScrollTrigger  -> gsap@3.13.0 ScrollTrigger
+gsap/SplitText      -> gsap@3.13.0 SplitText
+gsap/CustomEase     -> gsap@3.13.0 CustomEase
+lenis               -> lenis@1.1.18  (present but UNUSED — native scroll)
 ```
-All loaded from `cdn.jsdelivr.net` via the import map in `index.html`'s `<head>`
-(with `es-module-shims` for older browsers). Vendored copies may later live in `/js/lib/`.
-Import GSAP plugins from their subpath specifiers (e.g. `import { ScrollTrigger } from 'gsap/ScrollTrigger'`).
-Plugins are already registered in `main.js`; re-registering is harmless but unnecessary.
+Plugins are pre-registered in `main.js`.
 
 ---
 
 ## 10. Section markers in `index.html` (Integration fills these)
 
-In document order:
-- Before `<main>`: `<!-- SECTION:nav -->` … `<!-- /SECTION:nav -->`
-- Inside `<main>`: `hero`, `strips`, `about`, `experience`, `projects`, `testimonials`, `contact`
-- After `<main>`: `<!-- SECTION:footer -->` … `<!-- /SECTION:footer -->`
-- `<!-- SECTION:sticky-hire-bar -->` … `<!-- /SECTION:sticky-hire-bar -->`
+In DOM order — before `<main>`: `nav`. Inside `<main>`: `hero`, `strips`, `about`,
+`experience`, `projects`, `testimonials`, `contact`. After `<main>`: `footer`,
+`sticky-hire-bar`. The page is valid and loads with no JS errors even when slots are
+empty. Anchor ids that MUST exist: `#home`, `#about`, `#experience`, `#projects`,
+`#contact` (legacy `#design` lands inside Projects).
 
-The page is valid and loads with no JS errors even when every slot is empty (graceful).
-The aurora canvas, cursor elements, loader, skip link, and icon sprite are already present.
-
-**Section → content mapping (from `_legacy/index.html` + `COPY.md`):**
-| Section | Owns / contains | Anchor id |
-|---|---|---|
-| `nav` | top navigation, CK monogram logo, menu, hamburger | — |
-| `hero` | hero (kept 3-col layout), status badge, headline w/ scramble "AI", CTAs, photo | `#home` |
-| `strips` | featured-in marquee, trusted-companies marquee, 4 stat count-ups | — |
-| `about` | about lead/body, Why-Me (4 cards), Key Highlights, Skills/Stack | `#about` |
-| `experience` | 7-role timeline w/ lime progress filament | `#experience` |
-| `projects` | 4 flagship case studies (h-scroll) + 3 build-log + PulseScribe design embed | `#projects` (+ `#design`) |
-| `testimonials` | 3 testimonials | — |
-| `contact` | contact form (Formspree), email/phone/LinkedIn | `#contact` |
-| `footer` | footer wordmark, social, copyright | — |
-| `sticky-hire-bar` | mobile sticky CTA | — |
+**Selected Work is FULL-WIDTH** and must not clip. The wrapper is full-bleed; the
+selected-work agent owns the horizontal track (do not let a left-clipping container box it).
 
 ---
 
-## 11. Useful real-asset paths (in repo root unless noted)
+## 11. Curated component shortlist — QUESTION EVERY PICK
 
-- Hero photo: `Chirag_Profile_Pic.png` (real, 1024px), bg-removed `Chirag_Profile_BG_removed.png`.
-  `og:image`/JSON-LD already point at `Chirag_Profile_Pic.png`.
-- Logos: `logos/` (e.g. `accenture.png`, `mytreks_logo.png`, `vantrexia_logo.png`,
-  `primarycare_ipa_logo.png`, `third-estate.jpeg`, `atreya.jpeg`, `persistent.svg`,
-  `gohighlevel.svg`, `CK_Times_Square.jpeg`). Highland logo is a remote googleapis URL (see legacy).
+From a survey of 21st.dev. Use **distinctive, non-cliche** patterns. For each section,
+ask: *"Is this the first thing every AI portfolio reaches for?"* If yes, pick something
+more distinctive from the preferred lanes.
+
+**BANNED (first-instinct / cliche):** Aurora, Sparkles, Meteors, Beams, Globe, Bento
+grid, generic Marquee, Spotlight, Typewriter, Lamp, gradient-text, glassmorphism /
+`backdrop-filter: blur`.
+
+**Preferred lanes (vary across sections — do not repeat one everywhere):**
+- masked / clip line reveals (vertical-cut-reveal)
+- letter-swap / scramble-on-hover (hero "AI" uses scramble-decode)
+- kinetic scroll galleries / horizontal pinned tracks
+- stacking / tilted scroll cards
+- animated SVG line paths (e.g. experience filament)
+- ASCII / displaced-geometry 3D (hero world lane)
+
+Animate transform/opacity/clip-path/filter only. Guard on `ctx.tier`/`ctx.reduced`.
+
+---
+
+## 12. Real-asset paths
+
+- **Hero portrait (cutout, transparent):** `Chirag_Profile_BG_removed-clean.png`
+- **Social/photo (og, twitter, JSON-LD):** `Chirag_Profile_Pic-clean.png`
+  (the old `CK_Webiste_image.*`, `Chirag_Profile_Pic_Oct22.png`,
+  `Chirag_Profile_BG_removed.png`, `Chirag_Profile_Pic.png` are **deleted** — do not
+  reference them.)
+- Logos in `logos/`. Highland logo is a remote googleapis URL (see legacy/strips).
 - Resume: `https://drive.google.com/file/d/1Kh1am9cxGJLR0DuCXegni8BpieXfjK-l/view?usp=sharing`
 - Calendly: `https://calendly.com/chiragkhachane-ck71/30min`
 - Formspree: `https://formspree.io/f/xdkorrnd`
@@ -257,13 +299,13 @@ The aurora canvas, cursor elements, loader, skip link, and icon sprite are alrea
 
 ---
 
-## 12. Checklist before you hand off a section
+## 13. Handoff checklist (per section)
 
-- [ ] Root is `<section class="section s-<name>" data-theme="dark" [id]>`; all CSS scoped under `.s-<name>`.
-- [ ] Only token vars used — zero hardcoded colors; no blur/rainbow/glow/emoji.
+- [ ] Root `<section class="section s-<name>" [data-theme="dark"] [id]>`; CSS scoped under `.s-<name>`.
+- [ ] Only semantic aliases / tokens — zero hardcoded colors; no blur/rainbow/glow/emoji/em-dash.
+- [ ] Full-bleed `.container`; `.measure` only on prose columns; nothing clips horizontally.
 - [ ] `init(ctx)` exported; no import-time side effects; guarded on `ctx.tier`/`ctx.reduced`.
-- [ ] Reveals via `data-reveal` (and you did NOT also `opacity:0` them in CSS).
-- [ ] Real `<a href>` anchors; `aria-label`s per COPY; keyboard operable; no scroll trap.
-- [ ] Copy is verbatim from `COPY.md`.
-- [ ] Animates only transform/opacity/clip-path; `window.__aurora` calls use optional chaining.
+- [ ] Reveals are VARIED (not all `fade`); via `data-reveal` and NOT also `opacity:0` in CSS.
+- [ ] Real `<a href>`; `aria-label`s per COPY; keyboard operable; no scroll trap.
+- [ ] Copy verbatim from `COPY.md`. `window.__hero3d` calls use optional chaining.
 - [ ] Page still renders if your JS throws (Integration loads it in try/catch).

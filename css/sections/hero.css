@@ -1,58 +1,68 @@
 /* ============================================================
-   hero.css — Swiss / International Typographic hero
-   Strong asymmetric 12-col grid, flush-left heavy display type,
-   photo as a hard-edged grid block, one signal-red accent.
+   hero.css — restored 3-column hero (the signature).
+     LEFT   status badge + big display headline (scramble "AI")
+     CENTER transparent portrait cutout, large, hero-local 3D canvas behind
+     RIGHT  intro paragraph + CTAs
+   Full-bleed WHITE section. Heavy Archivo Expanded display type, one red accent.
+   Owner: Foundation.
    ============================================================ */
 
 .s-hero {
+  position: relative;
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
-  align-items: stretch;
-  padding: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(7rem, 14vh, 10rem) clamp(3rem, 7vh, 5rem);
   background: var(--bg);
-  border-bottom: 2px solid var(--rule);
   overflow: clip;
 }
 
-.s-hero__inner {
+/* ---- hero-local 3D canvas: behind the cutout, in front of #bg-canvas ---- */
+.hero-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: var(--container-max);
-  margin-inline: auto;
-  padding: clamp(6.5rem, 12vh, 9rem) var(--gutter) clamp(2rem, 5vh, 3.5rem);
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: auto 1fr auto;
-  column-gap: var(--gutter);
-  row-gap: clamp(1.75rem, 4vh, 3.25rem);
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }
 
-/* ---- Top meta band: name · role · status, under a hairline ---- */
-.s-hero__meta {
-  grid-column: 1 / -1;
-  grid-row: 1;
+/* ---- 3-column grid: left | center cutout | right ---- */
+.s-hero__grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--container-wide);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 32vw) 1fr;
+  align-items: center;
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+/* ---- LEFT: status + headline ---- */
+.s-hero__left {
+  grid-column: 1;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .6rem clamp(1.25rem, 3vw, 2.5rem);
-  padding-bottom: clamp(1rem, 2vh, 1.5rem);
-  border-bottom: 1px solid var(--line);
+  flex-direction: column;
+  gap: clamp(1.25rem, 3vh, 2rem);
+  justify-self: start;
 }
-.s-hero__name {
-  font-weight: 700;
-  font-size: var(--fs-body);
-  letter-spacing: -.01em;
-  color: var(--text);
-}
-.s-hero__role { font-size: var(--fs-body); color: var(--text-soft); }
+
 .s-hero__status {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: .55rem;
+  align-self: start;
   font-size: var(--fs-small);
-  color: var(--text-soft);
   font-weight: 500;
+  color: var(--text-soft);
+  padding: .45rem .9rem .45rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
 }
 .s-hero__dot {
   width: 8px;
@@ -64,75 +74,80 @@
 }
 @keyframes heroPing {
   0%   { box-shadow: 0 0 0 0 var(--accent-glow); }
-  70%  { box-shadow: 0 0 0 7px transparent; }
+  70%  { box-shadow: 0 0 0 8px transparent; }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 
-/* ---- Headline: dominant, flush-left, lines stacked ---- */
 .s-hero__headline {
-  grid-column: 1 / 9;
-  grid-row: 2;
-  align-self: center;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.6rem, 1rem + 7vw, 6rem);
+  font-size: clamp(2.4rem, .9rem + 4.4vw, 5rem);
   line-height: 0.96;
   letter-spacing: -.03em;
   color: var(--text);
 }
-.s-hero__line { display: block; }
-.s-hero__headline .accent-word { color: var(--accent); font-style: normal; }
-
-/* ---- Photo: hard rectangle anchored to the right of the grid ---- */
-.s-hero__photo {
-  grid-column: 9 / 13;
-  grid-row: 2;
-  align-self: center;
-  position: relative;
-  aspect-ratio: 4 / 5;
-  background: var(--surface-3);
+.s-hero__line { display: block; will-change: transform; }
+/* masked-line reveal: hero.js wraps each line in this clipped row so the words
+   wipe up from below. Inline-block clip; unclipped by JS after the reveal. */
+.s-hero__line-mask {
+  display: block;
   overflow: hidden;
+  /* tiny vertical breathing room so the clip never shaves a descender mid-anim */
+  padding-block: 0.02em;
 }
-.s-hero__photo::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 4px;
-  background: var(--accent);
+.s-hero__headline .accent-word { color: var(--accent); font-style: normal; }
+/* scramble keeps width stable; the scramble helper pre-sizes min-width on tier>=1 */
+.s-hero__headline .scramble { display: inline-block; }
+
+/* ---- CENTER: portrait cutout (transparent PNG) ---- */
+.s-hero__photo {
+  grid-column: 2;
+  position: relative;
+  justify-self: center;
+  align-self: end;
+  width: 100%;
+  max-width: 38vw;
 }
 .s-hero__photo-img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 22%;
-  filter: grayscale(1) contrast(1.04);
-  transition: filter var(--dur-slow) var(--ease-out);
+  height: auto;
+  display: block;
+  will-change: transform;
+  /* a soft contact shadow grounds the cutout on the white field */
+  filter: drop-shadow(0 28px 40px oklch(18% 0 0 / .18));
 }
-.s-hero__photo:hover .s-hero__photo-img { filter: grayscale(0) contrast(1); }
 
-/* ---- Intro + CTA: lower-left ---- */
-.s-hero__intro {
-  grid-column: 1 / 7;
-  grid-row: 3;
+/* ---- RIGHT: intro + CTAs ---- */
+.s-hero__right {
+  grid-column: 3;
   display: flex;
   flex-direction: column;
   gap: clamp(1.25rem, 2.5vh, 1.75rem);
+  justify-self: end;
+  max-width: 42ch;
 }
 .s-hero__lead {
   font-size: var(--fs-lead);
   line-height: 1.42;
   color: var(--text-soft);
-  max-width: 46ch;
   text-wrap: pretty;
 }
 .s-hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; }
+/* editorial CTAs: squared corners, denser tracking. .btn base lives in
+   components.css; we only tune the hero-scoped shape so it reads editorial. */
+.s-hero__cta .btn {
+  border-radius: var(--r-sm);
+  letter-spacing: .01em;
+  will-change: transform, opacity;
+}
+.s-hero__cta .btn-icon { will-change: transform, opacity; }
 
-/* ---- Scroll cue: bottom-right ---- */
+/* ---- scroll cue: centered under the grid ---- */
 .s-hero__scroll {
-  grid-column: 9 / 13;
-  grid-row: 3;
-  align-self: end;
-  justify-self: start;
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  margin-top: clamp(2rem, 5vh, 3.5rem);
   display: inline-flex;
   align-items: center;
   gap: .6rem;
@@ -144,30 +159,53 @@
 .s-hero__scroll:hover { gap: 1rem; color: var(--accent); }
 .s-hero__scroll-arrow { transform: rotate(90deg); width: 1.05em; height: 1.05em; }
 
-/* ---- Responsive ---- */
-@media (max-width: 900px) {
-  .s-hero__inner {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto auto;
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+/* Tablet: collapse the side columns under the cutout into a stack but keep
+   the headline dominant. Cutout shrinks. */
+@media (max-width: 960px) {
+  .s-hero__grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "left   photo"
+      "right  photo";
+    align-items: center;
     row-gap: clamp(1.5rem, 4vh, 2.5rem);
-    padding-top: clamp(5.5rem, 14vh, 7rem);
   }
-  .s-hero__meta { grid-column: 1; grid-row: 1; }
-  .s-hero__status { margin-left: 0; flex-basis: 100%; }
+  .s-hero__left  { grid-area: left; grid-column: auto; }
+  .s-hero__right { grid-area: right; grid-column: auto; justify-self: start; max-width: 46ch; }
   .s-hero__photo {
-    grid-column: 1; grid-row: 2;
-    aspect-ratio: 16 / 10;
-    max-height: 42vh;
-    justify-self: stretch;
+    grid-area: photo; grid-column: auto;
+    max-width: 42vw;
+    align-self: center;
+    justify-self: end;
   }
-  .s-hero__photo-img { object-position: 50% 20%; }
-  .s-hero__headline { grid-column: 1; grid-row: 3; align-self: start; }
-  .s-hero__intro { grid-column: 1; grid-row: 4; }
-  .s-hero__scroll { display: none; }
 }
-@media (max-width: 520px) {
-  .s-hero__headline { font-size: clamp(2.4rem, 9vw, 3.2rem); }
-  .s-hero__meta { gap: .4rem 1rem; }
+
+/* Phone: single column. Cutout sits between headline and intro, smaller. */
+@media (max-width: 640px) {
+  .s-hero {
+    padding-block: clamp(6rem, 16vh, 8rem) clamp(2.5rem, 6vh, 3.5rem);
+  }
+  .s-hero__grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "left"
+      "photo"
+      "right";
+    row-gap: clamp(1.75rem, 5vh, 2.5rem);
+    text-align: left;
+  }
+  .s-hero__left, .s-hero__right { grid-column: auto; justify-self: start; }
+  .s-hero__photo {
+    grid-area: photo; grid-column: auto;
+    justify-self: center;
+    max-width: min(70vw, 320px);
+  }
+  .s-hero__headline { font-size: clamp(2.3rem, 10vw, 3.4rem); }
   .s-hero__cta { width: 100%; }
-  .s-hero__cta .btn { flex: 1; text-align: center; }
+  .s-hero__cta .btn { flex: 1 1 auto; text-align: center; }
+  .s-hero__scroll { display: none; }
 }

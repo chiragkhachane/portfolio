@@ -1,22 +1,32 @@
 /* ============================================================
-   css/sections/about.css — About + Why-Me + Key Highlights + Skills
-   Scoped under .s-about. Tokens only. Obsidian system.
+   css/sections/about.css — About + Why-Me + Key Highlights + Stack
+   Scoped under .s-about. Tokens/aliases only (flips with data-theme).
+   Full-bleed editorial: borderless columns, full-color-on-hover
+   duotone highlight media, kinetic stack. No boxed cards.
    ============================================================ */
 
 .s-about { position: relative; }
 
 .s-about .section-head { margin-bottom: var(--sp-7); }
 
-/* ---------- Why-Me ---------------------------------------- */
-.about-whyme { margin-bottom: var(--sp-8); }
+/* ============================================================
+   WHY-ME — borderless editorial columns, asymmetric numbering.
+   A heavy ink rule on top, no box. Index number sits large and
+   quiet; accent rule slides in on hover.
+   ============================================================ */
+.about-whyme {
+  margin-bottom: clamp(var(--sp-6), 9vw, var(--sp-8));
+}
 
 .about-whyme__head {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--fs-h3);
+  font-weight: 800;
+  font-size: var(--fs-h2);
   line-height: var(--lh-heading);
-  color: var(--bone);
+  letter-spacing: -0.01em;
+  color: var(--text);
   margin: 0 0 var(--sp-5);
+  max-width: 16ch;
 }
 
 .whyme-grid {
@@ -25,25 +35,40 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--sp-3);
+  gap: clamp(var(--sp-3), 3vw, var(--sp-5));
 }
 
-/* Borderless Swiss column: a heavy ink rule on top, no box. */
+/* Borderless Swiss column: heavy ink rule on top, no card box. */
 .whyme-tile {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: var(--sp-3) 0 0;
+  padding: var(--sp-4) 0 0;
   border-top: 2px solid var(--rule);
-  transition: border-color var(--dur-base) var(--ease-out);
+  overflow: hidden;
 }
-.whyme-tile:hover { border-top-color: var(--accent); }
-.whyme-tile:hover .whyme-tile__icon { color: var(--accent); transform: translateY(-2px); }
+
+/* accent rule that wipes across the top edge on hover */
+.whyme-tile::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.whyme-tile:hover::before,
+.whyme-tile:focus-within::before { transform: scaleX(1); }
 
 .whyme-tile__index {
+  font-family: var(--font-mono);
   font-size: var(--fs-eyebrow);
   letter-spacing: 0.18em;
-  color: var(--bone-dim);
+  color: var(--text-dim);
   margin-bottom: var(--sp-3);
 }
 
@@ -51,124 +76,160 @@
   display: inline-flex;
   color: var(--accent);
   margin-bottom: var(--sp-3);
-  transition: color var(--dur-base) var(--ease-out),
-              transform var(--dur-base) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-out);
 }
+.whyme-tile:hover .whyme-tile__icon { transform: translateY(-3px); }
 
-.whyme-svg {
-  width: 28px;
-  height: 28px;
-  display: block;
-}
-
-/* stroke-draw setup: only paths in the why-me icons */
+.whyme-svg { width: 30px; height: 30px; display: block; }
 .whyme-svg path,
 .whyme-svg circle,
 .whyme-svg line,
 .whyme-svg polyline,
-.whyme-svg rect {
-  vector-effect: non-scaling-stroke;
-}
+.whyme-svg rect { vector-effect: non-scaling-stroke; }
 
 .whyme-tile__title {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: var(--fs-h3);
   line-height: var(--lh-heading);
-  color: var(--bone);
+  letter-spacing: -0.01em;
+  color: var(--text);
   margin: 0 0 var(--sp-2);
 }
 
 .whyme-tile__body {
   font-size: var(--fs-small);
   line-height: var(--lh-body);
-  color: var(--bone-soft);
+  color: var(--text-soft);
   margin: 0;
 }
 
-/* ---------- Key Highlights -------------------------------- */
-.about-highlights { margin-bottom: var(--sp-8); }
+/* ============================================================
+   KEY HIGHLIGHTS — full-bleed duotone media that goes full
+   color on hover. Borderless; the image IS the card. Asymmetric
+   3-up with the billboard as the wide hero tile.
+   ============================================================ */
+.about-highlights {
+  margin-bottom: clamp(var(--sp-6), 9vw, var(--sp-8));
+}
 .about-highlights__head { margin-bottom: var(--sp-6); }
+.about-highlights__head .section-title {
+  font-size: var(--fs-h2);
+  margin: 0 0 var(--sp-2);
+}
 
 .hl-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--sp-4);
+  /* billboard hero spans wider; flanked by the two founder tiles */
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: clamp(var(--sp-2), 1.5vw, var(--sp-4));
+  align-items: stretch;
 }
+
+/* DOM order is: Vantrexia, Times Square (billboard), MyTreks.
+   Put billboard in the center wide column. */
+.hl-card { order: 0; }
+.hl-card--billboard { order: 0; }
 
 .hl-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--obsidian-raise);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  justify-content: flex-end;
+  min-height: clamp(360px, 38vw, 540px);
   overflow: hidden;
   text-decoration: none;
-  color: inherit;
-  transition: border-color var(--dur-base) var(--ease-out),
-              transform var(--dur-base) var(--ease-out);
+  color: var(--bone);
+  background: #0A0A0A;
+  border-radius: var(--r-md);
+  isolation: isolate;
 }
 
-a.hl-card:hover {
-  border-color: var(--metal-dim);
-  transform: translateY(-3px);
-}
-
+/* Media fills the whole tile; body floats over a bottom scrim. */
 .hl-card__media {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  background: var(--obsidian);
-  border-bottom: 1px solid var(--line);
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #0A0A0A;
 }
 
 .hl-card__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* duotone: desaturated by default, returns to color on hover */
-  filter: grayscale(1) contrast(1.04) brightness(0.92);
+  /* duotone: desaturated + slightly dim by default */
+  filter: grayscale(1) contrast(1.05) brightness(0.78);
+  transform: scale(1.04);
   transition: filter var(--dur-slow) var(--ease-out),
-              transform var(--dur-slow) var(--ease-out);
+              transform 1.1s var(--ease-out);
 }
 
-/* logo cards: contain instead of cover, padded */
-.hl-card__media:not(.hl-card__media--billboard) .hl-card__img {
+/* logo tiles (Vantrexia / MyTreks): contain + padded, white-ish plate */
+.hl-card:not(.hl-card--billboard) .hl-card__media { background: #0E0E10; }
+.hl-card:not(.hl-card--billboard) .hl-card__img {
   object-fit: contain;
-  padding: var(--sp-5);
+  padding: clamp(var(--sp-5), 6%, var(--sp-7));
+  filter: grayscale(1) brightness(1.5) contrast(1.05);
+  transform: scale(1);
 }
 
-.hl-card:hover .hl-card__img {
+/* bottom scrim so the copy reads over imagery */
+.hl-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top,
+    rgba(10, 10, 10, 0.92) 0%,
+    rgba(10, 10, 10, 0.55) 42%,
+    rgba(10, 10, 10, 0.05) 78%);
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+/* hover: full color, gentle push-in */
+a.hl-card:hover .hl-card__img,
+a.hl-card:focus-visible .hl-card__img {
   filter: grayscale(0) contrast(1) brightness(1);
-  transform: scale(1.02);
+  transform: scale(1.08);
+}
+.hl-card:not(.hl-card--billboard):hover .hl-card__img,
+.hl-card:not(.hl-card--billboard):focus-visible .hl-card__img {
+  filter: grayscale(0) brightness(1) contrast(1);
+  transform: scale(1.04);
+}
+.hl-card--billboard:hover .hl-card__img {
+  filter: grayscale(0) contrast(1) brightness(1);
+  transform: scale(1.08);
 }
 
 .hl-card__body {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--sp-2);
-  padding: var(--sp-4);
+  padding: clamp(var(--sp-4), 3vw, var(--sp-5));
 }
 
 .hl-card__tag {
-  align-self: flex-start;
+  font-family: var(--font-mono);
   font-size: var(--fs-eyebrow);
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--metal);
-  border: 1px solid var(--line);
+  color: var(--bone);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: var(--r-pill);
   padding: 4px 10px;
 }
 
 .hl-card__title {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 800;
   font-size: var(--fs-h3);
   line-height: var(--lh-heading);
+  letter-spacing: -0.01em;
   color: var(--bone);
   margin: 0;
 }
@@ -176,16 +237,18 @@ a.hl-card:hover {
 .hl-card__text {
   font-size: var(--fs-small);
   line-height: var(--lh-body);
-  color: var(--bone-soft);
+  color: rgba(255, 255, 255, 0.78);
   margin: 0;
+  /* collapse to a teaser; expands on hover for the founder tiles */
+  max-width: 46ch;
 }
 
 .hl-card__cta {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
-  margin-top: auto;
-  padding-top: var(--sp-2);
+  margin-top: var(--sp-1);
+  font-family: var(--font-mono);
   font-size: var(--fs-eyebrow);
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -196,28 +259,36 @@ a.hl-card:hover {
   height: 1em;
   transition: transform var(--dur-base) var(--ease-out);
 }
-a.hl-card:hover .hl-card__cta .icon { transform: translateX(4px); }
+a.hl-card:hover .hl-card__cta .icon { transform: translateX(5px); }
 
-/* Billboard power-on: clip-path sweep reveal, set by JS.
-   Default visible (tier 0 / reduced get full image). */
-.hl-card__media--billboard .hl-card__img {
-  clip-path: inset(0 0 0 0);
-}
+/* Billboard power-on: the JS clips it on first reveal; default
+   visible (tier 0 / reduced get the full image). */
+.hl-card__media--billboard .hl-card__img { clip-path: inset(0 0 0 0); }
 
-/* ---------- About body + Skills --------------------------- */
+/* ============================================================
+   ABOUT BODY + STACK — asymmetric editorial split.
+   Long-form prose gets a measure; the stack is a kinetic
+   wrapping wall (monochrome -> color, row-wave reveal).
+   ============================================================ */
 .about-body {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: var(--sp-7);
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(var(--sp-5), 6vw, var(--sp-7));
   align-items: start;
+  border-top: 2px solid var(--rule);
+  padding-top: clamp(var(--sp-5), 6vw, var(--sp-7));
 }
 
-.about-body__text .lead { margin: 0 0 var(--sp-4); }
+.about-body__text { max-width: 60ch; }
+.about-body__text .lead {
+  margin: 0 0 var(--sp-4);
+  color: var(--text);
+}
 
 .about-body__para {
   font-size: var(--fs-body);
   line-height: var(--lh-body);
-  color: var(--bone-soft);
+  color: var(--text-soft);
   margin: 0 0 var(--sp-5);
 }
 
@@ -232,69 +303,94 @@ a.hl-card:hover .hl-card__cta .icon { transform: translateX(4px); }
 
 .about-expertise__item {
   padding-left: var(--sp-4);
-  border-left: 1px solid var(--line);
+  border-left: 2px solid var(--line);
+  transition: border-color var(--dur-base) var(--ease-out);
 }
+.about-expertise__item:hover { border-left-color: var(--accent); }
 .about-expertise__item h4 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: var(--fs-lead);
   line-height: var(--lh-heading);
-  color: var(--bone);
+  color: var(--text);
   margin: 0 0 4px;
 }
 .about-expertise__item p {
   font-size: var(--fs-small);
   line-height: var(--lh-body);
-  color: var(--bone-soft);
+  color: var(--text-soft);
   margin: 0;
 }
 
 .about-skills__head {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 800;
   font-size: var(--fs-h3);
   line-height: var(--lh-heading);
-  color: var(--bone);
+  letter-spacing: -0.01em;
+  color: var(--text);
   margin: 0 0 var(--sp-4);
 }
 
+/* Kinetic wall: chips are borderless type-led tags on hairline
+   rules, monochrome logos that ignite to color on hover. Not a
+   plain chip wall — they wrap and breathe, with a hover lift. */
 .skill-row {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-2);
+  gap: var(--sp-2) clamp(var(--sp-2), 1vw, var(--sp-3));
 }
 
 .skill-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  padding: 8px 14px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  color: var(--text-soft);
+  background: var(--surface-2);
+  transition: color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out),
+              transform var(--dur-base) var(--ease-out);
+  will-change: transform;
+}
+.skill-chip:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  transform: translateY(-3px);
 }
 
 .skill-chip__logo {
   width: 20px;
   height: 20px;
   object-fit: contain;
-  /* monochrome by default; color on chip hover */
-  filter: grayscale(1) brightness(1.6) opacity(0.85);
+  /* monochrome by default; ignites to full color on hover */
+  filter: grayscale(1) opacity(0.7);
   transition: filter var(--dur-base) var(--ease-out);
 }
-.skill-chip:hover .skill-chip__logo {
-  filter: none;
-}
+.skill-chip:hover .skill-chip__logo { filter: grayscale(0) opacity(1); }
 
-/* ---------- Responsive ------------------------------------ */
+/* On the WHITE about ground, some logos are dark-on-dark assets;
+   the grayscale already normalizes contrast. Leave as aliases. */
+
+/* ============================================================
+   Responsive
+   ============================================================ */
 @media (max-width: 1024px) {
-  .whyme-grid { grid-template-columns: repeat(2, 1fr); }
+  .whyme-grid { grid-template-columns: repeat(2, 1fr); row-gap: var(--sp-5); }
   .hl-grid { grid-template-columns: 1fr 1fr; }
-  .hl-card--billboard { grid-column: 1 / -1; }
+  .hl-card--billboard { grid-column: 1 / -1; min-height: clamp(300px, 50vw, 460px); }
   .about-body { grid-template-columns: 1fr; gap: var(--sp-6); }
 }
 
 @media (max-width: 640px) {
   .whyme-grid { grid-template-columns: 1fr; }
   .hl-grid { grid-template-columns: 1fr; }
+  .hl-card { min-height: clamp(280px, 70vw, 380px); }
   .hl-card--billboard { grid-column: auto; }
 }

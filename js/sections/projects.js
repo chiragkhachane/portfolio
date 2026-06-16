@@ -1,9 +1,17 @@
 /* ============================================================
-   js/sections/projects.js — "Operating Theatre"
+   js/sections/projects.js - "Operating Theatre"
    Pinned horizontal gallery of 4 flagships (desktop, tier>=1),
    vertical stack on mobile/reduced-motion. Count-up metrics,
    generative canvas placeholders, lazy iframes, build-log
-   spotlight. All enhancement only — markup is visible without JS.
+   spotlight. All enhancement only; markup is visible without JS.
+
+   CLIPPING FIX: each .case is sized to the EXACT measured viewport
+   width and the track translates by whole-panel increments, so a
+   centred panel always lands fully on-screen. ScrollTrigger snap
+   keeps it from resting mid-transition. Panels also carry their own
+   inner gutters in CSS, so the body never sits flush against the
+   clipped edge. When the pinned gallery is NOT active the CSS turns
+   the track into a native scroll-snap carousel (still no clipping).
    ============================================================ */
 
 import { EASE } from '../motion/tokens.js';
@@ -28,7 +36,7 @@ export function init(ctx) {
   // -------- 4. build-log spotlight (tier 1 pointer only) --------
   if (!reduced && ctx.tier === 1) initSpotlight(root);
 
-  // -------- 5. theatre: pinned h-scroll vs. stack --------
+  // -------- 5. theatre: pinned h-scroll vs. native snap stack --------
   // gsap.matchMedia handles the desktop/mobile + reduced-motion split.
   if (!gsap || !ScrollTrigger) return;
 
@@ -43,7 +51,7 @@ export function init(ctx) {
     }
   );
 
-  // Mobile / reduced-motion: nothing — CSS stacks the panels, markup visible.
+  // Mobile / reduced-motion: CSS stacks the panels; nothing to do.
 }
 
 /* ============================================================
@@ -56,10 +64,24 @@ function setupPinnedGallery(root, ctx) {
   const track = root.querySelector('[data-track]');
   const panels = gsap.utils.toArray('.case', track);
   const segs = gsap.utils.toArray('.rail__seg', root);
-  if (!track || panels.length === 0) return;
+  if (!theatre || !viewport || !track || panels.length === 0) return;
 
   const n = panels.length;
-  const distance = () => track.scrollWidth - viewport.clientWidth;
+
+  // Opt OUT of the CSS native scroll-snap fallback while pinned.
+  viewport.setAttribute('data-pinned', '');
+
+  // Size every panel to the EXACT viewport width so a centred panel
+  // lands fully on-screen (no half-off-screen rest -> no clipping).
+  const sizePanels = () => {
+    const vw = viewport.clientWidth;
+    panels.forEach((p) => p.style.setProperty('--case-w', vw + 'px'));
+  };
+  sizePanels();
+
+  // Track travel = (n - 1) full panel widths. Whole-panel increments
+  // guarantee each panel rests dead-centre in the viewport.
+  const distance = () => viewport.clientWidth * (n - 1);
 
   const tween = gsap.to(track, {
     x: () => -distance(),
@@ -87,32 +109,31 @@ function setupPinnedGallery(root, ctx) {
     animation: tween,
     anticipatePin: 1,
     invalidateOnRefresh: true,
+    // Snap to each panel boundary so the track never rests mid-transition
+    // (this is what kept content half-off-screen / clipped before).
+    snap: n > 1
+      ? { snapTo: 1 / (n - 1), duration: { min: 0.15, max: 0.4 }, ease: EASE.inOut }
+      : false,
+    onRefreshInit: sizePanels,
     onUpdate: (self) => {
-      // active segment from progress
-      const idx = Math.min(n - 1, Math.floor(self.progress * n + 0.0001));
-      setActive(idx);
-      // per-segment fill
+      // active segment from progress (evenly across n - 1 transitions)
+      const idx = Math.round(self.progress * (n - 1));
+      setActive(Math.min(n - 1, Math.max(0, idx)));
+      // per-segment fill: each segment fills as you scrub toward it
+      const pos = self.progress * (n - 1); // 0..n-1
       segs.forEach((s, i) => {
         const fill = s.querySelector('.rail__fill');
         if (!fill) return;
-        const segStart = i / n;
-        const segEnd = (i + 1) / n;
-        let p = (self.progress - segStart) / (segEnd - segStart);
-        p = Math.max(0, Math.min(1, p));
+        const p = Math.max(0, Math.min(1, pos - i + 1));
         fill.style.width = (p * 100).toFixed(2) + '%';
       });
-      // reveal the constellation/waveform overlays as a panel centers
+      // reveal the constellation/waveform overlays as a panel centres
       panels.forEach((panel, i) => {
         const overlay = panel.querySelector('.case__canvas:not(.case__canvas--full)');
         if (!overlay) return;
-        const center = (i + 0.5) / n;
-        const near = 1 - Math.min(1, Math.abs(self.progress - center) * n);
+        const near = 1 - Math.min(1, Math.abs(pos - i));
         overlay.style.opacity = (near * 0.5).toFixed(2);
       });
-      // optional aurora distortion at the viewport during transition
-      if (window.__aurora && self.isActive) {
-        try { window.__aurora.distortRegion(viewport.getBoundingClientRect()); } catch (_) {}
-      }
     },
   });
 
@@ -121,14 +142,9 @@ function setupPinnedGallery(root, ctx) {
   // --- navigation: scroll the page so the pin lands on a given panel ---
   const goTo = (idx) => {
     const clamped = Math.max(0, Math.min(n - 1, idx));
-    const target = (clamped + 0.5) / n; // center of segment
+    const target = n > 1 ? clamped / (n - 1) : 0; // panel-centre progress
     const scrollY = st.start + (st.end - st.start) * target;
-    const lenis = ctx.lenis;
-    if (lenis && typeof lenis.scrollTo === 'function') {
-      lenis.scrollTo(scrollY, { duration: 0.8 });
-    } else {
-      window.scrollTo({ top: scrollY, behavior: 'smooth' });
-    }
+    window.scrollTo({ top: scrollY, behavior: 'smooth' });
   };
 
   // clickable segments (still real anchors for no-JS / crawl)
@@ -139,18 +155,19 @@ function setupPinnedGallery(root, ctx) {
     segHandlers.push([s, h]);
   });
 
-  // arrow-key nav when the theatre region is focused/hovered (no scroll trap)
+  // arrow-key nav when the theatre region is focused (no scroll trap:
+  // up/down and tab still scroll/navigate normally)
   const onKey = (e) => {
     if (!st.isActive) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      // only intercept horizontal intent; vertical falls through to normal scroll
-      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(activeIdx + 1); }
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault(); goTo(activeIdx - 1);
-    }
+    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(activeIdx + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(activeIdx - 1); }
   };
   theatre.addEventListener('keydown', onKey);
   theatre.setAttribute('tabindex', '0');
+
+  // keep panel sizing exact on resize (ScrollTrigger refreshes itself)
+  const onResize = () => sizePanels();
+  window.addEventListener('resize', onResize, { passive: true });
 
   return () => {
     st.kill();
@@ -158,12 +175,15 @@ function setupPinnedGallery(root, ctx) {
     segHandlers.forEach(([s, h]) => s.removeEventListener('click', h));
     theatre.removeEventListener('keydown', onKey);
     theatre.removeAttribute('tabindex');
+    window.removeEventListener('resize', onResize);
+    viewport.removeAttribute('data-pinned');
+    panels.forEach((p) => p.style.removeProperty('--case-w'));
     gsap.set(track, { clearProps: 'transform' });
   };
 }
 
 /* ============================================================
-   LAZY IFRAMES — only set src when the frame nears the viewport
+   LAZY IFRAMES: only set src when the frame nears the viewport
    ============================================================ */
 function initLazyFrames(root, reduced) {
   const frames = root.querySelectorAll('iframe[data-lazyframe]');
@@ -259,12 +279,13 @@ function initCanvases(root, ctx, reduced) {
   const canvases = root.querySelectorAll('canvas[data-canvas]');
   if (!canvases.length) return;
 
-  // resolve tokens once
-  const cs = getComputedStyle(document.documentElement);
-  const accent = (cs.getPropertyValue('--accent') || '#C8FF3D').trim();
-  const metal = (cs.getPropertyValue('--metal') || '#8A8FA3').trim();
+  // resolve tokens once (read from the section root so theme-scoped
+  // aliases resolve to whatever data-theme this section carries)
+  const cs = getComputedStyle(root);
+  const accent = (cs.getPropertyValue('--accent') || '#E5484D').trim();
+  const ink = (cs.getPropertyValue('--text-soft') || '#8A8FA3').trim();
   const line = (cs.getPropertyValue('--line') || '#26262E').trim();
-  const metalDim = (cs.getPropertyValue('--metal-dim') || '#5A5E6B').trim();
+  const dim = (cs.getPropertyValue('--text-dim') || '#5A5E6B').trim();
 
   canvases.forEach((cv) => {
     const kind = cv.dataset.canvas;
@@ -336,7 +357,7 @@ function initCanvases(root, ctx, reduced) {
         cx.globalAlpha = 1;
         const pulse = reduced ? 0.6 : (0.5 + 0.5 * Math.sin(t * 0.0015));
         pts.forEach((p) => {
-          cx.fillStyle = p.hi ? accent : metal;
+          cx.fillStyle = p.hi ? accent : ink;
           cx.globalAlpha = p.hi ? (0.7 + pulse * 0.3) : 0.55;
           cx.beginPath(); cx.arc(p.x, p.y, p.hi ? 3 : 1.6, 0, 6.2832); cx.fill();
         });
@@ -344,7 +365,7 @@ function initCanvases(root, ctx, reduced) {
       }
 
       else if (kind === 'scatter') {
-        // risk-cohort scatter: axes + points, top decile lime
+        // risk-cohort scatter: axes + points, top decile accent
         cx.strokeStyle = line; cx.lineWidth = 1; cx.globalAlpha = 0.6;
         cx.beginPath();
         cx.moveTo(w * 0.08, h * 0.1); cx.lineTo(w * 0.08, h * 0.9); cx.lineTo(w * 0.94, h * 0.9);
@@ -358,7 +379,7 @@ function initCanvases(root, ctx, reduced) {
           const x = px + ux * pw;
           const y = py - uy * ph;
           const hi = uy > 0.78;
-          cx.fillStyle = hi ? accent : metalDim;
+          cx.fillStyle = hi ? accent : dim;
           cx.globalAlpha = hi ? 0.95 : 0.5;
           const wob = reduced ? 0 : Math.sin(t * 0.0012 + i) * 1.2;
           cx.beginPath(); cx.arc(x + wob, y, hi ? 3.2 : 2, 0, 6.2832); cx.fill();

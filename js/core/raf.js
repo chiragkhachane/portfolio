@@ -6,7 +6,7 @@
 
 import { gsap } from 'gsap';
 
-let _webglRender = null;
+let _webglRenders = [];
 let _lenis = null;
 let _tickerFn = null;
 let _paused = false;
@@ -17,7 +17,13 @@ let _paused = false;
  * Pass null to unregister (e.g. on dispose / demotion to tier 0).
  */
 export function setWebglRender(fn) {
-  _webglRender = typeof fn === 'function' ? fn : null;
+  // Add a render callback; multiple WebGL scenes (hero world + section artifact)
+  // can share the single ticker. Passing null/non-fn clears all (tier-0 teardown).
+  if (typeof fn === 'function') {
+    if (!_webglRenders.includes(fn)) _webglRenders.push(fn);
+  } else {
+    _webglRenders = [];
+  }
 }
 
 /**
@@ -35,11 +41,14 @@ export function initRaf({ lenis } = {}) {
   _tickerFn = (time, deltaMs) => {
     if (_paused) return;
     if (_lenis) _lenis.raf(time * 1000);
-    if (_webglRender) {
-      try {
-        _webglRender(time, (deltaMs || 16.67) / 1000);
-      } catch (_) {
-        // A failing render must never kill scrolling.
+    if (_webglRenders.length) {
+      const dt = (deltaMs || 16.67) / 1000;
+      for (let i = 0; i < _webglRenders.length; i++) {
+        try {
+          _webglRenders[i](time, dt);
+        } catch (_) {
+          // A failing render must never kill scrolling.
+        }
       }
     }
   };

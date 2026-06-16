@@ -1,57 +1,74 @@
 /* ============================================================
-   contact.css — Formspree form on a raised obsidian surface.
-   Underline-only inputs, floating labels, lime underline draw on
-   focus, 3-dot lime loader + check-draw on submit. Scoped .s-contact.
+   contact.css  ::  "Let's talk" closing band.
+
+   A striking full-width BLACK closing band (the page resolves to a
+   dark anchor: contact band -> dark footer). The section re-binds
+   the dark theme aliases locally so every child still references the
+   semantic tokens (--surface / --text / --line ...) and inverts for
+   free. NO hardcoded hex.
+
+   Underline-only inputs with floating labels, an accent underline
+   draw on focus, and a signal-red Send button with a 3-dot loader +
+   check draw. Scoped under .s-contact. Tokens only; no glow/blur.
+
+   Integration note: per CONTRACT.md section 4, contact = WHITE so the
+   editorial rhythm reads testimonials(dark) -> contact(white) ->
+   footer(dark), instead of three dark bands stacking at the page tail.
+   This section therefore inherits the default (light) root tokens and
+   references the semantic aliases only, so it paints on white with dark
+   text. Do NOT set data-theme="dark" on the <section> root.
    ============================================================ */
+
+/* ---- White closing band: inherit the light :root tokens ---- */
+.s-contact {
+  position: relative;
+  background: var(--surface);
+  color: var(--text);
+  border-top: 1px solid var(--line-soft);
+}
 
 .s-contact__grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-6);
+  grid-template-columns: 1.05fr 1fr;
+  gap: clamp(var(--sp-5), 6vw, var(--sp-7));
   align-items: start;
 }
 
 /* ---------- Left: lead + channels ---------- */
-.s-contact__lead .section-title { margin: var(--sp-2) 0 var(--sp-3); }
+.s-contact__lead .section-title {
+  margin: 0 0 var(--sp-3);
+  font-size: clamp(2.6rem, 1.6rem + 4.5vw, 5rem);
+}
 .s-contact__lead .lead { max-width: 38ch; }
 
 .s-contact__channels {
   list-style: none;
-  margin: var(--sp-5) 0 var(--sp-5);
+  margin: var(--sp-5) 0;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
 }
-.s-contact__channel {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
+.s-contact__channel { display: flex; align-items: center; gap: var(--sp-2); }
 .s-contact__channel-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   flex: none;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   color: var(--accent);
 }
-.s-contact__channel-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
+.s-contact__channel-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .s-contact__channel-label {
   font-size: var(--fs-eyebrow);
   letter-spacing: .14em;
-  color: var(--bone-dim);
+  color: var(--text-dim);
 }
 .s-contact__channel-body a {
-  color: var(--bone);
+  color: var(--text);
   text-decoration: none;
   font-size: var(--fs-body);
   transition: color var(--dur-fast) var(--ease-out);
@@ -59,16 +76,10 @@
 }
 .s-contact__channel-body a:hover { color: var(--accent); }
 
-.s-contact__calendly {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-}
+.s-contact__calendly { display: inline-flex; align-items: center; gap: .5rem; }
 
 /* ---------- Right: form panel ---------- */
-.s-contact__panel {
-  padding: clamp(1.5rem, 4vw, 2.5rem);
-}
+.s-contact__panel { padding: clamp(1.5rem, 4vw, 2.5rem); }
 .s-contact__form {
   display: flex;
   flex-direction: column;
@@ -76,16 +87,13 @@
 }
 
 /* ---------- Underline-only fields + floating labels ---------- */
-.s-contact__field {
-  position: relative;
-  padding-top: .9rem;
-}
+.s-contact__field { position: relative; padding-top: .9rem; }
 .s-contact__input {
   width: 100%;
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--line);
-  color: var(--bone);
+  color: var(--text);
   font-family: var(--font-body);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
@@ -93,17 +101,14 @@
   outline: none;
   resize: none;
 }
-.s-contact__textarea {
-  min-height: 5.5rem;
-  resize: vertical;
-}
+.s-contact__textarea { min-height: 5.5rem; resize: vertical; }
 .s-contact__input::placeholder { color: transparent; }
 
 .s-contact__label {
   position: absolute;
   left: 0;
   top: 1.3rem;
-  color: var(--bone-soft);
+  color: var(--text-soft);
   font-family: var(--font-body);
   font-size: var(--fs-body);
   pointer-events: none;
@@ -111,22 +116,19 @@
   transition: transform var(--dur-base) var(--ease-out),
               color var(--dur-base) var(--ease-out);
 }
-/* Float up when focused or filled */
 .s-contact__input:focus + .s-contact__label,
 .s-contact__input:not(:placeholder-shown) + .s-contact__label {
   transform: translateY(-1.35rem) scale(.78);
-  color: var(--bone-dim);
+  color: var(--text-dim);
 }
-.s-contact__input:focus + .s-contact__label {
-  color: var(--accent);
-}
+.s-contact__input:focus + .s-contact__label { color: var(--accent); }
 
-/* Lime underline draw on focus */
+/* Accent underline draw on focus */
 .s-contact__underline {
   position: absolute;
   left: 0;
   bottom: 0;
-  height: 1px;
+  height: 2px;
   width: 100%;
   background: var(--accent);
   transform: scaleX(0);
@@ -134,14 +136,13 @@
   transition: transform var(--dur-base) var(--ease-out);
 }
 .s-contact__input:focus ~ .s-contact__underline { transform: scaleX(1); }
-
-.s-contact__field.has-error .s-contact__input { border-bottom-color: var(--accent-press); }
+.s-contact__field.has-error .s-contact__input { border-bottom-color: var(--accent); }
 
 /* ---------- Submit button: 3-dot loader + check ---------- */
 .s-contact__submit {
   position: relative;
   align-self: flex-start;
-  min-width: 9rem;
+  min-width: 9.5rem;
   justify-content: center;
 }
 .s-contact__submit-label { transition: opacity var(--dur-fast) var(--ease-out); }
@@ -158,7 +159,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--bg);
+  background: var(--accent-ink);
   opacity: .35;
   animation: contact-dot 1s ease-in-out infinite;
 }
@@ -176,18 +177,12 @@
   width: 1.3em;
   height: 1.3em;
   display: none;
-  color: var(--bg);
+  color: var(--accent-ink);
 }
-.s-contact__check path {
-  stroke-dasharray: 30;
-  stroke-dashoffset: 30;
-}
+.s-contact__check path { stroke-dasharray: 30; stroke-dashoffset: 30; }
 
-/* State: sending */
 .s-contact__submit.is-sending .s-contact__submit-label { opacity: 0; }
 .s-contact__submit.is-sending .s-contact__dots { display: flex; }
-
-/* State: success */
 .s-contact__submit.is-success .s-contact__submit-label { opacity: 0; }
 .s-contact__submit.is-success .s-contact__check { display: block; }
 
@@ -195,11 +190,11 @@
 .s-contact__status {
   margin: 0;
   font-size: var(--fs-small);
-  color: var(--bone-soft);
+  color: var(--text-soft);
   min-height: 1.2em;
 }
 .s-contact__status.is-success { color: var(--accent); }
-.s-contact__status.is-error { color: var(--bone); }
+.s-contact__status.is-error { color: var(--text); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {

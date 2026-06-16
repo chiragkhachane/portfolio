@@ -1,10 +1,13 @@
 /* ============================================================
-   contact.js — async Formspree submit with sending / success /
-   error states. 3-dot lime loader (CSS) + check-draw (GSAP if
-   available, CSS dashoffset fallback). Floating labels + underline
-   draws are pure CSS (:focus). Copy verbatim from COPY.md.
-   Animates transform/opacity/stroke only.
+   contact.js  ::  async Formspree submit with sending / success /
+   error states. Signal-red Send with a 3-dot loader (CSS) + check
+   draw (GSAP, with a CSS dashoffset fallback). Floating labels and
+   underline draws are pure CSS (:focus). On tier >= 1 the field rows
+   reveal with a short masked rise so the form arrives in sequence.
+   Copy verbatim from COPY.md. Animates transform/opacity/stroke only.
    ============================================================ */
+
+import { EASE, DUR, STAGGER } from '../motion/tokens.js';
 
 const MSG = {
   sending: 'Sending',
@@ -16,16 +19,34 @@ export function init(ctx) {
   const form = document.querySelector('[data-contact-form]');
   if (!form) return;
 
-  const gsap = ctx && ctx.gsap;
+  const gsap    = ctx && ctx.gsap;
   const reduced = ctx ? ctx.reduced : false;
-  const tier = ctx ? ctx.tier : 0;
-  const motion = tier !== 0 && !reduced && !!gsap;
+  const tier    = ctx ? ctx.tier : 0;
+  const motion  = tier !== 0 && !reduced && !!gsap;
 
-  const submit = form.querySelector('[data-contact-submit]');
-  const status = form.querySelector('[data-contact-status]');
-  const check = form.querySelector('.s-contact__check');
+  const submit    = form.querySelector('[data-contact-submit]');
+  const status    = form.querySelector('[data-contact-status]');
+  const check     = form.querySelector('.s-contact__check');
   const checkPath = check ? check.querySelector('path') : null;
 
+  /* ---- Field rows arrive in sequence (tier >= 1) ----------- */
+  if (motion && ctx.ScrollTrigger) {
+    const fields = Array.from(form.querySelectorAll('.s-contact__field'));
+    if (fields.length) {
+      gsap.set(fields, { opacity: 0, y: 24 });
+      ctx.ScrollTrigger.create({
+        trigger: form,
+        start: 'top 82%',
+        once: true,
+        onEnter: () => gsap.to(fields, {
+          opacity: 1, y: 0,
+          duration: DUR.slow, ease: EASE.out, stagger: STAGGER.base,
+        }),
+      });
+    }
+  }
+
+  /* ---- Submit flow ----------------------------------------- */
   const setStatus = (text, kind) => {
     if (!status) return;
     status.textContent = text || '';
@@ -53,7 +74,6 @@ export function init(ctx) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    // Native validity check (real inputs, accessible).
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
@@ -80,7 +100,6 @@ export function init(ctx) {
         drawCheck();
         setStatus(MSG.success, 'success');
         form.reset();
-        // Return button to idle after a beat so it can be reused.
         setTimeout(resetSubmit, 2600);
       } else {
         throw new Error('Bad response: ' + res.status);

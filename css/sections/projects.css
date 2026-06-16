@@ -1,6 +1,13 @@
 /* ============================================================
-   css/sections/projects.css — "Operating Theatre"
+   css/sections/projects.css - "Operating Theatre"
    Scope: everything under .s-projects
+
+   FULL-BLEED horizontal case track. NO horizontal clipping at any
+   width: each .case is exactly one viewport wide AND carries its own
+   safe inner gutters, so the body + visual can never sit flush
+   against the clipped edge of the pinned viewport. Native scroll only.
+   Themed via semantic aliases so it inverts with whatever data-theme
+   Integration sets on the section root.
    ============================================================ */
 
 .s-projects {
@@ -34,16 +41,16 @@
   gap: .35rem;
   padding-top: .9rem;
   text-decoration: none;
-  color: var(--bone-dim);
+  color: var(--text-dim);
   position: relative;
   border-top: 1px solid var(--line);
   transition: color var(--dur-base) var(--ease-out);
 }
-.rail__seg:hover { color: var(--bone-soft); }
+.rail__seg:hover { color: var(--text-soft); }
 .rail__index {
   font-size: var(--fs-eyebrow);
   letter-spacing: .12em;
-  color: var(--metal-dim);
+  color: var(--text-dim);
 }
 .rail__name {
   font-family: var(--font-mono);
@@ -59,13 +66,22 @@
   background: var(--accent);
   transition: width var(--dur-fast) linear;
 }
-.rail__seg.is-active { color: var(--bone); }
+.rail__seg.is-active { color: var(--text); }
 .rail__seg.is-active .rail__index { color: var(--accent); }
 
-/* pinned viewport */
+/* ---------------------------------------------------------------
+   PINNED VIEWPORT
+   The viewport is full-bleed (it breaks out of the .container
+   gutters so the track can span the true screen width). The safe
+   gutters are re-introduced INSIDE every .case panel, never on the
+   clipping container, so nothing is ever cut off at the edges.
+   --------------------------------------------------------------- */
 .s-projects__viewport {
   position: relative;
   overflow: hidden;
+  /* break out of the parent .container's padding-inline so the track
+     occupies the full screen width; safe gutters live inside .case */
+  margin-inline: calc(-1 * var(--gutter));
 }
 .s-projects__track {
   display: flex;
@@ -76,13 +92,20 @@
 
 /* ===================== CASE PANEL ===================== */
 .case {
-  flex: 0 0 100vw;
-  max-width: 100vw;
+  /* exactly one viewport wide; JS overrides --case-w to the measured
+     viewport width so a centred panel always lands fully on-screen.
+     Default keeps it correct before JS runs / when JS is off. */
+  --case-w: 100vw;
+  flex: 0 0 var(--case-w);
+  width: var(--case-w);
+  max-width: var(--case-w);
   display: grid;
-  grid-template-columns: 58% 42%;
-  gap: clamp(1.5rem, 3vw, 3rem);
+  grid-template-columns: 56% 44%;
+  gap: clamp(1.5rem, 3vw, 3.5rem);
   align-items: center;
-  padding: clamp(1rem, 3vw, 2.5rem) 0;
+  /* SAFE INNER GUTTERS: the body/visual never touch the clipped edge */
+  padding-block: clamp(1rem, 3vw, 2.5rem);
+  padding-inline: var(--gutter);
   box-sizing: border-box;
   position: relative;
 }
@@ -102,7 +125,7 @@
 .case__screen {
   position: relative;
   aspect-ratio: 16 / 10;
-  background: var(--obsidian-raise);
+  background: var(--surface-3);
   overflow: hidden;
 }
 .case__iframe,
@@ -143,7 +166,7 @@
   left: .9rem;
   font-size: var(--fs-eyebrow);
   letter-spacing: .08em;
-  color: var(--metal-dim);
+  color: var(--text-dim);
   pointer-events: none;
 }
 
@@ -156,8 +179,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  background: var(--obsidian);
-  color: var(--bone-soft);
+  background: var(--surface-2);
+  color: var(--text-soft);
   font-family: var(--font-mono);
   font-size: var(--fs-eyebrow);
   letter-spacing: .12em;
@@ -181,13 +204,13 @@
   letter-spacing: .14em;
   color: var(--accent);
 }
-.case__index-of { color: var(--metal-dim); }
+.case__index-of { color: var(--text-dim); }
 .case__title {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: var(--fs-h3);
   line-height: var(--lh-heading);
-  color: var(--bone);
+  color: var(--text);
   margin: 0;
 }
 .case__meta {
@@ -201,14 +224,14 @@
   font-size: var(--fs-eyebrow);
   letter-spacing: .1em;
   text-transform: uppercase;
-  color: var(--metal);
+  color: var(--text-soft);
 }
 .case__hook {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: var(--fs-lead);
   line-height: var(--lh-heading);
-  color: var(--bone);
+  color: var(--text);
   margin: var(--sp-1) 0 0;
 }
 
@@ -228,13 +251,13 @@
   font-size: var(--fs-eyebrow);
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--metal-dim);
+  color: var(--text-dim);
 }
 .case__row dd {
   margin: 0;
   font-size: var(--fs-small);
   line-height: var(--lh-body);
-  color: var(--bone-soft);
+  color: var(--text-soft);
 }
 
 /* oversized count-up metric */
@@ -248,7 +271,7 @@
 }
 .case__metric-num {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: clamp(2.75rem, 6vw, 4.5rem);
   line-height: 1;
   color: var(--accent);
@@ -258,7 +281,7 @@
   font-size: var(--fs-eyebrow);
   letter-spacing: .1em;
   text-transform: uppercase;
-  color: var(--bone-dim);
+  color: var(--text-dim);
 }
 
 .case__chips {
@@ -296,9 +319,9 @@
   margin-bottom: var(--sp-4);
 }
 .s-projects__buildlog-title {
-  font-weight: 400;
+  font-weight: 700;
   font-size: var(--fs-h3);
-  color: var(--bone);
+  color: var(--text);
   margin: 0;
 }
 
@@ -316,7 +339,7 @@
   transition: border-color var(--dur-base) var(--ease-out),
               transform var(--dur-base) var(--ease-out);
 }
-.buildlog__tile:hover { border-color: var(--metal); }
+.buildlog__tile:hover { border-color: var(--text-soft); }
 /* spotlight (radial follows cursor; var set by JS, no blur) */
 .buildlog__tile[data-spotlight]::before {
   content: "";
@@ -350,25 +373,25 @@
 }
 .buildlog__gh {
   width: 1.25em; height: 1.25em;
-  color: var(--metal);
+  color: var(--text-soft);
 }
 .buildlog__metric {
-  font-weight: 400;
+  font-weight: 700;
   font-size: clamp(1.6rem, 3vw, 2.2rem);
   line-height: 1;
-  color: var(--bone);
+  color: var(--text);
 }
 .buildlog__name {
   font-family: var(--font-body);
   font-weight: 600;
   font-size: var(--fs-body);
-  color: var(--bone);
+  color: var(--text);
   margin: 0;
 }
 .buildlog__desc {
   font-size: var(--fs-small);
   line-height: var(--lh-body);
-  color: var(--bone-soft);
+  color: var(--text-soft);
   margin: 0;
 }
 .buildlog__chips {
@@ -386,7 +409,7 @@
   font-size: var(--fs-eyebrow);
   letter-spacing: .1em;
   text-transform: uppercase;
-  color: var(--metal);
+  color: var(--text-soft);
 }
 .buildlog__more summary::-webkit-details-marker { display: none; }
 .buildlog__more[open] summary { color: var(--accent); }
@@ -399,18 +422,44 @@
   margin-top: var(--sp-4);
   font-size: var(--fs-small);
   letter-spacing: .06em;
-  color: var(--bone-soft);
+  color: var(--text-soft);
   text-decoration: none;
   transition: color var(--dur-base) var(--ease-out);
 }
 .s-projects__more:hover { color: var(--accent); }
 .s-projects__more .icon { width: 1.1em; height: 1.1em; }
 
+/* ===================================================================
+   FALLBACK: native scroll-snap horizontal gallery
+   When the JS pinned gallery is NOT active (no GSAP, JS error, or a
+   browser that can't pin) the track becomes a native scroll-snap
+   carousel. Panels are exactly one viewport wide with inner gutters,
+   so each rests fully on-screen and NOTHING is ever clipped.
+   The pinned-gallery JS opts out of this by setting [data-pinned].
+   =================================================================== */
+.s-projects__viewport:not([data-pinned]) {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.s-projects__viewport:not([data-pinned])::-webkit-scrollbar { display: none; }
+.s-projects__viewport:not([data-pinned]) .case {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
 /* ===================== RESPONSIVE / STACK ===================== */
 @media (max-width: 900px) {
   .s-projects__rail { display: none; }
 
-  .s-projects__viewport { overflow: visible; }
+  /* mobile: plain vertical stack, full container width, NO clipping */
+  .s-projects__viewport {
+    overflow: visible;
+    margin-inline: 0;
+    scroll-snap-type: none;
+  }
   .s-projects__track {
     display: flex;
     flex-direction: column;
@@ -418,11 +467,15 @@
     gap: var(--sp-6);
   }
   .case {
+    --case-w: 100%;
     flex: 1 1 auto;
+    width: 100%;
     max-width: 100%;
     grid-template-columns: 1fr;
     gap: var(--sp-3);
-    padding: 0;
+    padding-inline: 0;
+    padding-block: 0;
+    scroll-snap-align: none;
   }
   .case__metric-num { font-size: clamp(2.5rem, 12vw, 3.5rem); }
 
