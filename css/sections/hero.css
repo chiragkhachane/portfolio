@@ -1,239 +1,173 @@
 /* ============================================================
-   css/sections/hero.css — Hero. 3-col layout on the Obsidian
-   canvas, sitting above #bg-canvas. All selectors scoped to .s-hero.
-   No blur / rainbow / glow / emoji. Tokens only.
+   hero.css — Swiss / International Typographic hero
+   Strong asymmetric 12-col grid, flush-left heavy display type,
+   photo as a hard-edged grid block, one signal-red accent.
    ============================================================ */
 
 .s-hero {
-  position: relative;
-  z-index: var(--z-content);
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
+  align-items: stretch;
+  padding: 0;
+  background: var(--bg);
+  border-bottom: 2px solid var(--rule);
+  overflow: clip;
+}
+
+.s-hero__inner {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding: clamp(6.5rem, 12vh, 9rem) var(--gutter) clamp(2rem, 5vh, 3.5rem);
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: auto 1fr auto;
+  column-gap: var(--gutter);
+  row-gap: clamp(1.75rem, 4vh, 3.25rem);
+}
+
+/* ---- Top meta band: name · role · status, under a hairline ---- */
+.s-hero__meta {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .6rem clamp(1.25rem, 3vw, 2.5rem);
+  padding-bottom: clamp(1rem, 2vh, 1.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.s-hero__name {
+  font-weight: 700;
+  font-size: var(--fs-body);
+  letter-spacing: -.01em;
+  color: var(--text);
+}
+.s-hero__role { font-size: var(--fs-body); color: var(--text-soft); }
+.s-hero__status {
+  margin-left: auto;
+  display: inline-flex;
   align-items: center;
-  padding-top: calc(var(--sp-8) + var(--sp-4));
-  padding-bottom: var(--sp-7);
+  gap: .55rem;
+  font-size: var(--fs-small);
+  color: var(--text-soft);
+  font-weight: 500;
+}
+.s-hero__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent-glow);
+  animation: heroPing 2.6s var(--ease-out) infinite;
+}
+@keyframes heroPing {
+  0%   { box-shadow: 0 0 0 0 var(--accent-glow); }
+  70%  { box-shadow: 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* ---- Headline: dominant, flush-left, lines stacked ---- */
+.s-hero__headline {
+  grid-column: 1 / 9;
+  grid-row: 2;
+  align-self: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 1rem + 7vw, 6rem);
+  line-height: 0.96;
+  letter-spacing: -.03em;
+  color: var(--text);
+}
+.s-hero__line { display: block; }
+.s-hero__headline .accent-word { color: var(--accent); font-style: normal; }
+
+/* ---- Photo: hard rectangle anchored to the right of the grid ---- */
+.s-hero__photo {
+  grid-column: 9 / 13;
+  grid-row: 2;
+  align-self: center;
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--surface-3);
   overflow: hidden;
 }
-
-.s-hero__container {
-  position: relative;
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1.05fr 0.9fr 1.05fr;
-  align-items: center;
-  gap: clamp(var(--sp-4), 4vw, var(--sp-7));
+.s-hero__photo::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 4px;
+  background: var(--accent);
 }
-
-/* ---- LEFT: status + headline ---- */
-.s-hero__left {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-4);
-}
-
-/* .s-hero__status composes .status-pill[data-status="live"] from components.css —
-   the pulsing lime dot + lime label come from that component, no extra markup. */
-
-.s-hero__headline {
-  margin: 0;
-  font-size: var(--fs-display);
-  line-height: var(--lh-display);
-  color: var(--bone);
-  text-wrap: balance;
-}
-
-.s-hero__headline .scramble {
-  display: inline-block;
-  color: var(--accent);
-  font-style: italic;
-}
-
-/* ---- CENTER: framed portrait ---- */
-.s-hero__center {
-  display: flex;
-  justify-content: center;
-}
-
-.s-hero__photo {
-  position: relative;
-  width: clamp(220px, 26vw, 360px);
-  aspect-ratio: 4 / 5;
-  border-radius: var(--r-lg);
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
 .s-hero__photo-img {
-  position: relative;
-  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 18%;
-  display: block;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  background: var(--obsidian-raise);
+  object-position: 50% 22%;
+  filter: grayscale(1) contrast(1.04);
+  transition: filter var(--dur-slow) var(--ease-out);
 }
+.s-hero__photo:hover .s-hero__photo-img { filter: grayscale(0) contrast(1); }
 
-/* hairline ring */
-.s-hero__photo-ring {
-  position: absolute;
-  inset: -10px;
-  border-radius: calc(var(--r-lg) + 10px);
-  border: 1px solid var(--line);
-  z-index: 0;
-  pointer-events: none;
-}
-
-/* lime rim-light that tracks the cursor (position via --rx/--ry set in JS) */
-.s-hero__photo-rim {
-  position: absolute;
-  inset: -1px;
-  border-radius: var(--r-lg);
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0;
-  background:
-    radial-gradient(
-      120px 120px at var(--rx, 50%) var(--ry, 0%),
-      var(--accent-glow),
-      transparent 70%
-    );
-  mix-blend-mode: screen;
-  transition: opacity var(--dur-base) var(--ease-out);
-}
-
-.s-hero__photo:hover .s-hero__photo-rim,
-.s-hero__photo:focus-within .s-hero__photo-rim {
-  opacity: 1;
-}
-
-/* ---- RIGHT: intro + CTAs ---- */
-.s-hero__right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-5);
-}
-
+/* ---- Intro + CTA: lower-left ---- */
 .s-hero__intro {
-  margin: 0;
-  color: var(--bone-soft);
-  max-width: 42ch;
-}
-
-.s-hero__cta {
+  grid-column: 1 / 7;
+  grid-row: 3;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-}
-
-/* ---- Scroll cue ---- */
-.s-hero__scroll-cue {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--sp-7) * -1 + var(--sp-2));
-  transform: translateX(-50%);
-  display: inline-flex;
   flex-direction: column;
+  gap: clamp(1.25rem, 2.5vh, 1.75rem);
+}
+.s-hero__lead {
+  font-size: var(--fs-lead);
+  line-height: 1.42;
+  color: var(--text-soft);
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+.s-hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; }
+
+/* ---- Scroll cue: bottom-right ---- */
+.s-hero__scroll {
+  grid-column: 9 / 13;
+  grid-row: 3;
+  align-self: end;
+  justify-self: start;
+  display: inline-flex;
   align-items: center;
-  gap: var(--sp-1);
-  color: var(--bone-dim);
-  text-decoration: none;
-  font-size: var(--fs-eyebrow);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  transition: color var(--dur-fast) var(--ease-out);
+  gap: .6rem;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text);
+  transition: gap var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
+.s-hero__scroll:hover { gap: 1rem; color: var(--accent); }
+.s-hero__scroll-arrow { transform: rotate(90deg); width: 1.05em; height: 1.05em; }
 
-.s-hero__scroll-cue:hover {
-  color: var(--bone-soft);
-}
-
-.s-hero__scroll-cue-arrow {
-  transform: rotate(90deg);
-  color: var(--accent);
-}
-
-/* ---- Reasoning Trace layer ---- */
-.s-hero__trace {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.s-hero__trace-token {
-  position: absolute;
-  top: 0;
-  left: 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-eyebrow);
-  letter-spacing: 0.02em;
-  color: var(--accent);
-  white-space: nowrap;
-  opacity: 0;
-  will-change: transform, opacity;
-  text-shadow: none;
-}
-
-/* ============================================================
-   Responsive — collapse to single column, photo first.
-   ============================================================ */
-@media (max-width: 980px) {
-  .s-hero {
-    min-height: auto;
-    padding-top: calc(var(--sp-8) + var(--sp-2));
-    padding-bottom: var(--sp-8);
-  }
-
-  .s-hero__container {
+/* ---- Responsive ---- */
+@media (max-width: 900px) {
+  .s-hero__inner {
     grid-template-columns: 1fr;
-    gap: var(--sp-5);
-    text-align: center;
-    justify-items: center;
+    grid-template-rows: auto auto auto auto;
+    row-gap: clamp(1.5rem, 4vh, 2.5rem);
+    padding-top: clamp(5.5rem, 14vh, 7rem);
   }
-
-  .s-hero__left,
-  .s-hero__right {
-    align-items: center;
-  }
-
-  .s-hero__center {
-    order: -1;
-  }
-
-  .s-hero__intro {
-    max-width: 56ch;
-  }
-
-  .s-hero__scroll-cue {
-    position: static;
-    transform: none;
-    margin-top: var(--sp-3);
-  }
-
-  /* trace tokens read as visual noise on small screens */
-  .s-hero__trace { display: none; }
-}
-
-@media (max-width: 560px) {
+  .s-hero__meta { grid-column: 1; grid-row: 1; }
+  .s-hero__status { margin-left: 0; flex-basis: 100%; }
   .s-hero__photo {
-    width: clamp(200px, 64vw, 280px);
+    grid-column: 1; grid-row: 2;
+    aspect-ratio: 16 / 10;
+    max-height: 42vh;
+    justify-self: stretch;
   }
-
-  .s-hero__cta {
-    justify-content: center;
-  }
+  .s-hero__photo-img { object-position: 50% 20%; }
+  .s-hero__headline { grid-column: 1; grid-row: 3; align-self: start; }
+  .s-hero__intro { grid-column: 1; grid-row: 4; }
+  .s-hero__scroll { display: none; }
 }
-
-/* Reduced motion: rim-light hover is a soft fade, no tracking jitter. */
-@media (prefers-reduced-motion: reduce) {
-  .s-hero__photo-rim { transition: none; }
+@media (max-width: 520px) {
+  .s-hero__headline { font-size: clamp(2.4rem, 9vw, 3.2rem); }
+  .s-hero__meta { gap: .4rem 1rem; }
+  .s-hero__cta { width: 100%; }
+  .s-hero__cta .btn { flex: 1; text-align: center; }
 }

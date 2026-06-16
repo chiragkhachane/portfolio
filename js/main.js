@@ -84,21 +84,10 @@ function afterLoad() {
       .catch(() => { /* section not present yet (empty slot) — graceful */ });
   });
 
-  // WebGL aurora — only tier >= 1, lazy-loaded so it never blocks LCP.
-  if (ctx.tier >= 1) {
-    import('./webgl/scene.js')
-      .then((m) => {
-        if (!m || typeof m.initAurora !== 'function') return;
-        safe('aurora', () => {
-          const aurora = m.initAurora(ctx);
-          window.__aurora = aurora || null;
-          if (aurora && typeof aurora.render === 'function') {
-            setWebglRender(aurora.render);
-          }
-        });
-      })
-      .catch(() => { /* no WebGL scene yet — graceful */ });
-  }
+  // WebGL aurora intentionally disabled. The Swiss/International-Typographic
+  // direction carries its "wow" through grid, type, and one decisive accent —
+  // a generative shader backdrop was the exact AI-portfolio tell we removed.
+  // (js/webgl/* and setWebglRender remain available if ever reinstated.)
 
   // Refresh once more after sections mount.
   requestAnimationFrame(() => ScrollTrigger.refresh());
