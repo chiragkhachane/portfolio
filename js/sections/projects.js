@@ -15,6 +15,7 @@
    ============================================================ */
 
 import { EASE } from '../motion/tokens.js';
+import * as flow from '../motion/flow.js';
 
 export function init(ctx) {
   const { gsap, ScrollTrigger } = ctx;
@@ -35,6 +36,13 @@ export function init(ctx) {
 
   // -------- 4. build-log spotlight (tier 1 pointer only) --------
   if (!reduced && ctx.tier === 1) initSpotlight(root);
+
+  // -------- 4b. gentle layered parallax on the build-log grid --------
+  // Subtle, scrub-linked drift so the tail of the section flows with scroll.
+  if (!reduced) {
+    const grid = root.querySelector('.buildlog__grid');
+    flow.parallax(grid, { from: 8, to: -8, ctx });
+  }
 
   // -------- 5. theatre: pinned h-scroll vs. native snap stack --------
   // gsap.matchMedia handles the desktop/mobile + reduced-motion split.
@@ -88,6 +96,13 @@ function setupPinnedGallery(root, ctx) {
     ease: 'none',
   });
 
+  // Gentle layered parallax INSIDE each panel: the device frame drifts a
+  // touch slower than the body as a panel crosses the viewport, giving the
+  // pinned track a buttery sense of depth. Driven off the same scroll progress
+  // (no second ScrollTrigger) so it stays perfectly scrub-linked.
+  const frames = panels.map((p) => p.querySelector('.case__frame'));
+  const bodies = panels.map((p) => p.querySelector('.case__body'));
+
   let activeIdx = -1;
   const setActive = (idx) => {
     if (idx === activeIdx) return;
@@ -103,36 +118,52 @@ function setupPinnedGallery(root, ctx) {
   const st = ScrollTrigger.create({
     trigger: theatre,
     start: 'top top',
-    end: () => '+=' + distance(),
+    // Stretch the pin so each panel gets a longer, calmer scroll budget; the
+    // longer travel + lagged scrub is what makes the track feel buttery.
+    end: () => '+=' + distance() * 1.15,
     pin: true,
-    scrub: 1,
+    scrub: flow.SCRUB, // numeric lag (1.2) -> smooth, never snappy
     animation: tween,
     anticipatePin: 1,
     invalidateOnRefresh: true,
     // Snap to each panel boundary so the track never rests mid-transition
-    // (this is what kept content half-off-screen / clipped before).
+    // (this is what kept content half-off-screen / clipped before). Long,
+    // eased snap so it glides into place rather than clicking.
     snap: n > 1
-      ? { snapTo: 1 / (n - 1), duration: { min: 0.15, max: 0.4 }, ease: EASE.inOut }
+      ? {
+          snapTo: 1 / (n - 1),
+          duration: { min: 0.35, max: 0.7 },
+          ease: EASE.out,
+          delay: 0.05,
+        }
       : false,
     onRefreshInit: sizePanels,
     onUpdate: (self) => {
       // active segment from progress (evenly across n - 1 transitions)
-      const idx = Math.round(self.progress * (n - 1));
+      const pos = self.progress * (n - 1); // 0..n-1
+      const idx = Math.round(pos);
       setActive(Math.min(n - 1, Math.max(0, idx)));
       // per-segment fill: each segment fills as you scrub toward it
-      const pos = self.progress * (n - 1); // 0..n-1
       segs.forEach((s, i) => {
         const fill = s.querySelector('.rail__fill');
         if (!fill) return;
         const p = Math.max(0, Math.min(1, pos - i + 1));
         fill.style.width = (p * 100).toFixed(2) + '%';
       });
-      // reveal the constellation/waveform overlays as a panel centres
       panels.forEach((panel, i) => {
+        const near = 1 - Math.min(1, Math.abs(pos - i)); // 1 when centred
+        // reveal the constellation/waveform overlays as a panel centres
         const overlay = panel.querySelector('.case__canvas:not(.case__canvas--full)');
-        if (!overlay) return;
-        const near = 1 - Math.min(1, Math.abs(pos - i));
-        overlay.style.opacity = (near * 0.5).toFixed(2);
+        if (overlay) overlay.style.opacity = (near * 0.5).toFixed(3);
+        // gentle layered depth: frame eases up + settles, body drifts the
+        // opposite way a hair, and the off-centre panel fades back softly so
+        // attention flows to whichever case is centred. Subtle, never twitchy.
+        const off = Math.min(1, Math.abs(pos - i)); // 0 centred .. 1 away
+        const fr = frames[i];
+        const bd = bodies[i];
+        if (fr) gsap.set(fr, { yPercent: off * -4, force3D: true });
+        if (bd) gsap.set(bd, { yPercent: off * 3, force3D: true });
+        gsap.set(panel, { opacity: 0.4 + near * 0.6 });
       });
     },
   });
@@ -179,6 +210,9 @@ function setupPinnedGallery(root, ctx) {
     viewport.removeAttribute('data-pinned');
     panels.forEach((p) => p.style.removeProperty('--case-w'));
     gsap.set(track, { clearProps: 'transform' });
+    gsap.set(panels, { clearProps: 'opacity' });
+    frames.forEach((f) => f && gsap.set(f, { clearProps: 'transform' }));
+    bodies.forEach((b) => b && gsap.set(b, { clearProps: 'transform' }));
   };
 }
 
@@ -239,8 +273,8 @@ function initCountUps(root, gsap, reduced) {
       played = true;
       gsap.to(obj, {
         v: to,
-        duration: 1.4,
-        ease: EASE.out,
+        duration: 1.8,
+        ease: 'expo.out', // long luxurious settle to match the flow north star
         onUpdate: () => { el.textContent = fmt(obj.v); },
       });
     };

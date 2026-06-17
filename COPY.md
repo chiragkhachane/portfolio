@@ -106,7 +106,9 @@ CUT entirely: TRAVELLERA, Tutor AI (dupe), Scheduling & Payroll, Neuroquest, Rea
 ## Testimonials (3)
 - **Shahram Sani, CEO, Highland Primary Care:** "Chirag built our HIPAA-compliant AI from scratch — the screening agents, the EMR integration, all of it. He's the rare person who can own the strategy and write the code. Our practice runs differently because of him."
 - **Yusra Khan, CEO, MyTreks.ai:** "Chirag was our founding PM and set the entire product direction. He turned a vision for AI mentorship into a roadmap we could actually ship, and kept the team moving from idea to launch."
-- **Joe Trapp, CEO/Founder, Third Estate Ventures:** "Chirag built our LLM risk-prediction engine and the reporting around it, and cut reporting time by 25%. Clear thinker, ships fast, no hand-holding."
+- **Joe Trapp, CEO/Founder, Third Estate Ventures:** "Chirag built our LLM risk-prediction engine and used it to surface $7M in investment opportunities from the risk scores. Clear thinker, ships fast, no hand-holding."
+
+> NOTE for build: PulseScribe is NOT a standalone product — it is the voice-to-clinical-note feature INSIDE Vantrexia. Remove the separate PulseScribe "Product design" showcase block. Fold PulseScribe into the Vantrexia case (mention it as part of Vantrexia's platform). The Figma prototype link can live as a secondary link inside the Vantrexia case.
 
 ## Contact / Footer / form
 - Form placeholders: "Your name" / "Email" / "What's this about?" / "A couple lines on what you're building or hiring for."

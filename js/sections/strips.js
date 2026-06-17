@@ -9,6 +9,7 @@
    ============================================================ */
 
 import { EASE } from '../motion/tokens.js';
+import * as flow from '../motion/flow.js';
 
 export function init(ctx) {
   const root = document.querySelector('.s-strips');
@@ -31,8 +32,19 @@ export function init(ctx) {
     buildMarquee(featuredTrack, { gsap, ScrollTrigger, speed: 30, pauseOnHover: true });
   }
   if (trustedTrack) {
-    buildMarquee(trustedTrack, { gsap, ScrollTrigger, speed: 38, pauseOnHover: false });
+    // pause on hover so hovering a logo (to reveal brand color) is comfortable
+    buildMarquee(trustedTrack, { gsap, ScrollTrigger, speed: 36, pauseOnHover: true });
   }
+
+  // ---- Subtle layered parallax (the three beats drift at slightly
+  //       different rates as the band scrolls through). Scrub-linked,
+  //       gentle, never twitchy. ----------------------------------------
+  const featured = root.querySelector('.strips-featured');
+  const stats    = root.querySelector('.strips-stats');
+  const trusted  = root.querySelector('.strips-trusted');
+  if (featured) flow.parallax(featured, { from: 6, to: -6, ctx });
+  if (stats)    flow.parallax(stats,    { from: 4, to: -4, ctx });
+  if (trusted)  flow.parallax(trusted,  { from: 7, to: -7, ctx });
 
   // ---- Stats count-up ----------------------------------------------------
   initStats(root, ctx);
@@ -163,11 +175,13 @@ function initStats(root, ctx) {
 
         if (num) {
           const obj = { v: 0 };
+          // long, eased settle (power3.out) so the numerals glide to
+          // their value instead of snapping. Buttery, not SaaS-ticky.
           gsap.to(obj, {
             v: target,
-            duration: 1.25,
+            duration: 1.9,
             delay,
-            ease: 'power2.out',
+            ease: 'power3.out',
             onUpdate: () => fmt(num, obj.v),
             onComplete: () => fmt(num, target),
           });
@@ -175,12 +189,12 @@ function initStats(root, ctx) {
         if (rule) {
           gsap.fromTo(rule,
             { scaleX: 0 },
-            { scaleX: 1, duration: 0.7, delay: delay + 0.15, ease: EASE.out });
+            { scaleX: 1, duration: 1.0, delay: delay + 0.2, ease: 'power3.out' });
         }
         if (suffix) {
           gsap.to(suffix, {
             autoAlpha: 1, yPercent: 0,
-            duration: 0.45, delay: delay + 0.9, ease: EASE.out,
+            duration: 0.7, delay: delay + 1.0, ease: 'power3.out',
           });
         }
       });

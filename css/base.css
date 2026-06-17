@@ -230,30 +230,32 @@ html {
   visibility: hidden;
   pointer-events: none;
 }
-.loader-monogram {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 8vw, 5rem);
-  line-height: 1;
-  color: var(--bone);
-  letter-spacing: .02em;
-  text-align: center;
-}
-.loader-bar {
-  width: clamp(120px, 30vw, 200px);
-  height: 2px;
-  background: var(--line);
-  border-radius: var(--r-pill);
-  overflow: hidden;
-  margin-inline: auto;
-}
-.loader-bar__fill {
+/* GSAP drives the wipe on tier>=1; this is the failsafe/no-JS dismissal. */
+#pageLoader { will-change: clip-path, opacity; }
+/* Draw-a-path CK signature (DrawSVGPlugin animates the strokes in main.js) */
+.loader-sig {
+  width: clamp(160px, 34vw, 280px);
+  height: auto;
   display: block;
-  height: 100%;
-  width: 0%;
-  background: var(--accent);
-  border-radius: var(--r-pill);
-  transition: width var(--dur-base) var(--ease-out);
+  margin-inline: auto;
+  color: var(--text);
+  overflow: visible;
 }
+.loader-sig__path {
+  /* DrawSVG controls visible length; start hidden so paint never flashes the
+     full glyph before JS runs. Reduced-motion / tier 0 reveals it instantly. */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  vector-effect: non-scaling-stroke;
+}
+.loader-sig__path--accent { color: var(--accent); }
+
+/* No-motion fallback: show the finished signature immediately. */
+@media (prefers-reduced-motion: reduce) {
+  .loader-sig__path { stroke-dasharray: none; stroke-dashoffset: 0; }
+}
+html[data-tier="0"] .loader-sig__path { stroke-dasharray: none; stroke-dashoffset: 0; }
+
 .loader-text {
   font-family: var(--font-mono);
   font-size: var(--fs-eyebrow);

@@ -1,22 +1,26 @@
 /* ============================================================
-   webgl/hero-world.js — bespoke hero 3D world: "SIGNAL FLOW".
+   webgl/hero-world.js — bespoke hero 3D world: "INK VEIL".
 
    THREE r0.160. Mounts on the hero-local canvas (.hero-canvas / [data-hero3d]),
    sits BEHIND the portrait cutout, renders transparent so the WHITE hero shows
-   through. Honors the locked direction:
-     - monochrome editorial: near-ink (#0A0A0A) streamlines on white, depth-faded,
-       with ONE restrained signal-red filament. No fills/glows across the field.
-     - distinctive & non-cliche: a generative 3D CURL-NOISE FLOW FIELD rendered as
-       thin advected streamline ribbons (line trails) that braid and drift.
-       NOT particles-as-points, NOT a globe, NOT aurora/beams/sparkles/meteors.
-     - reacts to cursor (the flow leans + parallaxes toward the pointer) and to
-       scroll (the field lifts, thins and settles as the hero leaves).
+   through. Honors the locked direction (white base + black bands + ONE red).
 
-   Cheap & safe: a single THREE.LineSegments (one BufferGeometry, one draw call).
-   Each frame we advect head points through curl noise and shift each streamline's
-   point history down by one — a classic GPU-friendly trail buffer. A small custom
-   ShaderMaterial fades each vertex by depth (far = invisible), by trail age
-   (tail fades out), and by the global reveal. No per-frame allocations in the loop.
+   WHY THIS REPLACES THE OLD STREAMLINES
+   -------------------------------------
+   The previous world advected line trails on the CPU (shifting Float32 history
+   every frame) and read as thin, scratchy, twitchy lines — "not awe-inspiring."
+   This is a single, large, smoothly MORPHING DISPLACED SURFACE rendered as a
+   fine field of points:
+     - one high-res plane, displaced ENTIRELY on the GPU by layered curl-ish
+       simplex noise (vertex shader) — so it is genuinely smooth and cheap,
+       no per-frame CPU work, no allocations in the loop.
+     - monochrome editorial: near-ink points on white, depth-faded so the far
+       side of the swell dissolves into the page; ONE restrained signal-red rim
+       picks out only the highest crests (a hair of red, never a fill/glow).
+     - the surface breathes and flows like slow silk; it leans + parallaxes
+       toward the pointer and LIFTS, thins and settles as the hero scrolls away.
+   Distinctive & non-cliche: NOT particles-as-confetti, NOT a globe, NOT
+   aurora/beams/sparkles/meteors. A quiet, technical, flowing ink field.
 
    Public API (main.js depends on it — DO NOT change the shape):
      init(ctx, canvas) -> world | null
@@ -31,7 +35,6 @@
    ============================================================ */
 
 import * as THREE from 'three';
-import { curl3 } from './lib/noise3.js';
 
 export function init(ctx, canvas) {
   if (!ctx || ctx.tier === 0 || ctx.reduced) return null;
@@ -42,10 +45,8 @@ export function init(ctx, canvas) {
 
   // ---- Pre-flight context probe ------------------------------------------
   // THREE's WebGLRenderer constructor logs (does NOT throw) and floods the
-  // console when the GPU refuses a context — and it can be reached even on a
-  // dead GPU via a forced ?tier=1 override that bypasses detectTier()'s
-  // hasWebGL() gate. Probe a real context on a throwaway canvas first; if the
-  // machine can't make one, bail to the no-3D path silently before THREE runs.
+  // console when the GPU refuses a context. Probe a throwaway context first; if
+  // the machine can't make one, bail to the no-3D path silently.
   try {
     const probe = document.createElement('canvas');
     const gl =
@@ -72,10 +73,8 @@ export function init(ctx, canvas) {
   } catch (_) {
     return null;
   }
-  // THREE r0.160's WebGLRenderer constructor does NOT throw when the GPU
-  // refuses a context (blocklisted driver, SwiftShader caveat, lost context):
-  // it logs console.error and hands back a renderer with a null context. Guard
-  // explicitly so we bail to the no-3D path instead of flooding render errors.
+  // r0.160's renderer does NOT throw on a refused context: it logs and hands
+  // back a renderer with a null context. Guard explicitly so we bail clean.
   let _gl = null;
   try { _gl = renderer.getContext && renderer.getContext(); } catch (_) { _gl = null; }
   if (!_gl || (typeof _gl.isContextLost === 'function' && _gl.isContextLost())) {
@@ -88,75 +87,24 @@ export function init(ctx, canvas) {
 
   // ---- Scene + camera ----------------------------------------------------
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-  camera.position.set(0, 0, 16);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  camera.position.set(0, 0, 9);
+  // Look slightly down the swell so the morphing surface reads as a flowing
+  // sheet receding into the page rather than a flat wall of dots.
+  camera.lookAt(0, -0.6, 0);
 
-  // ---- Flow-field configuration -----------------------------------------
-  // LINES streamlines, each with STEPS history points => (STEPS-1) segments.
-  const LINES = isLow ? 26 : 44;
-  const STEPS = isLow ? 22 : 30;
-  const SEGS = STEPS - 1;
-  const VERTS = LINES * SEGS * 2;     // 2 endpoints per segment
+  // ---- The morphing surface ----------------------------------------------
+  // A wide plane subdivided into a fine grid; rendered as POINTS. All motion
+  // happens on the GPU. SIZE chosen so the field comfortably overfills the
+  // hero box at this camera distance.
+  const SEG = isLow ? 120 : 200;            // grid resolution per axis
+  const WIDTH = 26;
+  const DEPTH = 18;
+  const geometry = new THREE.PlaneGeometry(WIDTH, DEPTH, SEG, SEG);
+  geometry.rotateX(-Math.PI * 0.5);          // lay the plane flat (xz), y = up
+  // Center the sheet a touch below the camera target so crests rise into view.
+  geometry.translate(0, -0.4, 0);
 
-  // Spatial extent the streamlines live in (roughly the camera frustum at z~0).
-  const BOUND_X = 17;
-  const BOUND_Y = 11;
-  const BOUND_Z = 6;
-  const SPEED = 1.7;                  // advection units / second
-  const NOISE_SCALE = 0.09;           // lower = larger, smoother swirls
-
-  // The single red filament index.
-  const RED_LINE = (LINES * 0.5) | 0;
-
-  // Per-streamline state: a ring of points (we shift instead of using a head index
-  // to keep the segment build trivial). pts[line] is a Float32Array length STEPS*3.
-  const heads = new Float32Array(LINES * 3);     // current head world position
-  const trails = [];                             // trails[line] = Float32Array(STEPS*3)
-
-  // Seed heads + fill trails with the head (lines "grow" from a point on reveal).
-  for (let l = 0; l < LINES; l++) {
-    const hx = (Math.random() * 2 - 1) * BOUND_X;
-    const hy = (Math.random() * 2 - 1) * BOUND_Y;
-    const hz = (Math.random() * 2 - 1) * BOUND_Z;
-    heads[l * 3 + 0] = hx;
-    heads[l * 3 + 1] = hy;
-    heads[l * 3 + 2] = hz;
-    const t = new Float32Array(STEPS * 3);
-    for (let s = 0; s < STEPS; s++) {
-      t[s * 3 + 0] = hx;
-      t[s * 3 + 1] = hy;
-      t[s * 3 + 2] = hz;
-    }
-    trails.push(t);
-  }
-
-  // ---- Geometry (one LineSegments, rebuilt each frame in place) ----------
-  const positions = new Float32Array(VERTS * 3);
-  const aAge = new Float32Array(VERTS);          // 0 at head .. 1 at tail
-  const aSeed = new Float32Array(VERTS);          // 0 = ink line, 1 = red line
-
-  // Static per-vertex attributes (age + seed); positions update every frame.
-  {
-    let v = 0;
-    for (let l = 0; l < LINES; l++) {
-      const seed = l === RED_LINE ? 1 : 0;
-      for (let s = 0; s < SEGS; s++) {
-        const a0 = s / SEGS;
-        const a1 = (s + 1) / SEGS;
-        aAge[v] = a0; aSeed[v] = seed; v++;
-        aAge[v] = a1; aSeed[v] = seed; v++;
-      }
-    }
-  }
-
-  const geometry = new THREE.BufferGeometry();
-  const posAttr = new THREE.BufferAttribute(positions, 3);
-  posAttr.setUsage(THREE.DynamicDrawUsage);
-  geometry.setAttribute('position', posAttr);
-  geometry.setAttribute('aAge', new THREE.BufferAttribute(aAge, 1));
-  geometry.setAttribute('aSeed', new THREE.BufferAttribute(aSeed, 1));
-
-  // ---- Material: depth + age + reveal fade, ink->red by seed -------------
   const INK = new THREE.Color(0x0a0a0a);
   const RED = new THREE.Color(0xe5331a);
 
@@ -164,59 +112,153 @@ export function init(ctx, canvas) {
     transparent: true,
     depthWrite: false,
     depthTest: false,
-    blending: THREE.NormalBlending,   // dark lines on white => normal, not additive
+    blending: THREE.NormalBlending,        // dark points on white => normal
     uniforms: {
+      uTime:   { value: 0 },
       uReveal: { value: 0 },
-      uInk: { value: INK },
-      uRed: { value: RED },
-      uFar: { value: camera.position.z + BOUND_Z },
-      uNear: { value: camera.position.z - BOUND_Z },
+      uScroll: { value: 0 },
+      uPointer: { value: new THREE.Vector2(0, 0) },
+      uInk:    { value: INK },
+      uRed:    { value: RED },
+      uDpr:    { value: Math.min(window.devicePixelRatio || 1, DPR_CAP) },
+      uSize:   { value: isLow ? 1.7 : 2.0 },
     },
     vertexShader: /* glsl */ `
-      attribute float aAge;
-      attribute float aSeed;
+      precision highp float;
+
+      uniform float uTime;
       uniform float uReveal;
-      uniform float uFar;
-      uniform float uNear;
-      varying float vAlpha;
-      varying float vSeed;
+      uniform float uScroll;
+      uniform vec2  uPointer;
+      uniform float uDpr;
+      uniform float uSize;
+
+      varying float vCrest;   // 0..1 how high this point rides (drives red rim)
+      varying float vFade;    // depth + reveal + scroll fade
+
+      // ---- smooth 3D simplex noise (Ashima / Gustavson, public domain) ----
+      vec4 permute(vec4 x){ return mod(((x*34.0)+1.0)*x, 289.0); }
+      vec4 taylorInvSqrt(vec4 r){ return 1.79284291400159 - 0.85373472095314 * r; }
+      float snoise(vec3 v){
+        const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+        const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+        vec3 i  = floor(v + dot(v, C.yyy));
+        vec3 x0 = v - i + dot(i, C.xxx);
+        vec3 g = step(x0.yzx, x0.xyz);
+        vec3 l = 1.0 - g;
+        vec3 i1 = min(g.xyz, l.zxy);
+        vec3 i2 = max(g.xyz, l.zxy);
+        vec3 x1 = x0 - i1 + 1.0 * C.xxx;
+        vec3 x2 = x0 - i2 + 2.0 * C.xxx;
+        vec3 x3 = x0 - 1.0 + 3.0 * C.xxx;
+        i = mod(i, 289.0);
+        vec4 p = permute(permute(permute(
+                   i.z + vec4(0.0, i1.z, i2.z, 1.0))
+                 + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+                 + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+        float n_ = 1.0/7.0;
+        vec3 ns = n_ * D.wyz - D.xzx;
+        vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+        vec4 x_ = floor(j * ns.z);
+        vec4 y_ = floor(j - 7.0 * x_);
+        vec4 x = x_ * ns.x + ns.yyyy;
+        vec4 y = y_ * ns.x + ns.yyyy;
+        vec4 h = 1.0 - abs(x) - abs(y);
+        vec4 b0 = vec4(x.xy, y.xy);
+        vec4 b1 = vec4(x.zw, y.zw);
+        vec4 s0 = floor(b0)*2.0 + 1.0;
+        vec4 s1 = floor(b1)*2.0 + 1.0;
+        vec4 sh = -step(h, vec4(0.0));
+        vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+        vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+        vec3 p0 = vec3(a0.xy, h.x);
+        vec3 p1 = vec3(a0.zw, h.y);
+        vec3 p2 = vec3(a1.xy, h.z);
+        vec3 p3 = vec3(a1.zw, h.w);
+        vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+        p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+        vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+        m = m * m;
+        return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+      }
+
+      // layered fractal noise -> smooth rolling swell
+      float swell(vec2 q, float t){
+        float n  = snoise(vec3(q * 0.18, t * 0.10)) * 1.00;
+        n += snoise(vec3(q * 0.42 + 11.0, t * 0.14)) * 0.45;
+        n += snoise(vec3(q * 0.95 + 27.0, t * 0.18)) * 0.18;
+        return n;
+      }
+
       void main() {
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vec3 pos = position;          // flat plane in xz, y == 0
+        vec2 q = pos.xz;
+        float t = uTime;
+
+        // pointer pushes a soft, slow hill toward the cursor (world units).
+        vec2 pw = uPointer * vec2(7.0, 4.5);
+        float pd = length(q - pw);
+        float lean = exp(-pd * pd * 0.018);   // smooth gaussian bump
+
+        float h = swell(q, t);
+        h += lean * 0.9;
+
+        // crest measure for the red rim (only the top of the swell).
+        vCrest = smoothstep(0.85, 1.7, h + lean * 1.2);
+
+        // displace mostly in Y (the sheet rolls), with a touch of lateral
+        // drift so it never looks like a static heightmap pumping in place.
+        pos.y += h * 1.35;
+        pos.x += snoise(vec3(q * 0.12, t * 0.07)) * 0.5;
+        pos.z += t * 0.18;            // the whole field flows forward slowly
+        pos.z = mod(pos.z + ${(DEPTH / 2).toFixed(1)}, ${DEPTH.toFixed(1)}) - ${(DEPTH / 2).toFixed(1)};
+
+        // scroll lifts + tilts the sheet as the hero leaves.
+        pos.y += uScroll * 3.2;
+
+        vec4 mv = modelViewMatrix * vec4(pos, 1.0);
         gl_Position = projectionMatrix * mv;
 
-        // depth fade: viewZ runs negative away from camera. Map to 0..1 where
-        // 1 = nearest plane, 0 = far plane.
-        float viewZ = -mv.z;
-        float depth = clamp((uFar - viewZ) / (uFar - uNear), 0.0, 1.0);
-        float depthFade = smoothstep(0.0, 0.85, depth);
+        // depth fade: far points dissolve into the page (1 near, 0 far).
+        float viewDist = -mv.z;
+        float depthFade = smoothstep(16.0, 4.0, viewDist);
 
-        // age fade: tail (aAge->1) thins out so trails dissolve.
-        float ageFade = 1.0 - smoothstep(0.15, 1.0, aAge);
+        // reveal grows the field in; scroll thins it out.
+        vFade = depthFade * uReveal * (1.0 - uScroll * 0.85);
 
-        vAlpha = depthFade * ageFade * uReveal;
-        vSeed = aSeed;
+        // point size: perspective attenuation + crest emphasis, DPR-aware.
+        float sz = uSize * uDpr * (1.0 + vCrest * 0.6);
+        gl_PointSize = sz * (60.0 / max(viewDist, 1.0));
       }
     `,
     fragmentShader: /* glsl */ `
       precision mediump float;
       uniform vec3 uInk;
       uniform vec3 uRed;
-      varying float vAlpha;
-      varying float vSeed;
+      varying float vCrest;
+      varying float vFade;
       void main() {
-        vec3 col = mix(uInk, uRed, vSeed);
-        // ink lines stay quiet; the red filament reads a touch stronger.
-        float base = mix(0.34, 0.62, vSeed);
-        float a = vAlpha * base;
+        // round, soft-edged points (no hard squares).
+        vec2 d = gl_PointCoord - 0.5;
+        float r = dot(d, d);
+        float mask = smoothstep(0.25, 0.04, r);
+        if (mask < 0.01) discard;
+
+        // quiet ink everywhere; a HAIR of red only on the highest crests.
+        vec3 col = mix(uInk, uRed, vCrest * 0.5);
+
+        // base opacity stays restrained so it reads as a veil, not a wall.
+        float base = mix(0.30, 0.55, vCrest);
+        float a = vFade * base * mask;
         if (a < 0.004) discard;
         gl_FragColor = vec4(col, a);
       }
     `,
   });
 
-  const lines = new THREE.LineSegments(geometry, material);
-  lines.frustumCulled = false;
-  scene.add(lines);
+  const points = new THREE.Points(geometry, material);
+  points.frustumCulled = false;
+  scene.add(points);
 
   // ---- State -------------------------------------------------------------
   let alive = true;
@@ -236,8 +278,10 @@ export function init(ctx, canvas) {
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(rect.width, 1);
     const h = Math.max(rect.height, 1);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP));
+    const dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+    renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
+    material.uniforms.uDpr.value = dpr;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
@@ -274,103 +318,29 @@ export function init(ctx, canvas) {
   function setReveal(v) { targetReveal = clamp01(v); }
   function setScroll(p) { scroll = clamp01(p); }
 
-  // ---- Advection + trail update -----------------------------------------
-  // Shifts each trail down by one point and advects the head through curl noise.
-  function step(d) {
-    // Pointer biases the flow: streamlines lean toward the cursor a little.
-    const biasX = pointer.x * 1.4;
-    const biasY = -pointer.y * 1.0;
-    const dist = SPEED * d;
-
-    for (let l = 0; l < LINES; l++) {
-      const t = trails[l];
-      // shift history: copy [0..STEPS-2] forward into [1..STEPS-1]
-      // (tail = oldest at end). Move backwards to avoid clobbering.
-      for (let s = STEPS - 1; s > 0; s--) {
-        t[s * 3 + 0] = t[(s - 1) * 3 + 0];
-        t[s * 3 + 1] = t[(s - 1) * 3 + 1];
-        t[s * 3 + 2] = t[(s - 1) * 3 + 2];
-      }
-
-      let hx = heads[l * 3 + 0];
-      let hy = heads[l * 3 + 1];
-      let hz = heads[l * 3 + 2];
-
-      const c = curl3(hx * NOISE_SCALE, hy * NOISE_SCALE, hz * NOISE_SCALE + elapsed * 0.05);
-      hx += (c.x + biasX * 0.18) * dist;
-      hy += (c.y + biasY * 0.18 + 0.12) * dist;   // gentle upward drift
-      hz += c.z * dist;
-
-      // Wrap / respawn when a streamline drifts out of the volume, so the
-      // field never depletes. Respawn at the opposite face for continuity.
-      let wrapped = false;
-      if (hx > BOUND_X) { hx = -BOUND_X; wrapped = true; } else if (hx < -BOUND_X) { hx = BOUND_X; wrapped = true; }
-      if (hy > BOUND_Y) { hy = -BOUND_Y; wrapped = true; } else if (hy < -BOUND_Y) { hy = BOUND_Y; wrapped = true; }
-      if (hz > BOUND_Z) { hz = -BOUND_Z; wrapped = true; } else if (hz < -BOUND_Z) { hz = BOUND_Z; wrapped = true; }
-
-      heads[l * 3 + 0] = hx;
-      heads[l * 3 + 1] = hy;
-      heads[l * 3 + 2] = hz;
-
-      if (wrapped) {
-        // Snap the whole history to the new head so the streamline re-emerges
-        // as a point at the far face instead of drawing one long segment
-        // slashing across the field on the wrap frame.
-        for (let s = 0; s < STEPS; s++) {
-          t[s * 3 + 0] = hx;
-          t[s * 3 + 1] = hy;
-          t[s * 3 + 2] = hz;
-        }
-      } else {
-        // newest point at index 0
-        t[0] = hx; t[1] = hy; t[2] = hz;
-      }
-    }
-  }
-
-  // Build the LineSegments position buffer from the trail histories.
-  function buildSegments() {
-    let v = 0;
-    for (let l = 0; l < LINES; l++) {
-      const t = trails[l];
-      for (let s = 0; s < SEGS; s++) {
-        const i0 = s * 3;
-        const i1 = (s + 1) * 3;
-        positions[v * 3 + 0] = t[i0 + 0];
-        positions[v * 3 + 1] = t[i0 + 1];
-        positions[v * 3 + 2] = t[i0 + 2];
-        v++;
-        positions[v * 3 + 0] = t[i1 + 0];
-        positions[v * 3 + 1] = t[i1 + 1];
-        positions[v * 3 + 2] = t[i1 + 2];
-        v++;
-      }
-    }
-    posAttr.needsUpdate = true;
-  }
-
   // ---- Render (driven by foundation rAF loop) ----------------------------
   function render(time, dt) {
     if (!alive || contextLost || !visible) return;
     const d = Number.isFinite(dt) ? Math.min(dt, 0.05) : 0.0167;
     elapsed += d;
 
-    // ease reveal + pointer (frame-rate independent)
-    reveal += (targetReveal - reveal) * (1 - Math.pow(0.02, d));
+    // ease reveal + pointer (frame-rate independent, long & smooth)
+    reveal += (targetReveal - reveal) * (1 - Math.pow(0.05, d));
     pointer.x += (targetPointer.x - pointer.x) * (1 - Math.pow(0.0015, d));
     pointer.y += (targetPointer.y - pointer.y) * (1 - Math.pow(0.0015, d));
 
-    step(d);
-    buildSegments();
+    const u = material.uniforms;
+    u.uTime.value = elapsed;
+    u.uReveal.value = reveal;
+    u.uScroll.value = scroll;
+    u.uPointer.value.set(pointer.x, -pointer.y);
 
-    // Reveal also fades the field; scroll thins + lifts it as the hero leaves.
-    material.uniforms.uReveal.value = reveal * (1 - scroll * 0.85);
-
-    // Pointer parallax of the whole field + a slow idle yaw.
+    // gentle whole-field parallax of the camera toward the pointer + a slow
+    // idle sway. Camera moves (not the geometry) so the swell stays anchored.
     const settle = 1 - scroll * 0.5;
-    lines.rotation.y = pointer.x * 0.14 * settle + Math.sin(elapsed * 0.06) * 0.03;
-    lines.rotation.x = -pointer.y * 0.10 * settle + Math.cos(elapsed * 0.05) * 0.02;
-    lines.position.y = scroll * 2.6;
+    camera.position.x = pointer.x * 0.7 * settle + Math.sin(elapsed * 0.05) * 0.15;
+    camera.position.y = -pointer.y * 0.45 * settle + Math.cos(elapsed * 0.04) * 0.10;
+    camera.lookAt(0, -0.6 + scroll * 1.2, 0);
 
     renderer.render(scene, camera);
   }

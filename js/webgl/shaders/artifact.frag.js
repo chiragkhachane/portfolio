@@ -1,52 +1,43 @@
 /* ============================================================
    shaders/artifact.frag.js — fragment shader for the section artifact.
 
-   Monochrome ink lines that fade with view depth (so the back of the
-   object recedes), with one restrained signal-red accent that travels
-   slowly around the edges. Transparent: the section ground shows through,
-   so the same module reads correctly on both the white and the black
-   feature sections (the ink color is supplied as a uniform by JS).
+   Soft, round monochrome motes that fade with view depth, so the depth field
+   recedes into the section ground. A SPARSE few motes (aAccent==1) carry a
+   restrained signal-red; everything else is quiet ink/bone. No traveling band,
+   no sweep — the accent is static and rare, so the field never pulls the eye.
+   Transparent: the same module reads on a WHITE or a BLACK section (the ink
+   color is supplied as a uniform by JS).
 
    Uniforms:
-     uInk       base line color (near-ink on white, near-bone on black)
-     uAccent    signal-red accent color
-     uTime      seconds (eased)
-     uReveal    0..1 entrance reveal (fades line opacity)
-     uFogNear   depth where lines are fully present
-     uFogFar    depth where lines fade out
+     uInk       base mote color (near-ink on white, near-bone on black)
+     uAccent    signal-red accent color (used only by the sparse red motes)
+
+   Varyings:
+     vFade      depth * reveal opacity
+     vAccent    0 = ink mote, 1 = red mote
    ============================================================ */
 
 export const fragmentShader = /* glsl */ `
-  precision highp float;
+  precision mediump float;
 
-  uniform vec3  uInk;
-  uniform vec3  uAccent;
-  uniform float uTime;
-  uniform float uReveal;
-  uniform float uFogNear;
-  uniform float uFogFar;
+  uniform vec3 uInk;
+  uniform vec3 uAccent;
 
-  varying float vEdge;
-  varying float vDepth;
-  varying float vPulse;
+  varying float vFade;
+  varying float vAccent;
 
   void main() {
-    // depth fade: front edges crisp, back edges dissolve into the ground
-    float fog = clamp((uFogFar - vDepth) / (uFogFar - uFogNear), 0.0, 1.0);
+    // round, soft-edged points (no hard squares / no sharp lines).
+    vec2 d = gl_PointCoord - 0.5;
+    float r = dot(d, d);
+    float mask = smoothstep(0.25, 0.03, r);
+    if (mask < 0.01) discard;
 
-    // a slow band of signal-red that sweeps the edge ramp
-    float band = uTime * 0.10;
-    float pos = fract(vEdge * 1.0 + band);
-    float accentMask = smoothstep(0.06, 0.0, abs(pos - 0.5) - 0.02);
-    // energetic vertices glow a touch hotter
-    accentMask = clamp(accentMask + vPulse * 0.12, 0.0, 1.0);
+    vec3 col = mix(uInk, uAccent, vAccent);
 
-    vec3 col = mix(uInk, uAccent, accentMask * 0.9);
-
-    // line alpha: depth fog * entrance reveal, ends slightly softer
-    float endFade = smoothstep(0.0, 0.12, vEdge) * smoothstep(1.0, 0.88, vEdge);
-    float alpha = fog * uReveal * (0.55 + 0.45 * endFade);
-    alpha *= 0.7 + accentMask * 0.3;
+    // ink motes stay whisper-quiet; the rare red motes read a touch stronger.
+    float base = mix(0.26, 0.5, vAccent);
+    float alpha = vFade * base * mask;
 
     if (alpha < 0.004) discard;
     gl_FragColor = vec4(col, alpha);

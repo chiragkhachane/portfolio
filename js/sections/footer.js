@@ -9,7 +9,8 @@
    Tier / reduced guarded; transform/opacity only.
    ============================================================ */
 
-import { EASE, DUR, STAGGER } from '../motion/tokens.js';
+import { STAGGER } from '../motion/tokens.js';
+import * as flow from '../motion/flow.js';
 
 export function init(ctx) {
   const gsap          = ctx && ctx.gsap;
@@ -59,14 +60,20 @@ export function init(ctx) {
     start: 'top 85%',
     once: true,
     onEnter: () => {
+      // Long flow-eased rise so the wordmark glides up out of its clip box
+      // rather than popping. Per-letter cascade reads as one smooth wave.
       gsap.to(targets, {
         yPercent: 0,
-        duration: DUR.slow,
-        ease: EASE.out,
+        duration: 1.3,
+        ease: flow.EASE.flow,
         stagger: perLetter ? STAGGER.tight : STAGGER.base,
       });
     },
   });
+
+  // Gentle layered parallax on the tagline against the wordmark for depth.
+  flow.parallax(footer.querySelector('.s-footer__tagline'),
+    { from: 8, to: -6, start: 'top bottom', end: 'bottom bottom', ctx });
 }
 
 /* ============================================================ */

@@ -243,9 +243,17 @@ gsap                -> gsap@3.13.0
 gsap/ScrollTrigger  -> gsap@3.13.0 ScrollTrigger
 gsap/SplitText      -> gsap@3.13.0 SplitText
 gsap/CustomEase     -> gsap@3.13.0 CustomEase
+gsap/DrawSVGPlugin  -> gsap@3.13.0 DrawSVGPlugin   (NEW: loader + SVG path draws)
+gsap/Flip           -> gsap@3.13.0 Flip            (NEW: layout transitions)
+three               -> three@0.160.0 (build/three.module.js)
 lenis               -> lenis@1.1.18  (present but UNUSED — native scroll)
 ```
-Plugins are pre-registered in `main.js`.
+All plugins are pre-registered in `main.js`:
+`gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, DrawSVGPlugin, Flip)`.
+Sections import them by bare specifier (e.g. `import { Flip } from 'gsap/Flip'`)
+and may use them without re-registering. Two shared `CustomEase`s are registered
+once in `main.js` and referenced by name: **`'flow'`** (long expo-like settle) and
+**`'flowInOut'`** (symmetric smooth). Prefer these for reveals.
 
 ---
 
@@ -259,6 +267,87 @@ empty. Anchor ids that MUST exist: `#home`, `#about`, `#experience`, `#projects`
 
 **Selected Work is FULL-WIDTH** and must not clip. The wrapper is full-bleed; the
 selected-work agent owns the horizontal track (do not let a left-clipping container box it).
+
+**Selected Work is now 3 panels (was 4).** PulseScribe was folded into Vantrexia and
+removed as a standalone flagship. The track is: `01/03` Vantrexia · `02/03` MyTreks ·
+`03/03` Patient Risk Stratification. `data-panel` is `0,1,2`; rail `data-seg` is `0,1,2`.
+The legacy `#design` anchor + `data-design-anchor` now live on the **Vantrexia** case
+(`#case-vantrexia`). The projects-section JS must scope to 3 panels (do not assume 4).
+
+---
+
+## 9b. REFINEMENT PASS — flow.js, loader, PulseScribe fold, motion conventions (Phase 2)
+
+This is a **refinement** of the accepted white+black editorial base, not a rebuild.
+User verdict to fix: motion not awe-inspiring, 3D weak, hero photo too small, logos
+vanish on black bands, some text unreadable, experience animation distracting,
+testimonial rendered with no spaces between words, PulseScribe must fold into Vantrexia.
+
+### Motion conventions (the GSAP-demo north star — apply EVERYWHERE)
+Study: scrubbed-bento-gallery, image-sequence, draw-a-path, complex-timeline.
+- **Scrub everything** that tracks scroll. Use a **numeric** scrub (`1` to `1.5`),
+  never `scrub: true` — the lag is what makes it buttery. Default lives in
+  `flow.SCRUB` (1.2).
+- **Long eases.** Use `power3.out` / `expo.out` / the registered `'flow'` /
+  `'flowInOut'` CustomEases. No back/elastic, no short/snappy eases.
+- **Smooth layered parallax** across sections — small `yPercent` drifts (-8..12),
+  scrub-linked, layered so foreground/background move at different rates.
+- **Nothing twitchy or distracting.** The experience timeline especially must be
+  SUBTLE: gentle scrubbed filament draw + soft reveals, not jumpy node pops.
+- Animate **only** transform / opacity / clip-path / filter. Tier/reduced guards
+  on all of it.
+
+### `js/motion/flow.js` — shared smooth-flow API (Foundation owns; sections import)
+`import * as flow from '../motion/flow.js';` All helpers are no-ops on low motion
+when you pass `ctx` (they return `null`), so callers stay terse.
+- `flow.SCRUB` — `1.2`. The default scrub smoothing. Use for scroll-linked tweens.
+- `flow.EASE` — `{ out:'power3.out', inOut:'power2.inOut', expo:'expo.out',
+  flow:'flow', flowInOut:'flowInOut' }`.
+- `flow.lowMotion(ctx)` -> bool. True when `tier===0 || reduced`.
+- `flow.parallax(el, { from=0, to=-12, scrub=SCRUB, start, end, prop='yPercent', ctx })`
+  -> Tween. Subtle scrub-linked drift. Use `prop:'xPercent'` for horizontal.
+- `flow.reveal(targets, { from, duration=1.1, ease=EASE.flow, stagger=.08, start='top 80%', trigger, ctx })`
+  -> Tween. One-shot long-eased entrance (rise+fade by default). Clears props on low motion.
+- `flow.scrubTimeline(trigger, { start, end, scrub=SCRUB, pin=false, ctx })`
+  -> paused Timeline pre-wired to a scrub ScrollTrigger. Add `.to/.from` choreography.
+- `flow.onScroll(trigger, vars)` -> ScrollTrigger. Thin create() wrapper.
+
+### Draw-a-path loader (Foundation, done)
+`#pageLoader` now holds an inline CK-signature SVG (`.loader-sig`, paths marked
+`[data-loader-path]`). `main.js dismissLoader()` runs `drawSVG: 0% -> 100%`
+(staggered, `'flow'` ease) then a `clip-path` wipe, then sets `data-done`.
+Reduced-motion / tier 0: CSS shows the finished signature instantly and we dismiss
+fast. The 6s failsafe in `index.html` is unchanged.
+
+### Hero photo size — ACTION FOR THE HERO AGENT (`css/sections/hero.css`)
+User says the cutout is too small/off. **Enlarge it.** Current `.s-hero__photo`
+`max-width: 38vw` (desktop) is too small. Target: center column
+`max-width: min(46vw, 620px)`, **bottom-aligned and grounded** (align-self/justify the
+figure to the baseline of the hero grid so it sits planted, soft drop-shadow only —
+no frame box). Scale the responsive breakpoints up proportionally
+(960px: ~min(56vw,520px); 640px: keep it dominant, e.g. min(78vw,360px)).
+Foundation did NOT edit hero.css — this is the hero agent's task.
+
+### Logos/icons visibility on BLACK bands — ACTION FOR strips + experience agents
+Logos vanish as dark squares on `data-theme="dark"` sections (strips, experience).
+Fix in your section CSS: give logo `<img>` a light treatment on dark ground, e.g.
+a near-white plate/chip behind each logo, or `filter: brightness(0) invert(1)` for
+mono marks, or `background: var(--surface-2); padding; border-radius` tiles so the
+logo reads. Verify each logo is visible on black. Foundation does not own these files.
+
+### Testimonial "no spaces between words" bug — ACTION FOR testimonials agent
+The **static HTML copy is correct** (spaces present; Joe Trapp quote updated to the
+`$7M` version). The no-space rendering is a JS bug in `js/sections/testimonials.js`
+(likely a SplitText words/chars rejoin or a `textContent` rebuild dropping whitespace).
+Fix it there. Also: the standalone PulseScribe `.s-testimonials__design` / `.tm-proto`
+markup was REMOVED from `index.html`; the matching CSS in
+`css/sections/testimonials.css` (lines ~203-286) is now **dead** — remove it.
+
+### New Vantrexia case markup (Foundation added; projects agent should style)
+The Vantrexia case body now has a `<p class="case__note">` with an inline
+`<a class="case__inline-link">` ("See the prototype" -> PulseScribe Figma). Style
+`.case__note` (small, `--text-soft`) and `.case__inline-link` (underline, accent on
+hover) in `css/sections/projects.css`. They render acceptably unstyled if missed.
 
 ---
 

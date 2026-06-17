@@ -149,9 +149,10 @@ function initOverlay(nav, gsap, motion) {
 
     if (motion && gsap) {
       const items = overlay.querySelectorAll('.s-nav__overlay-menu li, .s-nav__overlay-foot');
+      // Long, eased rise so the menu flows open rather than snapping in.
       gsap.fromTo(items,
-        { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', stagger: 0.06, delay: 0.05 });
+        { opacity: 0, y: 32 },
+        { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.07, delay: 0.06 });
     }
     // Move focus into the dialog.
     const first = overlayLinks[0] || burger;

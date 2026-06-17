@@ -1,60 +1,73 @@
 /* ============================================================
    shaders/artifact.vert.js — vertex shader for the section artifact.
 
-   A wireframe polyhedron whose vertices are displaced by layered noise
-   along their normal, so the solid breathes and ripples like a charged
-   ink object. Edge endpoints carry an `aEdge` 0..1 ramp so the fragment
-   shader can fade line ends and place the sparse signal-red accent.
+   A QUIET DEPTH FIELD. Each point starts at a fixed home position inside a
+   wide, deep box and drifts almost imperceptibly through layered sine noise.
+   No spin, no spikes, no sweeping accent — just slow atmosphere. The point
+   size attenuates with view distance so the field reads as real depth, and a
+   far/near fade dissolves both extremes into the section ground.
+
+   Attributes (supplied by section-artifact.js):
+     position   per-point home position (world units)
+     aSeed      per-point stable phase 0..2pi
+     aAccent    0 = ink mote, 1 = one of the sparse red motes
 
    Uniforms:
      uTime      seconds (eased)
-     uAmp       displacement amplitude 0..1 (rises with pointer proximity)
-     uReveal    0..1 entrance reveal (scales + fades the object)
+     uReveal    0..1 entrance reveal (fades the field in)
+     uPointer   normalized pointer (-1..1) for a faint parallax push
+     uDpr       device pixel ratio (point sizes stay crisp on retina)
+     uSize      base point size
+     uNear/uFar view-distance band where points are present
    ============================================================ */
 
 export const vertexShader = /* glsl */ `
   precision highp float;
 
   uniform float uTime;
-  uniform float uAmp;
   uniform float uReveal;
+  uniform vec2  uPointer;
+  uniform float uDpr;
+  uniform float uSize;
+  uniform float uNear;
+  uniform float uFar;
 
-  attribute float aEdge;   // 0..1 along-edge ramp (set per line endpoint)
-  attribute float aSeed;   // per-vertex stable seed
+  attribute float aSeed;
+  attribute float aAccent;
 
-  varying float vEdge;
-  varying float vDepth;    // view-space depth for fog/fade
-  varying float vPulse;    // displacement energy at this vertex
-
-  // cheap hash-less smooth noise via stacked sines (no texture, fog-free)
-  float wave(vec3 p, float t) {
-    return
-      sin(p.x * 1.7 + t * 0.9) * 0.5 +
-      sin(p.y * 2.3 - t * 0.7) * 0.35 +
-      sin(p.z * 1.1 + t * 1.3) * 0.4 +
-      sin((p.x + p.z) * 0.8 + t * 0.5) * 0.25;
-  }
+  varying float vFade;     // depth + reveal fade
+  varying float vAccent;   // pass red flag through
 
   void main() {
-    vEdge = aEdge;
+    vAccent = aAccent;
 
-    vec3 n = normalize(position + 1e-5);
+    vec3 pos = position;
     float t = uTime;
 
-    // layered displacement along the radial normal; amplitude rises with uAmp
-    float disp = wave(position * 1.15, t) + wave(position * 2.6 + aSeed * 6.2831, t * 1.4) * 0.5;
-    float energy = disp * (0.10 + uAmp * 0.42);
-    vPulse = abs(disp);
+    // slow, layered drift — long periods, tiny amplitude. Calm, not busy.
+    pos.x += sin(t * 0.07 + aSeed) * 0.55;
+    pos.y += cos(t * 0.06 + aSeed * 1.3) * 0.45
+           + sin(t * 0.03 + pos.x * 0.15) * 0.30;
+    pos.z += sin(t * 0.05 + aSeed * 0.7) * 0.40;
 
-    vec3 displaced = position + n * energy;
+    // faint pointer parallax: nearer points lean a touch more than far ones.
+    float lean = (pos.z + 12.0) / 24.0;            // 0 far .. 1 near
+    pos.x += uPointer.x * lean * 0.6;
+    pos.y += -uPointer.y * lean * 0.4;
 
-    // entrance reveal: scale up from a tucked core + slight settle wobble
-    float rs = mix(0.55, 1.0, uReveal);
-    displaced *= rs;
-
-    vec4 mv = modelViewMatrix * vec4(displaced, 1.0);
-    vDepth = -mv.z;
-
+    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
+
+    // present in a depth band; both ends fade into the ground.
+    float viewDist = -mv.z;
+    float near = smoothstep(uNear - 2.0, uNear + 2.0, viewDist);
+    float far  = smoothstep(uFar, uFar - 6.0, viewDist);
+    float depthFade = near * far;
+
+    vFade = depthFade * uReveal;
+
+    // perspective-attenuated, DPR-aware point size (red motes a hair larger).
+    float sz = uSize * uDpr * (1.0 + aAccent * 0.4);
+    gl_PointSize = sz * (70.0 / max(viewDist, 1.0));
   }
 `;

@@ -58,7 +58,7 @@
   font-size: var(--fs-eyebrow);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--text-soft);
   white-space: nowrap;
 }
 
@@ -92,12 +92,14 @@
   font-weight: 600;
   font-size: clamp(1.05rem, 0.9rem + 0.7vw, 1.55rem);
   letter-spacing: -0.01em;
-  color: var(--text-soft);
-  transition: color var(--dur-base) var(--ease-out);
+  /* readable on black at rest (was --text-soft, looked washed) */
+  color: var(--text);
+  opacity: 0.78;
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 
 .fi-credit:hover .fi-credit__name {
-  color: var(--text);
+  opacity: 1;
 }
 
 /* ============================================================
@@ -193,13 +195,13 @@
   font-size: var(--fs-eyebrow);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--text-soft);
 }
 
 .strips-trusted__track {
   display: flex;
   align-items: center;
-  gap: clamp(var(--sp-5), 7vw, var(--sp-8));
+  gap: clamp(var(--sp-4), 4vw, var(--sp-6));
   width: max-content;
   margin: 0;
   padding-block: var(--sp-2);
@@ -207,29 +209,39 @@
   will-change: transform;
 }
 
+/* Each logo sits on a near-white rounded PLATE so it reads on the
+   black band no matter the logo's own background/transparency.
+   (The old grayscale+invert wash flattened every JPEG/PNG into an
+   invisible gray rectangle.) Brand color comes through; the plate
+   warms to full white on hover. */
 .tc-logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  height: clamp(28px, 4vw, 40px);
+  height: clamp(56px, 7vw, 72px);
+  padding-inline: clamp(var(--sp-3), 2.4vw, var(--sp-4));
+  background: #fff;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  opacity: 0.86;
+  transition: opacity var(--dur-base) var(--ease-out),
+              transform var(--dur-base) var(--ease-out),
+              box-shadow var(--dur-base) var(--ease-out);
 }
 
 .tc-logo img {
-  height: 100%;
+  height: clamp(26px, 3.4vw, 38px);
   width: auto;
-  max-width: 170px;
+  max-width: 150px;
   object-fit: contain;
-  /* near-white wash on the dark band; full color on hover */
-  filter: grayscale(1) brightness(0) invert(0.66);
-  opacity: 0.55;
-  transition: filter var(--dur-base) var(--ease-out),
-              opacity var(--dur-base) var(--ease-out);
+  display: block;
 }
 
-.tc-logo:hover img {
-  filter: none;
+.tc-logo:hover {
   opacity: 1;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
 }
 
 /* ============================================================

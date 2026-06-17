@@ -54,7 +54,7 @@
   stroke-width: 4;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 6px var(--accent-glow, rgba(230, 57, 70, 0.5)));
+  filter: drop-shadow(0 0 5px var(--accent-glow, rgba(230, 57, 70, 0.45)));
 }
 
 /* --- Rows --- */
@@ -72,20 +72,24 @@
   position: absolute;
   top: 6px;
   left: 4px;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: var(--surface-3);
   border: 2px solid var(--line);
   z-index: 2;
-  transition: background var(--dur-base) var(--ease-out),
-              border-color var(--dur-base) var(--ease-out);
+  /* long, gentle ignition — no harsh flash */
+  transition: background 0.7s var(--ease-out),
+              border-color 0.7s var(--ease-out),
+              box-shadow 0.9s var(--ease-out);
 }
 
-/* lit/ignited (toggled by JS, or forced on tier 0) */
+/* lit/ignited (toggled by JS, or forced on tier 0) — soft glow halo */
 .s-exp .exp-node.is-lit {
   background: var(--accent);
   border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-glow, rgba(230, 57, 70, 0.18)),
+              0 0 10px var(--accent-glow, rgba(230, 57, 70, 0.35));
 }
 
 /* Ping ring for current roles — pure CSS keyframe. */
@@ -99,9 +103,9 @@
 }
 
 @keyframes exp-ping {
-  0%   { transform: scale(1);   opacity: 0.7; }
-  70%  { transform: scale(2.6); opacity: 0; }
-  100% { transform: scale(2.6); opacity: 0; }
+  0%   { transform: scale(1);   opacity: 0.55; }
+  70%  { transform: scale(2.3); opacity: 0; }
+  100% { transform: scale(2.3); opacity: 0; }
 }
 
 /* --- Card: borderless editorial panel, hairline framed --- */
@@ -111,12 +115,12 @@
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  transition: border-color var(--dur-base) var(--ease-out),
-              transform var(--dur-base) var(--ease-out);
+  transition: border-color 0.5s var(--ease-out),
+              transform 0.5s var(--ease-out);
 }
 .s-exp .exp-card:hover {
   border-color: var(--text-dim);
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 
 .s-exp .exp-card__head {
@@ -134,8 +138,9 @@
   width: 48px;
   height: 48px;
   border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: var(--surface-3);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  /* near-white plate so dark/transparent logos read on the black band */
+  background: #ffffff;
   overflow: hidden;
   flex: none;
 }
@@ -143,7 +148,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 6px;
+  padding: 7px;
 }
 
 .s-exp .exp-card__id {
@@ -156,7 +161,10 @@
   text-transform: uppercase;
   letter-spacing: .14em;
   font-size: var(--fs-eyebrow);
-  color: var(--accent);
+  font-weight: 600;
+  /* Lighten the red on the dark card so the label clears AA (>=4.5:1).
+     The full-accent border keeps the signal-red frame intact. */
+  color: color-mix(in oklch, var(--accent) 70%, white);
   border: 1px solid var(--accent);
   border-radius: var(--r-pill);
   padding: 3px 10px;
@@ -259,26 +267,15 @@
 }
 
 /* ============================================================
-   Pre-reveal hidden states (JS-driven enhance). Only applied
-   when [data-exp-anim] is set on the timeline root by JS, so
-   tier 0 / reduced-motion never hide content.
+   Pre-reveal hidden state (JS-driven enhance). Only opacity is
+   hidden here; the slide offset is applied by JS (gsap.from) so it
+   never fights the scrub parallax on the transform matrix. Only
+   painted when [data-exp-anim] is set by JS, so tier 0 /
+   reduced-motion never hide content.
    ============================================================ */
 .s-exp .exp-timeline[data-exp-anim] .exp-card {
   opacity: 0;
   will-change: transform, opacity;
-}
-@media (min-width: 901px) {
-  .s-exp .exp-timeline[data-exp-anim] .exp-row--left .exp-card {
-    transform: translateX(-36px);
-  }
-  .s-exp .exp-timeline[data-exp-anim] .exp-row--right .exp-card {
-    transform: translateX(36px);
-  }
-}
-@media (max-width: 900px) {
-  .s-exp .exp-timeline[data-exp-anim] .exp-card {
-    transform: translateY(30px);
-  }
 }
 
 /* Reduced motion: kill the ping animation entirely. */

@@ -7,7 +7,8 @@
    Copy verbatim from COPY.md. Animates transform/opacity/stroke only.
    ============================================================ */
 
-import { EASE, DUR, STAGGER } from '../motion/tokens.js';
+import { STAGGER } from '../motion/tokens.js';
+import * as flow from '../motion/flow.js';
 
 const MSG = {
   sending: 'Sending',
@@ -29,21 +30,33 @@ export function init(ctx) {
   const check     = form.querySelector('.s-contact__check');
   const checkPath = check ? check.querySelector('path') : null;
 
-  /* ---- Field rows arrive in sequence (tier >= 1) ----------- */
+  /* ---- Field rows arrive in sequence (tier >= 1) -----------
+     Long flow-ease so the form settles in rather than snapping. The
+     submit row joins the sequence too, so the panel resolves as one
+     calm, choreographed arrival. */
   if (motion && ctx.ScrollTrigger) {
-    const fields = Array.from(form.querySelectorAll('.s-contact__field'));
-    if (fields.length) {
-      gsap.set(fields, { opacity: 0, y: 24 });
+    const rows = Array.from(
+      form.querySelectorAll('.s-contact__field, .s-contact__submit')
+    );
+    if (rows.length) {
+      gsap.set(rows, { opacity: 0, y: 28 });
       ctx.ScrollTrigger.create({
         trigger: form,
         start: 'top 82%',
         once: true,
-        onEnter: () => gsap.to(fields, {
+        onEnter: () => gsap.to(rows, {
           opacity: 1, y: 0,
-          duration: DUR.slow, ease: EASE.out, stagger: STAGGER.base,
+          duration: 1.1, ease: flow.EASE.flow, stagger: STAGGER.loose,
         }),
       });
     }
+
+    /* Subtle layered parallax: the channels block drifts a touch against
+       the heading as the band scrolls through, giving the closing section
+       quiet depth. Targets an inner element so it never fights the global
+       [data-reveal] entrance on .s-contact__lead. */
+    flow.parallax(document.querySelector('.s-contact__channels'),
+      { from: 4, to: -8, ctx });
   }
 
   /* ---- Submit flow ----------------------------------------- */

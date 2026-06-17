@@ -32,7 +32,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--sp-2);
 }
 .rail__seg {
@@ -117,6 +117,7 @@
 /* device frame screen */
 .case__frame {
   margin: 0;
+  will-change: transform;
 }
 .case__url {
   margin-left: .4rem;
@@ -150,7 +151,7 @@
   display: block;
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--dur-base) var(--ease-out);
+  transition: opacity var(--dur-slow) var(--ease-out);
 }
 /* full canvas placeholder (risk strat) sits visible */
 .case__screen--canvas {
@@ -291,6 +292,29 @@
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
+}
+
+/* PulseScribe-folded-into-Vantrexia note + inline prototype link */
+.case__note {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--text-soft);
+  max-width: 46ch;
+}
+.case__inline-link {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--line);
+  transition: color var(--dur-base) var(--ease-out),
+              text-decoration-color var(--dur-base) var(--ease-out);
+}
+.case__inline-link:hover,
+.case__inline-link:focus-visible {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 .case__cta {

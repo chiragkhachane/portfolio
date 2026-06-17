@@ -9,6 +9,8 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+import { Flip } from 'gsap/Flip';
 
 import { detectTier, reduced, startFpsSampler } from './core/tier.js';
 import { initRaf, setWebglRender } from './core/raf.js';
@@ -17,7 +19,12 @@ import { initMagnetic } from './ui/magnetic.js';
 // Custom cursor removed by direction (native cursor only). js/ui/cursor.js
 // remains on disk but is no longer imported.
 
-gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
+gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, DrawSVGPlugin, Flip);
+
+// Shared "flow" eases (GSAP-demo conventions: long, smooth, no twitch).
+// Registered once so every section + flow.js can reference them by name.
+if (!CustomEase.get('flow')) CustomEase.create('flow', 'M0,0 C0.22,1 0.36,1 1,1');        // expo-like settle
+if (!CustomEase.get('flowInOut')) CustomEase.create('flowInOut', 'M0,0 C0.65,0 0.35,1 1,1'); // symmetric smooth
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 // Section module names, in DOM order.
@@ -139,21 +146,54 @@ function demote(newTier) {
   }
 }
 
-/** Hide the page loader once the first frame is ready. */
+/**
+ * Draw-a-path loader. The CK signature strokes draw themselves (DrawSVGPlugin),
+ * then the whole loader wipes away (clip-path) — buttery, no twitch.
+ * Reduced-motion / tier 0: signature is already shown via CSS; dismiss fast.
+ * The 6s failsafe in index.html still guarantees the page is never trapped.
+ */
 function dismissLoader() {
   const loader = document.getElementById('pageLoader');
   if (!loader) return;
-  const fill = loader.querySelector('.loader-bar__fill');
-  if (fill) fill.style.width = '30%';
+  const paths = loader.querySelectorAll('[data-loader-path]');
+  const lowMotion = ctx ? (ctx.tier === 0 || ctx.reduced) : false;
 
-  const done = () => {
-    if (fill) fill.style.width = '100%';
-    setTimeout(() => loader.setAttribute('data-done', 'true'), 220);
+  // The actual dismissal: GSAP wipe on tier>=1, instant attr fallback otherwise.
+  const wipeOut = () => {
+    if (loader.getAttribute('data-done') === 'true') return;
+    if (lowMotion || !gsap) {
+      loader.setAttribute('data-done', 'true');
+      return;
+    }
+    gsap.to(loader, {
+      clipPath: 'inset(0% 0% 100% 0%)',
+      duration: 0.9,
+      ease: 'flow',
+      onComplete: () => loader.setAttribute('data-done', 'true'),
+    });
   };
+
+  const run = () => {
+    if (lowMotion || !gsap || !paths.length) {
+      // No-motion: brief hold so the static mark is seen, then dismiss.
+      setTimeout(wipeOut, 200);
+      return;
+    }
+    // Draw the strokes, then wipe. Long ease, staggered, scrubless and smooth.
+    gsap.set(paths, { drawSVG: '0%' });
+    gsap.timeline({ onComplete: () => setTimeout(wipeOut, 180) })
+      .to(paths, {
+        drawSVG: '100%',
+        duration: 1.05,
+        ease: 'flow',
+        stagger: 0.16,
+      });
+  };
+
   if (document.readyState === 'complete') {
-    setTimeout(done, 120);
+    setTimeout(run, 80);
   } else {
-    window.addEventListener('load', () => setTimeout(done, 120), { once: true });
+    window.addEventListener('load', () => setTimeout(run, 80), { once: true });
   }
 }
 

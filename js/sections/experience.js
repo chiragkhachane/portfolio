@@ -1,19 +1,25 @@
 /* ============================================================
-   sections/experience.js — cinematic timeline.
-   A lime progress filament draws via stroke-dashoffset synced to
-   scroll. As the draw-head passes each node it ignites (back.out
-   ping) and its card slides in. Current nodes get a slow infinite
-   CSS ping once lit.
+   sections/experience.js — calm, flowing timeline.
 
-   Tier 0 / reduced-motion: spine pre-drawn, all nodes lit, cards
-   visible (CSS only paints hidden states when [data-exp-anim] is
-   present, which JS only sets on motion-capable tiers).
+   A signal-red filament DRAWS down the spine, scrub-linked to scroll
+   with a long lag (buttery, never snappy). As the draw-head reaches
+   each node it ignites GENTLY (a soft CSS glow fade, no scale pop, no
+   flash). Cards reveal with a long-eased slide + fade and carry a
+   subtle layered parallax drift. Current roles keep a slow CSS ping.
+
+   Motion conventions (the GSAP-demo north star): scrub everything
+   that tracks scroll (numeric scrub, not `true`), long eases, gentle
+   parallax, nothing twitchy or distracting.
+
+   Tier 0 / reduced-motion: spine pre-drawn (full), all nodes lit,
+   cards visible. CSS only paints hidden states when [data-exp-anim]
+   is present, which JS only sets on motion-capable tiers.
    ============================================================ */
 
-import { EASE, DUR } from '../motion/tokens.js';
+import * as flow from '../motion/flow.js';
 
 export function init(ctx) {
-  const { gsap, ScrollTrigger } = ctx;
+  const { gsap } = ctx;
 
   const root = document.querySelector('.s-exp');
   if (!root) return;
@@ -26,32 +32,28 @@ export function init(ctx) {
   const nodes = rows.map((r) => r.querySelector('[data-exp-node]'));
   if (!timeline || !filament || rows.length === 0) return;
 
-  // ---- Tier 0 / reduced motion: everything lit + visible, no scrub. ----
-  if (ctx.tier === 0 || ctx.reduced) {
+  // ---- Tier 0 / reduced motion: spine fully drawn, all nodes lit. ----
+  if (flow.lowMotion(ctx)) {
     lightAll(nodes);
     return;
   }
 
-  // Compute spine geometry from real layout. The viewBox height is
-  // normalized to the SVG's pixel height via vector-effect, so we
-  // drive draw with a fixed dash length tied to that geometry.
+  // ---- Spine geometry, recomputed on every refresh. ----
   let drawLen = 0;
 
   const sizeSpine = () => {
     const h = timeline.offsetHeight;
     if (h <= 0) return;
-    // Make the path span the measured height in viewBox units.
     const d = `M2,0 L2,${h}`;
     track.setAttribute('d', d);
     filament.setAttribute('d', d);
     spine.setAttribute('viewBox', `0 0 4 ${h}`);
     drawLen = filament.getTotalLength();
     filament.style.strokeDasharray = `${drawLen}`;
-    // current offset preserved by progress setter below
   };
 
-  // Each node's center as a fraction (0..1) of timeline height, used
-  // to decide ignition as the draw-head passes.
+  // Each node center as a fraction (0..1) of timeline height — used to
+  // decide when the draw-head has reached it.
   const nodeFractions = () => {
     const top = timeline.getBoundingClientRect().top + window.scrollY;
     const h = timeline.offsetHeight || 1;
@@ -65,54 +67,73 @@ export function init(ctx) {
 
   let fractions = [];
 
-  const igniteNode = (i) => {
+  // Gentle ignition: just toggle the lit class. The 0.7s/0.9s CSS
+  // transitions do the soft glow fade. No GSAP scale pop, no flash.
+  const igniteNode = (i, lit) => {
     const n = nodes[i];
-    if (!n || n.classList.contains('is-lit')) return;
-    n.classList.add('is-lit');
-    gsap.fromTo(
-      n,
-      { scale: 0.4 },
-      { scale: 1, duration: DUR.base * 1.4, ease: 'back.out(3)', overwrite: true }
-    );
+    if (!n) return;
+    if (lit) n.classList.add('is-lit');
+    else n.classList.remove('is-lit');
   };
 
+  // Draw progress 0..1 -> dashoffset + node ignition (reversible so a
+  // scrub-up gently un-lights nodes, keeping the head and content in sync).
   const setProgress = (p) => {
-    // p: 0..1 draw progress of the filament
     filament.style.strokeDashoffset = `${drawLen * (1 - p)}`;
     for (let i = 0; i < fractions.length; i++) {
-      if (p >= fractions[i] - 0.002) igniteNode(i);
+      igniteNode(i, p >= fractions[i] - 0.01);
     }
   };
 
-  // Mark animatable so CSS applies pre-reveal hidden card states.
+  // Mark animatable so CSS applies the pre-reveal hidden card states.
   timeline.setAttribute('data-exp-anim', '');
 
-  // Reveal each card when its row enters the viewport (slide + fade).
+  // ---- Cards: calm long-eased slide + fade, one-shot on enter. ----
+  // The slide offset is set in JS (gsap.from) on the x/y channel; the
+  // scrub parallax below uses yPercent — distinct transform channels,
+  // so they compose without fighting. Desktop slides in from its side;
+  // mobile rises.
+  const isMobile = window.matchMedia('(max-width: 900px)').matches;
   rows.forEach((row) => {
     const card = row.querySelector('.exp-card');
     if (!card) return;
-    gsap.to(card, {
+
+    const fromVars = isMobile
+      ? { opacity: 0, y: 28 }
+      : { opacity: 0, x: row.classList.contains('exp-row--right') ? 32 : -32 };
+
+    // fromTo (not from): CSS pre-paints opacity:0, so the resting END
+    // state must be set explicitly or GSAP would animate 0 -> 0.
+    gsap.fromTo(card, fromVars, {
       opacity: 1,
       x: 0,
       y: 0,
-      duration: DUR.slow,
-      ease: EASE.out,
-      scrollTrigger: {
-        trigger: row,
-        start: 'top 82%',
-        once: true,
-      },
+      duration: 1.3,
+      ease: flow.EASE.flow,
+      scrollTrigger: { trigger: row, start: 'top 86%', once: true },
+    });
+
+    // Subtle layered parallax — small, scrub-linked drift (separate channel).
+    flow.parallax(card, {
+      from: 5,
+      to: -5,
+      start: 'top bottom',
+      end: 'bottom top',
+      ctx,
     });
   });
 
-  // Spine draw + node ignition, scrubbed across the whole timeline.
-  // Desktop (tier 1): pinless scrub tied to the timeline's scroll
-  // span. Mobile (tier 2): same plain scrub (cheaper, no pin).
-  const st = ScrollTrigger.create({
+  // ---- Spine draw + node ignition, scrubbed across the timeline. ----
+  // Numeric scrub on BOTH tiers (never `true`) so the head lags the
+  // scrollbar and feels buttery rather than locked to the wheel.
+  const scrub = ctx.tier === 2 ? 0.8 : flow.SCRUB;
+
+  const st = ctx.ScrollTrigger.create({
     trigger: timeline,
-    start: 'top 75%',
-    end: 'bottom 60%',
-    scrub: ctx.tier === 2 ? true : 0.6,
+    start: 'top 72%',
+    end: 'bottom 62%',
+    scrub,
+    invalidateOnRefresh: true,
     onRefresh: () => {
       sizeSpine();
       fractions = nodeFractions();
@@ -120,15 +141,18 @@ export function init(ctx) {
     onUpdate: (self) => setProgress(self.progress),
   });
 
-  // Initialize geometry now; ScrollTrigger.onRefresh re-runs after
-  // fonts/images settle (main.js refreshes centrally).
+  // Initialize now; main.js refreshes ScrollTrigger after fonts/images.
   sizeSpine();
   fractions = nodeFractions();
   setProgress(0);
 
-  // If layout shifts from late images, nudge a refresh.
+  // Late-loading logos can shift layout — nudge a refresh (debounced).
   if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(() => ScrollTrigger.refresh());
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => ctx.ScrollTrigger.refresh());
+    });
     ro.observe(timeline);
   }
 

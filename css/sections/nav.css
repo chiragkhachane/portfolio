@@ -18,10 +18,17 @@
               border-color var(--dur-base) var(--ease-out),
               height var(--dur-base) var(--ease-out);
 }
+/* Solid-on-scroll: the nav sits over the WHITE hero with dark text, so the
+   solid state is a near-white surface + hairline (NOT the dark obsidian,
+   which would put dark text on a dark bar and break contrast). Uses the
+   light-theme semantic surface so it stays readable and consistent. */
 .s-nav.is-solid {
-  background: var(--obsidian);
+  background: color-mix(in oklch, var(--surface) 88%, transparent);
   border-bottom-color: var(--line);
   height: 60px;
+}
+@supports not (background: color-mix(in oklch, white, black)) {
+  .s-nav.is-solid { background: var(--surface); }
 }
 
 .s-nav__inner {
@@ -95,9 +102,10 @@
   background: var(--accent);
   opacity: 0;
   pointer-events: none;
-  transition: transform var(--dur-base) var(--ease-out),
-              width var(--dur-base) var(--ease-out),
-              opacity var(--dur-fast) var(--ease-out);
+  /* long, smooth glide so the active underline flows between sections */
+  transition: transform var(--dur-slow) var(--ease-out),
+              width var(--dur-slow) var(--ease-out),
+              opacity var(--dur-base) var(--ease-out);
 }
 .s-nav__indicator.is-visible { opacity: 1; }
 
@@ -152,11 +160,14 @@
 }
 
 /* ---------- Full-screen overlay ---------- */
+/* Full-screen overlay menu: a clean WHITE surface with dark text (matches
+   the white-base nav). Use the semantic alias, not legacy --obsidian, so the
+   intent is explicit and contrast stays correct (dark links on white). */
 .s-nav__overlay {
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-nav) - 1);
-  background: var(--obsidian);
+  background: var(--surface);
   display: flex;
   align-items: center;
   opacity: 0;

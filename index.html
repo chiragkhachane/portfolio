@@ -68,6 +68,8 @@
         "gsap/ScrollTrigger": "https://esm.sh/gsap@3.13.0/ScrollTrigger",
         "gsap/SplitText": "https://esm.sh/gsap@3.13.0/SplitText",
         "gsap/CustomEase": "https://esm.sh/gsap@3.13.0/CustomEase",
+        "gsap/DrawSVGPlugin": "https://esm.sh/gsap@3.13.0/DrawSVGPlugin",
+        "gsap/Flip": "https://esm.sh/gsap@3.13.0/Flip",
         "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.mjs"
       }
     }
@@ -128,10 +130,27 @@
     <!-- Skip link -->
     <a class="skip-link" href="#home">Skip to content</a>
 
-    <!-- Page loader: serif CK monogram + thin lime progress bar -->
+    <!-- Page loader: draw-a-path CK signature monogram (DrawSVGPlugin) -->
     <div id="pageLoader" class="page-loader" aria-hidden="true">
-        <div class="loader-monogram">CK</div>
-        <div class="loader-bar"><span class="loader-bar__fill"></span></div>
+        <svg class="loader-sig" viewBox="0 0 220 120" fill="none" aria-hidden="true"
+             preserveAspectRatio="xMidYMid meet">
+          <!-- C -->
+          <path class="loader-sig__path" data-loader-path
+                d="M96,30 C70,18 38,26 34,60 C30,94 64,104 96,90"
+                stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- K stem -->
+          <path class="loader-sig__path" data-loader-path
+                d="M124,22 L124,98"
+                stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- K upper arm -->
+          <path class="loader-sig__path" data-loader-path
+                d="M124,60 L176,22"
+                stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- K lower arm (accent) -->
+          <path class="loader-sig__path loader-sig__path--accent" data-loader-path
+                d="M138,52 L182,98"
+                stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         <div class="loader-text">Loading</div>
     </div>
 
@@ -746,7 +765,7 @@
 
             <div class="section-head s-projects__head" data-reveal="up">
               <h2 class="section-title">Selected <span class="accent-word">Work</span></h2>
-              <p class="lead">Four products I'd put my name on, plus what's on the bench.</p>
+              <p class="lead">Three products I'd put my name on, plus what's on the bench.</p>
             </div>
 
             <!-- ===================== OPERATING THEATRE (flagships) ===================== -->
@@ -775,15 +794,8 @@
                     </a>
                   </li>
                   <li>
-                    <a class="rail__seg" href="#case-pulsescribe" data-seg="2"
-                       aria-label="Go to case study 3, PulseScribe">
-                      <span class="rail__name">PulseScribe</span>
-                      <span class="rail__fill" aria-hidden="true"></span>
-                    </a>
-                  </li>
-                  <li>
-                    <a class="rail__seg" href="#case-risk" data-seg="3"
-                       aria-label="Go to case study 4, Patient Risk Stratification">
+                    <a class="rail__seg" href="#case-risk" data-seg="2"
+                       aria-label="Go to case study 3, Patient Risk Stratification">
                       <span class="rail__name">Risk Strat</span>
                       <span class="rail__fill" aria-hidden="true"></span>
                     </a>
@@ -796,8 +808,10 @@
                 <div class="s-projects__track" data-track>
 
                   <!-- ============ FLAGSHIP 01, VANTREXIA ============ -->
-                  <article class="case" id="case-vantrexia" data-panel="0"
-                           role="group" aria-roledescription="slide" aria-label="1 of 4: Vantrexia">
+                  <article class="case" id="case-vantrexia" data-panel="0" data-design-anchor
+                           role="group" aria-roledescription="slide" aria-label="1 of 3: Vantrexia">
+                    <!-- legacy #design sub-nav target now lands on the Vantrexia case -->
+                    <span id="design" class="s-projects__design-anchor" aria-hidden="true"></span>
                     <div class="case__visual">
                       <figure class="device-frame case__frame">
                         <figcaption class="device-frame__bar">
@@ -818,7 +832,7 @@
 
                     <div class="case__body">
                       <header class="case__head">
-                        <span class="case__index mono">01<span class="case__index-of">/04</span></span>
+                        <span class="case__index mono">01<span class="case__index-of">/03</span></span>
                         <h3 class="case__title">Vantrexia</h3>
                         <p class="case__meta">
                           <span class="mono case__role">Founder</span>
@@ -856,6 +870,12 @@
                         <li class="chip">Automation</li>
                       </ul>
 
+                      <p class="case__note">PulseScribe, the voice to clinical note flow, is part of the Vantrexia platform.
+                        <a class="case__inline-link" href="https://www.figma.com/proto/62H6uWCA1sKf6ME08QAEXz/PulseScribe?page-id=0%3A1&node-id=22-797"
+                           target="_blank" rel="noopener noreferrer"
+                           aria-label="Open the PulseScribe prototype, opens in a new tab">See the prototype</a>
+                      </p>
+
                       <a class="btn btn-accent case__cta" href="https://vantrexia.com"
                          target="_blank" rel="noopener noreferrer"
                          data-magnetic data-cursor
@@ -868,7 +888,7 @@
 
                   <!-- ============ FLAGSHIP 02, MYTREKS ============ -->
                   <article class="case" id="case-mytreks" data-panel="1"
-                           role="group" aria-roledescription="slide" aria-label="2 of 4: MyTreks.ai">
+                           role="group" aria-roledescription="slide" aria-label="2 of 3: MyTreks.ai">
                     <div class="case__visual">
                       <figure class="device-frame case__frame">
                         <figcaption class="device-frame__bar">
@@ -890,7 +910,7 @@
 
                     <div class="case__body">
                       <header class="case__head">
-                        <span class="case__index mono">02<span class="case__index-of">/04</span></span>
+                        <span class="case__index mono">02<span class="case__index-of">/03</span></span>
                         <h3 class="case__title">MyTreks.ai</h3>
                         <p class="case__meta">
                           <span class="mono case__role">Founding PM</span>
@@ -937,89 +957,13 @@
                     </div>
                   </article>
 
-                  <!-- ============ FLAGSHIP 03, PULSESCRIBE ============ -->
-                  <article class="case" id="case-pulsescribe" data-panel="2" data-design-anchor
-                           role="group" aria-roledescription="slide" aria-label="3 of 4: PulseScribe">
-                    <!-- legacy #design sub-nav target lands here -->
-                    <span id="design" class="s-projects__design-anchor" aria-hidden="true"></span>
-                    <div class="case__visual">
-                      <figure class="device-frame case__frame">
-                        <figcaption class="device-frame__bar">
-                          <span class="device-frame__dot"></span>
-                          <span class="device-frame__dot"></span>
-                          <span class="device-frame__dot"></span>
-                          <span class="case__url">figma.com / PulseScribe</span>
-                        </figcaption>
-                        <div class="case__screen case__screen--figma">
-                          <iframe
-                            class="case__iframe case__iframe--figma"
-                            data-lazyframe
-                            data-src="https://embed.figma.com/proto/62H6uWCA1sKf6ME08QAEXz/PulseScribe?page-id=0%3A1&node-id=22-797&embed-host=share"
-                            title="PulseScribe interactive Figma prototype"
-                            loading="lazy"
-                            allowfullscreen></iframe>
-                          <div class="case__poster" data-poster>
-                            <span class="mono">Interactive prototype</span>
-                            <a class="btn btn-ghost" href="https://www.figma.com/proto/62H6uWCA1sKf6ME08QAEXz/PulseScribe?page-id=0%3A1&node-id=22-797"
-                               target="_blank" rel="noopener noreferrer"
-                               aria-label="Open the PulseScribe prototype, opens in a new tab">Open prototype</a>
-                          </div>
-                        </div>
-                      </figure>
-                    </div>
+                  <!-- PulseScribe (voice to clinical note) folded into Vantrexia (panel 01).
+                       The standalone PulseScribe flagship was removed by direction; its Figma
+                       prototype now lives as a secondary link inside the Vantrexia case. -->
 
-                    <div class="case__body">
-                      <header class="case__head">
-                        <span class="case__index mono">03<span class="case__index-of">/04</span></span>
-                        <h3 class="case__title">PulseScribe</h3>
-                        <p class="case__meta">
-                          <span class="mono case__role">Product Design</span>
-                          <span class="status-pill" data-status="prototype">Prototype</span>
-                        </p>
-                      </header>
-
-                      <p class="case__hook">Voice in, structured clinical note out.</p>
-
-                      <dl class="case__rows">
-                        <div class="case__row">
-                          <dt class="mono">Problem</dt>
-                          <dd>Clinicians lose hours a day to documentation.</dd>
-                        </div>
-                        <div class="case__row">
-                          <dt class="mono">Approach</dt>
-                          <dd>Designed an AI documentation flow: capture the visit by voice, generate a structured clinical note, push to the EHR. Walkable Figma prototype.</dd>
-                        </div>
-                        <div class="case__row">
-                          <dt class="mono">Impact</dt>
-                          <dd>Targets less documentation time (design target, not a measured result).</dd>
-                        </div>
-                      </dl>
-
-                      <div class="case__metric">
-                        <span class="case__metric-num" data-countup data-from="0" data-to="70" data-suffix="%">70%</span>
-                        <span class="case__metric-unit mono">less documentation time (target)</span>
-                      </div>
-
-                      <ul class="case__chips" aria-label="Tech stack">
-                        <li class="chip">Figma</li>
-                        <li class="chip">Whisper</li>
-                        <li class="chip">GPT-4</li>
-                        <li class="chip">HIPAA-aware design</li>
-                      </ul>
-
-                      <a class="btn btn-accent case__cta" href="https://www.figma.com/proto/62H6uWCA1sKf6ME08QAEXz/PulseScribe?page-id=0%3A1&node-id=22-797"
-                         target="_blank" rel="noopener noreferrer"
-                         data-magnetic data-cursor
-                         aria-label="Open the PulseScribe prototype, opens in a new tab">
-                        Open the prototype
-                        <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-                      </a>
-                    </div>
-                  </article>
-
-                  <!-- ============ FLAGSHIP 04, PATIENT RISK STRATIFICATION ============ -->
-                  <article class="case" id="case-risk" data-panel="3"
-                           role="group" aria-roledescription="slide" aria-label="4 of 4: Patient Risk Stratification">
+                  <!-- ============ FLAGSHIP 03, PATIENT RISK STRATIFICATION ============ -->
+                  <article class="case" id="case-risk" data-panel="2"
+                           role="group" aria-roledescription="slide" aria-label="3 of 3: Patient Risk Stratification">
                     <div class="case__visual">
                       <figure class="device-frame case__frame">
                         <figcaption class="device-frame__bar">
@@ -1037,7 +981,7 @@
 
                     <div class="case__body">
                       <header class="case__head">
-                        <span class="case__index mono">04<span class="case__index-of">/04</span></span>
+                        <span class="case__index mono">03<span class="case__index-of">/03</span></span>
                         <h3 class="case__title">Patient Risk Stratification</h3>
                         <p class="case__meta">
                           <span class="mono case__role">Lead BA, Primary Care IPA</span>
@@ -1237,7 +1181,7 @@
 
                 <li class="tm-quote" data-tm-quote data-index="2" role="group" aria-roledescription="testimonial" aria-label="3 of 3: Joe Trapp">
                   <blockquote class="tm-quote__body">
-                    <p class="tm-quote__text serif" data-tm-text>Chirag built our LLM risk-prediction engine and the reporting around it, and cut reporting time by 25%. Clear thinker, ships fast, no hand-holding.</p>
+                    <p class="tm-quote__text serif" data-tm-text>Chirag built our LLM risk-prediction engine and used it to surface $7M in investment opportunities from the risk scores. Clear thinker, ships fast, no hand-holding.</p>
                   </blockquote>
                   <figcaption class="tm-quote__author">
                     <span class="tm-quote__avatar">
@@ -1259,43 +1203,6 @@
                 <button type="button" class="tm-dot" role="tab" aria-selected="false" aria-label="Show testimonial from Joe Trapp" data-tm-dot="2"></button>
               </div>
             </div>
-
-            <!-- Design Showcase: framed "open the prototype" card.
-                 Full PulseScribe case study lives in the Projects section (#design). -->
-            <aside class="s-testimonials__design" data-reveal="up" aria-label="Product design prototype">
-              <div class="tm-proto card">
-                <div class="tm-proto__copy">
-                  <p class="eyebrow">Product design</p>
-                  <h3 class="tm-proto__title serif">PulseScribe</h3>
-                  <p class="tm-proto__desc">Voice in, structured clinical note out. One product, walked end to end. The full case study lives in <a href="#design" class="tm-proto__inline">Selected Work</a>.</p>
-                  <a class="btn btn-ghost tm-proto__btn"
-                     href="https://www.figma.com/proto/62H6uWCA1sKf6ME08QAEXz/PulseScribe?page-id=0%3A1&node-id=22-797"
-                     target="_blank" rel="noopener noreferrer"
-                     aria-label="Open the PulseScribe interactive prototype in a new tab"
-                     data-magnetic data-cursor="open">
-                    Open the prototype
-                    <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-                  </a>
-                </div>
-                <a class="tm-proto__frame device-frame"
-                   href="https://www.figma.com/proto/62H6uWCA1sKf6ME08QAEXz/PulseScribe?page-id=0%3A1&node-id=22-797"
-                   target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                  <span class="device-frame__bar">
-                    <span class="device-frame__dot"></span>
-                    <span class="device-frame__dot"></span>
-                    <span class="device-frame__dot"></span>
-                  </span>
-                  <span class="tm-proto__poster">
-                    <span class="tm-proto__waves" aria-hidden="true">
-                      <svg viewBox="0 0 240 80" preserveAspectRatio="none" class="tm-proto__wave-svg" aria-hidden="true">
-                        <polyline points="0,40 18,40 26,16 34,64 42,28 50,52 58,40 240,40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-                      </svg>
-                    </span>
-                    <span class="tm-proto__poster-label mono">voice &rarr; clinical note</span>
-                  </span>
-                </a>
-              </div>
-            </aside>
 
           </div>
         </section>
