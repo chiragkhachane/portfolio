@@ -22,6 +22,22 @@
 .s-projects__theatre {
   position: relative;
 }
+.s-projects__sticky {
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(4.5rem, 8vh, 6rem);
+  background: var(--surface);
+}
+.s-projects__sticky.is-fixed {
+  position: fixed;
+  top: 0;
+}
+.s-projects__sticky.is-after {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
 
 /* progress rail */
 .s-projects__rail {

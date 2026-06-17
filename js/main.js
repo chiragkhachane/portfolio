@@ -29,6 +29,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 
 // Section module names, in DOM order.
 const SECTIONS = ['nav', 'hero', 'strips', 'about', 'experience', 'projects', 'testimonials', 'contact', 'footer'];
+const SECTION_MODULE_VERSION = '12';
 
 let _booted = false;
 let ctx = null;
@@ -88,7 +89,7 @@ function boot() {
 function afterLoad() {
   // Section modules — each in its own try/catch so one failure is isolated.
   SECTIONS.forEach((name) => {
-    import(`./sections/${name}.js`)
+    import(`./sections/${name}.js?v=${SECTION_MODULE_VERSION}`)
       .then((m) => { if (m && typeof m.init === 'function') safe(name, () => m.init(ctx)); })
       .catch(() => { /* section not present yet (empty slot) — graceful */ });
   });

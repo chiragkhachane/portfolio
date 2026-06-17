@@ -65,40 +65,38 @@ export function init(ctx) {
    PINNED HORIZONTAL GALLERY
    ============================================================ */
 function setupPinnedGallery(root, ctx) {
-  const { gsap, ScrollTrigger } = ctx;
+  const { gsap } = ctx;
+  window.__projectsGalleryVersion = 'native-fixed-loop-v2';
   const theatre = root.querySelector('[data-theatre]');
+  const rail = root.querySelector('[data-rail]');
   const viewport = root.querySelector('[data-viewport]');
   const track = root.querySelector('[data-track]');
   const panels = gsap.utils.toArray('.case', track);
   const segs = gsap.utils.toArray('.rail__seg', root);
-  if (!theatre || !viewport || !track || panels.length === 0) return;
+  if (!theatre || !rail || !viewport || !track || panels.length === 0) return;
 
   const n = panels.length;
 
-  // Opt OUT of the CSS native scroll-snap fallback while pinned.
+  theatre.setAttribute('data-native-pin', '');
   viewport.setAttribute('data-pinned', '');
 
-  // Size every panel to the EXACT viewport width so a centred panel
-  // lands fully on-screen (no half-off-screen rest -> no clipping).
-  const sizePanels = () => {
-    const vw = viewport.clientWidth;
-    panels.forEach((p) => p.style.setProperty('--case-w', vw + 'px'));
-  };
-  sizePanels();
+  let sticky = theatre.querySelector('.s-projects__sticky');
+  const createdSticky = !sticky;
+  if (!sticky) {
+    sticky = document.createElement('div');
+    sticky.className = 's-projects__sticky';
+    theatre.insertBefore(sticky, rail);
+    sticky.appendChild(rail);
+    sticky.appendChild(viewport);
+  }
 
   // Track travel = (n - 1) full panel widths. Whole-panel increments
   // guarantee each panel rests dead-centre in the viewport.
   const distance = () => viewport.clientWidth * (n - 1);
 
-  const tween = gsap.to(track, {
-    x: () => -distance(),
-    ease: 'none',
-  });
-
   // Gentle layered parallax INSIDE each panel: the device frame drifts a
   // touch slower than the body as a panel crosses the viewport, giving the
-  // pinned track a buttery sense of depth. Driven off the same scroll progress
-  // (no second ScrollTrigger) so it stays perfectly scrub-linked.
+  // pinned track a sense of depth. Driven off native scroll progress.
   const frames = panels.map((p) => p.querySelector('.case__frame'));
   const bodies = panels.map((p) => p.querySelector('.case__body'));
 
@@ -114,56 +112,69 @@ function setupPinnedGallery(root, ctx) {
     });
   };
 
-  const st = ScrollTrigger.create({
-    trigger: theatre,
-    start: 'top top',
-    // One panel-width of scroll per transition. Keep it 1:1 so the travel
-    // tracks the wheel/trackpad directly and the section never feels like a
-    // long dead zone you have to grind through to escape.
-    end: () => '+=' + distance(),
-    pin: true,
-    // Tighter scrub so the track follows the pointer closely. The previous
-    // long lag (1.2) + snap fought trackpad momentum on the way OUT of the
-    // section, which read as "scroll is broken after Selected Work".
-    scrub: 0.5,
-    animation: tween,
-    anticipatePin: 1,
-    invalidateOnRefresh: true,
-    // NO snap. Snapping programmatically scrolled the page toward panel
-    // boundaries, creating a tug-of-war with native momentum scrolling at the
-    // section exit. Panels are exactly one viewport wide with inner gutters,
-    // so a momentary mid-rest never clips content. Smooth beats sticky.
-    snap: false,
-    onRefreshInit: sizePanels,
-    onUpdate: (self) => {
-      // active segment from progress (evenly across n - 1 transitions)
-      const pos = self.progress * (n - 1); // 0..n-1
-      const idx = Math.round(pos);
-      setActive(Math.min(n - 1, Math.max(0, idx)));
-      // per-segment fill: each segment fills as you scrub toward it
-      segs.forEach((s, i) => {
-        const fill = s.querySelector('.rail__fill');
-        if (!fill) return;
-        const p = Math.max(0, Math.min(1, pos - i + 1));
-        fill.style.width = (p * 100).toFixed(2) + '%';
-      });
-      panels.forEach((panel, i) => {
-        const near = 1 - Math.min(1, Math.abs(pos - i)); // 1 when centred
-        // reveal the constellation/waveform overlays as a panel centres
-        const overlay = panel.querySelector('.case__canvas:not(.case__canvas--full)');
-        if (overlay) overlay.style.opacity = (near * 0.5).toFixed(3);
-        // gentle layered depth: frame eases up + settles, body drifts the
-        // opposite way a hair, and the off-centre panel fades back softly so
-        // attention flows to whichever case is centred. Subtle, never twitchy.
-        const off = Math.min(1, Math.abs(pos - i)); // 0 centred .. 1 away
-        const fr = frames[i];
-        const bd = bodies[i];
-        if (fr) gsap.set(fr, { yPercent: off * -4, force3D: true });
-        if (bd) gsap.set(bd, { yPercent: off * 3, force3D: true });
-        gsap.set(panel, { opacity: 0.4 + near * 0.6 });
-      });
-    },
-  });
+  const update = () => {
+    const travel = distance();
+    const start = theatre.getBoundingClientRect().top + window.scrollY;
+    const end = start + travel;
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    const theatreRect = theatre.getBoundingClientRect();
+    const progress = travel > 0
+      ? gsap.utils.clamp(0, 1, (y - start) / travel)
+      : 0;
+    const pos = progress * (n - 1);
+    const idx = Math.round(pos);
+
+    if (y < start) {
+      window.__projectsGalleryState = { y, start, end, progress, mode: 'before' };
+      sticky.classList.remove('is-fixed', 'is-after');
+      sticky.style.left = '';
+      sticky.style.width = '';
+    } else if (y <= end) {
+      window.__projectsGalleryState = { y, start, end, progress, mode: 'fixed' };
+      sticky.classList.add('is-fixed');
+      sticky.classList.remove('is-after');
+      sticky.style.left = theatreRect.left + 'px';
+      sticky.style.width = theatreRect.width + 'px';
+    } else {
+      window.__projectsGalleryState = { y, start, end, progress, mode: 'after' };
+      sticky.classList.remove('is-fixed');
+      sticky.classList.add('is-after');
+      sticky.style.left = '';
+      sticky.style.width = '';
+    }
+
+    track.style.transform = `translate3d(${-progress * travel}px, 0, 0)`;
+    setActive(Math.min(n - 1, Math.max(0, idx)));
+
+    segs.forEach((s, i) => {
+      const fill = s.querySelector('.rail__fill');
+      if (!fill) return;
+      const p = Math.max(0, Math.min(1, pos - i + 1));
+      fill.style.width = (p * 100).toFixed(2) + '%';
+    });
+
+    panels.forEach((panel, i) => {
+      const near = 1 - Math.min(1, Math.abs(pos - i));
+      const overlay = panel.querySelector('.case__canvas:not(.case__canvas--full)');
+      if (overlay) overlay.style.opacity = (near * 0.5).toFixed(3);
+      const off = Math.min(1, Math.abs(pos - i));
+      const fr = frames[i];
+      const bd = bodies[i];
+      if (fr) gsap.set(fr, { yPercent: off * -4, force3D: true });
+      if (bd) gsap.set(bd, { yPercent: off * 3, force3D: true });
+      gsap.set(panel, { opacity: 0.4 + near * 0.6 });
+    });
+  };
+
+  const sizePanels = () => {
+    const vw = viewport.clientWidth;
+    panels.forEach((p) => p.style.setProperty('--case-w', vw + 'px'));
+    theatre.style.height = (sticky.offsetHeight + distance()) + 'px';
+    update();
+  };
+
+  sizePanels();
+  window.__projectsGalleryUpdate = update;
 
   setActive(0);
 
@@ -171,7 +182,8 @@ function setupPinnedGallery(root, ctx) {
   const goTo = (idx) => {
     const clamped = Math.max(0, Math.min(n - 1, idx));
     const target = n > 1 ? clamped / (n - 1) : 0; // panel-centre progress
-    const scrollY = st.start + (st.end - st.start) * target;
+    const start = theatre.getBoundingClientRect().top + window.scrollY;
+    const scrollY = start + distance() * target;
     window.scrollTo({ top: scrollY, behavior: 'smooth' });
   };
 
@@ -186,24 +198,70 @@ function setupPinnedGallery(root, ctx) {
   // arrow-key nav when the theatre region is focused (no scroll trap:
   // up/down and tab still scroll/navigate normally)
   const onKey = (e) => {
-    if (!st.isActive) return;
+    const r = theatre.getBoundingClientRect();
+    const active = r.top <= 1 && r.bottom >= window.innerHeight;
+    if (!active) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); goTo(activeIdx + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(activeIdx - 1); }
   };
   theatre.addEventListener('keydown', onKey);
   theatre.setAttribute('tabindex', '0');
 
-  // keep panel sizing exact on resize (ScrollTrigger refreshes itself)
-  const onResize = () => sizePanels();
+  let raf = 0;
+  let loop = 0;
+  const onScroll = () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      try { update(); }
+      catch (err) { window.__projectsGalleryError = String(err && err.message ? err.message : err); }
+    });
+  };
+
+  // keep panel sizing exact on resize
+  const onResize = () => {
+    sizePanels();
+    update();
+  };
   window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('scroll', update, true);
+  window.addEventListener('wheel', update, { passive: true });
+  window.addEventListener('touchmove', update, { passive: true });
+  const interval = setInterval(update, 80);
+  const tick = () => {
+    try { update(); }
+    catch (err) { window.__projectsGalleryError = String(err && err.message ? err.message : err); }
+    loop = requestAnimationFrame(tick);
+  };
+  loop = requestAnimationFrame(tick);
+  requestAnimationFrame(() => {
+    sizePanels();
+    update();
+  });
 
   return () => {
-    st.kill();
-    tween.kill();
     segHandlers.forEach(([s, h]) => s.removeEventListener('click', h));
     theatre.removeEventListener('keydown', onKey);
     theatre.removeAttribute('tabindex');
     window.removeEventListener('resize', onResize);
+    window.removeEventListener('scroll', onScroll);
+    document.removeEventListener('scroll', update, true);
+    window.removeEventListener('wheel', update);
+    window.removeEventListener('touchmove', update);
+    clearInterval(interval);
+    if (raf) cancelAnimationFrame(raf);
+    if (loop) cancelAnimationFrame(loop);
+    theatre.removeAttribute('data-native-pin');
+    theatre.style.height = '';
+    sticky.classList.remove('is-fixed', 'is-after');
+    sticky.style.left = '';
+    sticky.style.width = '';
+    if (createdSticky) {
+      theatre.insertBefore(rail, sticky);
+      theatre.insertBefore(viewport, rail.nextSibling);
+      sticky.remove();
+    }
     viewport.removeAttribute('data-pinned');
     panels.forEach((p) => p.style.removeProperty('--case-w'));
     gsap.set(track, { clearProps: 'transform' });
