@@ -31,6 +31,27 @@
   .s-nav.is-solid { background: var(--surface); }
 }
 
+/* ---------- Scroll progress bar (sits on the header's bottom edge) ---------- */
+.s-nav__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  pointer-events: none;
+}
+.s-nav__progress-bar {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: var(--accent);
+  will-change: transform;
+}
+
 .s-nav__inner {
   width: 100%;
   display: flex;

@@ -189,11 +189,20 @@ a.hl-card:focus-visible {
    NOT washed out on black. */
 .hl-card:not(.hl-card--billboard) .hl-card__media {
   background: #F4F4F2;
-}
-.hl-card:not(.hl-card--billboard) .hl-card__img {
-  object-fit: contain;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: clamp(var(--sp-4), 5%, var(--sp-6));
-  /* full color, planted on the light plate; no grayscale washout */
+}
+/* the logo is a CONTAINED, size-capped mark — never a bloated fill */
+.hl-card:not(.hl-card--billboard) .hl-card__img {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  max-width: min(70%, 220px);
+  max-height: clamp(68px, 8.5vw, 100px);
+  object-fit: contain;
   filter: none;
   transform: scale(1);
 }
@@ -385,11 +394,12 @@ a.hl-card:hover .hl-card__cta .icon { transform: translateX(5px); }
 .skill-chip__logo {
   width: 20px;
   height: 20px;
+  flex: none;
   object-fit: contain;
-  filter: grayscale(1) opacity(0.7);
-  transition: filter var(--dur-base) var(--ease-out);
+  /* full brand color, crisp — consistent sizing carries the polish */
+  transition: transform var(--dur-base) var(--ease-out);
 }
-.skill-chip:hover .skill-chip__logo { filter: grayscale(0) opacity(1); }
+.skill-chip:hover .skill-chip__logo { transform: scale(1.08); }
 
 /* ============================================================
    Responsive

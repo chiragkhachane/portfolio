@@ -46,6 +46,9 @@ export function init(ctx) {
 
   /* ---- 4. Mobile overlay menu -------------------------------- */
   initOverlay(nav, gsap, motion);
+
+  /* ---- 5. Scroll progress bar under the header --------------- */
+  initProgress(nav);
 }
 
 /* ============================================================ */
@@ -204,4 +207,27 @@ function initOverlay(nav, gsap, motion) {
 
   // Expose a global close hook for other modules / integration.
   window.__closeMenu = close;
+}
+
+/* ============================================================
+   Scroll progress bar: fills as the page scrolls. rAF-throttled,
+   dependency-free (no ScrollTrigger), so it tracks true document
+   progress through pinned sections too.
+   ============================================================ */
+function initProgress(nav) {
+  const bar = nav.querySelector('[data-nav-progress]');
+  if (!bar) return;
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const doc = document.documentElement;
+    const max = (doc.scrollHeight - doc.clientHeight) || 1;
+    const y = window.scrollY || doc.scrollTop || 0;
+    const p = Math.min(1, Math.max(0, y / max));
+    bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+  };
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  update();
 }

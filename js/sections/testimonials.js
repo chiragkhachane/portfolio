@@ -1,19 +1,21 @@
 /* ============================================================
    testimonials.js  ::  "In their words" pull-quote stage.
 
-   Desktop (tier >= 1): a pinned crossfade stage. Scroll progress
-   drives the active voice; each quote reveals LINE BY LINE with a
-   masked rise (SplitText lines + clip mask), long-eased and gentle.
-   Splitting by LINES (not raw words/chars) keeps every space intact,
-   so quotes never collapse to "thereportingaroundit". A running index
-   numeral (01 / 03) updates with the active quote. Dot pager + keyboard.
-   Tier 0 / reduced / mobile: native scroll-snap carousel (markup is
-   already visible); dots scroll the target into view.
+   Desktop (tier >= 1): a PINNED CROSSFADE. The section pins full-screen and,
+   as you scroll, it cycles through the voices one oversized quote at a time —
+   each crossfades in the same centered stage with a running index (01 / 03)
+   and a dot pager. The crossfade is done with CSS transitions (toggling
+   `.is-active`), driven by ScrollTrigger progress — buttery, and decoupled
+   from scrub jitter. Quote 0 carries `.is-active` in the HTML and the CSS shows
+   it by default, so the section is NEVER blank, even if JS/ScrollTrigger never
+   run.
 
-   Animates transform/opacity only. No layout thrash.
+   Tier 0 / reduced / mobile: native scroll-snap carousel (markup already
+   visible); dots + scroll-spy keep the active state in sync.
+
+   Animates opacity/transform only. No layout thrash.
    ============================================================ */
 
-import { SplitText } from 'gsap/SplitText';
 import * as flow from '../motion/flow.js';
 
 export function init(ctx) {
@@ -29,7 +31,7 @@ export function init(ctx) {
   const n = quotes.length;
   const pad2 = (v) => String(v).padStart(2, '0');
 
-  /* ---- Avatar fallback: monogram if remote img 404s ----------- */
+  /* ---- Avatar fallback: monogram if a remote img 404s ---------- */
   root.querySelectorAll('.tm-quote__avatar img').forEach((img) => {
     const onErr = () => {
       const wrap = img.parentElement;
@@ -52,13 +54,13 @@ export function init(ctx) {
     indexEl.setAttribute('aria-hidden', 'true');
     stage.insertBefore(indexEl, track);
   }
-  const setIndex = (idx) => {
-    indexEl.innerHTML = `<b>${pad2(idx + 1)}</b> / ${pad2(n)}`;
-  };
-  setIndex(0);
+  const setIndex = (idx) => { indexEl.innerHTML = `<b>${pad2(idx + 1)}</b> / ${pad2(n)}`; };
 
-  /* ---- Shared active-state setter (dots + quotes + index) ----- */
+  /* ---- Shared active-state setter (quotes + dots + index) ----- */
+  let current = -1;
   const setActiveState = (idx) => {
+    if (idx === current) return;
+    current = idx;
     quotes.forEach((q, i) => q.classList.toggle('is-active', i === idx));
     dots.forEach((d, i) => {
       const on = i === idx;
@@ -67,13 +69,14 @@ export function init(ctx) {
     });
     setIndex(idx);
   };
+  setActiveState(0);
 
   /* ============================================================
-     TIER 0 / reduced / no-GSAP: native scroll-snap carousel.
-     Markup is already visible; just wire dots + scroll-spy.
+     TIER 0 / reduced / no-GSAP: dots + scroll-spy switch quotes.
+     On mobile the track is a scroll-snap carousel (CSS); on a reduced-motion
+     desktop the quotes are crossfade-stacked and dots flip the active one.
      ============================================================ */
   if (flow.lowMotion(ctx) || !ctx.gsap || !ctx.ScrollTrigger) {
-    indexEl.style.display = 'none';
     dots.forEach((dot, i) => {
       dot.addEventListener('click', () => {
         const target = quotes[i];
@@ -100,38 +103,39 @@ export function init(ctx) {
   }
 
   /* ============================================================
-     TIER >= 1: pinned crossfade stage, scroll-driven index, and a
-     masked LINE-BY-LINE reveal of the active quote (spaces intact).
+     TIER >= 1 DESKTOP: pinned crossfade. The section pins and the active
+     quote advances with scroll progress; CSS crossfades between them.
      ============================================================ */
   const { gsap, ScrollTrigger } = ctx;
   const mm = gsap.matchMedia();
 
   mm.add('(min-width: 761px)', () => {
-    // Stacked editorial quotes. Visible BY DEFAULT (CSS); each gently rises in
-    // on scroll-enter via an `.is-in` class. No pin, no word-split — whole
-    // quotes keep their spaces intact and a section never ships blank even if
-    // a trigger fails to fire. Reliable on every device.
-    indexEl.style.display = 'none';
-    root.setAttribute('data-reveal-ready', '');
+    root.setAttribute('data-tm-mode', 'pinned');
+    setActiveState(0);
 
-    const sts = quotes.map((q, i) =>
-      ScrollTrigger.create({
-        trigger: q,
-        start: 'top 82%',
-        once: true,
-        onEnter: () => { q.classList.add('is-in'); setActiveState(i); },
-      })
-    );
-    // Anything already on-screen at load reveals immediately (no wait).
-    quotes.forEach((q) => {
-      if (q.getBoundingClientRect().top < window.innerHeight * 0.92) q.classList.add('is-in');
+    const st = ScrollTrigger.create({
+      trigger: root,
+      start: 'top top',
+      // ~1.2 viewport-heights of scroll PER quote so each one holds long
+      // enough to actually read before it crossfades. (Was 0.72 -> quotes
+      // flew past too fast to read.)
+      end: () => '+=' + Math.round(window.innerHeight * n * 1.2),
+      pin: true,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        // Map scroll progress -> quote index. The tiny epsilon keeps the final
+        // frame (progress === 1) on the last quote instead of overshooting.
+        const idx = Math.min(n - 1, Math.max(0, Math.floor(self.progress * n - 1e-4)));
+        setActiveState(idx);
+      },
     });
 
-    // Dots jump to a quote.
-    const dotHandlers = dots.map((dot, i) => {
+    // Dots jump to a quote's slice of the pinned range.
+    const handlers = dots.map((dot, i) => {
       const handler = () => {
-        const t = quotes[i];
-        if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const target = st.start + (st.end - st.start) * ((i + 0.5) / n);
+        window.scrollTo({ top: target, behavior: 'smooth' });
         setActiveState(i);
       };
       dot.addEventListener('click', handler);
@@ -139,10 +143,44 @@ export function init(ctx) {
     });
 
     return () => {
-      sts.forEach((s) => s.kill());
-      dotHandlers.forEach(([dot, handler]) => dot.removeEventListener('click', handler));
-      root.removeAttribute('data-reveal-ready');
-      quotes.forEach((q) => q.classList.remove('is-in'));
+      st.kill();
+      handlers.forEach(([dot, handler]) => dot.removeEventListener('click', handler));
+      root.removeAttribute('data-tm-mode');
+    };
+  });
+
+  // MOBILE (<=760): native scroll-snap carousel — wire scroll-spy + dots.
+  mm.add('(max-width: 760px)', () => {
+    setActiveState(0);
+    const handlers = dots.map((dot, i) => {
+      const handler = () => {
+        const t = quotes[i];
+        if (t) t.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        setActiveState(i);
+      };
+      dot.addEventListener('click', handler);
+      return [dot, handler];
+    });
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const center = track.scrollLeft + track.clientWidth / 2;
+        let nearest = 0, best = Infinity;
+        quotes.forEach((q, i) => {
+          const c = q.offsetLeft + q.offsetWidth / 2;
+          const d = Math.abs(c - center);
+          if (d < best) { best = d; nearest = i; }
+        });
+        setActiveState(nearest);
+      });
+    };
+    track.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      handlers.forEach(([dot, handler]) => dot.removeEventListener('click', handler));
+      track.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
     };
   });
 }

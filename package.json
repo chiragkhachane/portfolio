@@ -24,5 +24,8 @@
     "type": "git",
     "url": "https://github.com/chiragkhachane/portfolio"
   },
-  "homepage": "https://chiragkhachane.github.io/portfolio"
+  "homepage": "https://chiragkhachane.github.io/portfolio",
+  "devDependencies": {
+    "playwright-core": "^1.61.0"
+  }
 }

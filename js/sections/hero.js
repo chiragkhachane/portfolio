@@ -120,26 +120,10 @@ export function init(ctx) {
     lineWrappers.forEach((w) => { w.style.overflow = 'visible'; });
   }, '>-0.1');
 
-  // ---- Native-pointer parallax on the portrait (tier 1, fine pointer only).
-  // Subtle, decoupled follow via quickTo — gentle, never twitchy. ----
-  if (tier >= 1 && photo && photoImg && !ctx.reduced) {
-    const fine = window.matchMedia('(pointer: fine)').matches;
-    if (fine) {
-      const xTo = g.quickTo(photoImg, 'x', { duration: 0.9, ease: 'power3.out' });
-      const yTo = g.quickTo(photoImg, 'y', { duration: 0.9, ease: 'power3.out' });
-      const rTo = g.quickTo(photoImg, 'rotation', { duration: 1.0, ease: 'power3.out' });
-      const onMove = (e) => {
-        const cx = window.innerWidth / 2;
-        const cy = window.innerHeight / 2;
-        const nx = (e.clientX - cx) / cx; // -1..1
-        const ny = (e.clientY - cy) / cy;
-        xTo(nx * 16);
-        yTo(ny * 12);
-        rTo(nx * 1.2);
-      };
-      window.addEventListener('pointermove', onMove, { passive: true });
-    }
-  }
+  // Pointer parallax on the portrait was removed by direction: the photo must
+  // NOT move on hover. Hover effects now live in CSS on the interactive elements
+  // (CTAs, social icons, scroll cue) and as a non-moving rim treatment on the
+  // photo frame itself.
 
   // ---- SMOOTH scroll parallax: layered, scrub-linked, gentle. Each element
   // drifts at a different rate so the hero feels like depth, not a flat plane.

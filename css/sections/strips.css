@@ -35,13 +35,18 @@
   background: var(--line-soft);
 }
 
-/* shared edge-fade mask for marquee viewports */
-.strips-featured__viewport,
-.strips-trusted__viewport {
+/* edge-fade mask for the full-bleed featured reel. The trusted marquee
+   lives inside a rounded light panel, so it just clips (overflow) instead
+   of fading — a soft mask would eat its border + rounded corners. */
+.strips-featured__viewport {
   position: relative;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
           mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+.strips-trusted__viewport {
+  position: relative;
+  overflow: hidden;
 }
 
 /* ============================================================
@@ -75,16 +80,30 @@
 
 .fi-credit {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.55em;
+  align-items: center;
+  gap: 0.5em;
   white-space: nowrap;
 }
 
-.fi-credit__num {
-  font-size: var(--fs-small);
-  color: var(--accent);
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
+/* colored brand glyph, one per credit (matches the original featured-in reel).
+   Colored by the FA icon class so the marquee clones inherit the color too. */
+.fi-credit__ico {
+  font-size: 0.78em;
+  line-height: 1;
+  flex: none;
+}
+.strips-featured .fa-bolt          { color: #F5C518; } /* gold  */
+.strips-featured .fa-trophy        { color: #FBBF24; } /* amber */
+.strips-featured .fa-rocket        { color: #FF6A55; } /* accent*/
+.strips-featured .fa-map-marked-alt{ color: #34D399; } /* green */
+.strips-featured .fa-hospital      { color: #60A5FA; } /* blue  */
+
+/* dot separator between credits */
+.fi-credit--sep {
+  color: var(--text-dim);
+  opacity: 0.5;
+  font-size: 1.1em;
+  padding: 0 0.1em;
 }
 
 .fi-credit__name {
@@ -94,7 +113,7 @@
   letter-spacing: -0.01em;
   /* readable on black at rest (was --text-soft, looked washed) */
   color: var(--text);
-  opacity: 0.78;
+  opacity: 0.82;
   transition: opacity var(--dur-base) var(--ease-out);
 }
 
@@ -183,65 +202,73 @@
 }
 
 /* ============================================================
-   3. TRUSTED  ::  grayscale logo marquee
+   3. TRUSTED  ::  logo marquee on a clean light panel
+   Matches the original "Trusted by Leading Organizations" trust bar:
+   a centered title over a marquee of real logos shown at a legible
+   size on a single light surface (NOT tiny marks on per-logo plates).
    ============================================================ */
 .strips-trusted {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--sp-4);
+  text-align: center;
 }
 
 .strips-trusted__label {
-  font-size: var(--fs-eyebrow);
-  letter-spacing: 0.22em;
+  margin: 0;
+  font-size: var(--fs-small);
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--text-soft);
+  font-weight: 600;
+}
+
+/* ONE light panel holds the whole marquee, so every logo reads on the
+   dark band regardless of its own background/transparency. */
+.strips-trusted__viewport {
+  width: 100%;
+  max-width: 920px;
+  background: #F6F6F4;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--r-lg);
+  padding-block: clamp(var(--sp-3), 3vw, var(--sp-4));
 }
 
 .strips-trusted__track {
   display: flex;
   align-items: center;
-  gap: clamp(var(--sp-4), 4vw, var(--sp-6));
+  gap: clamp(var(--sp-5), 6vw, var(--sp-7));
   width: max-content;
   margin: 0;
-  padding-block: var(--sp-2);
+  padding-inline: var(--sp-5);
   list-style: none;
   will-change: transform;
 }
 
-/* Each logo sits on a near-white rounded PLATE so it reads on the
-   black band no matter the logo's own background/transparency.
-   (The old grayscale+invert wash flattened every JPEG/PNG into an
-   invisible gray rectangle.) Brand color comes through; the plate
-   warms to full white on hover. */
+/* logos shown directly on the light panel, capped to a uniform height
+   so the row reads even; gently dimmed at rest, full color on hover. */
 .tc-logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  height: clamp(56px, 7vw, 72px);
-  padding-inline: clamp(var(--sp-3), 2.4vw, var(--sp-4));
-  background: #fff;
-  border-radius: var(--r-md);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  opacity: 0.86;
-  transition: opacity var(--dur-base) var(--ease-out),
-              transform var(--dur-base) var(--ease-out),
-              box-shadow var(--dur-base) var(--ease-out);
+  height: clamp(40px, 5vw, 52px);
 }
-
 .tc-logo img {
-  height: clamp(26px, 3.4vw, 38px);
+  max-height: 100%;
+  max-width: clamp(110px, 12vw, 150px);
   width: auto;
-  max-width: 150px;
+  height: auto;
   object-fit: contain;
   display: block;
+  opacity: 0.82;
+  transition: opacity var(--dur-base) var(--ease-out),
+              transform var(--dur-base) var(--ease-out);
 }
-
-.tc-logo:hover {
+.tc-logo:hover img {
   opacity: 1;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+  transform: scale(1.05);
 }
 
 /* ============================================================
@@ -253,7 +280,10 @@
     flex-wrap: wrap;
     width: auto;
   }
-  .strips-trusted__track { justify-content: flex-start; }
+  .strips-trusted__track { justify-content: center; row-gap: var(--sp-4); }
+  /* dot separators only make sense in the inline reel; hide them when the
+     credits wrap to a vertical list */
+  .fi-credit--sep { display: none; }
   /* when the reel wraps to multiple static rows, top-align the
      "AS SEEN IN" label with the first row instead of floating it
      in the vertical center of the stacked block */
@@ -266,6 +296,8 @@ html[data-tier="0"] .strips-trusted__track {
   flex-wrap: wrap;
   width: auto;
 }
+html[data-tier="0"] .strips-trusted__track { justify-content: center; row-gap: var(--sp-4); }
+html[data-tier="0"] .fi-credit--sep { display: none; }
 html[data-tier="0"] .strips-featured { align-items: start; }
 html[data-tier="0"] .stat__rule { transform: scaleX(1); }
 

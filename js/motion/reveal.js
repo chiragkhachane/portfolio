@@ -1,14 +1,42 @@
 /* ============================================================
    motion/reveal.js — declarative scroll-reveal grammar.
    Markup: <el data-reveal="up|fade|scale|line|split" [data-reveal-delay="0.1"]>
-   Uses ScrollTrigger.batch (start 'top 85%') with stagger.
+
+   Driven by a SCROLL-POSITION SWEEP (not ScrollTrigger.batch, not IO). On every
+   scroll frame (rAF-throttled) it reveals any not-yet-shown element whose top is
+   within the viewport. This is bulletproof:
+     - immune to pinned-section refresh math (what was leaving sections blank);
+     - immune to IntersectionObserver coalescing under fast/fling scrolling
+       (which was leaving the about-body stuck hidden);
+     - jumping to any scroll position reveals everything at/above it at once.
+   Once everything is shown the listeners detach. Content can NEVER stay hidden.
+
    Tier 0 / reduced motion: everything visible instantly.
    Only transform / opacity / clip-path are animated.
    ============================================================ */
 
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { EASE, DUR, STAGGER, DISTANCE } from './tokens.js';
+import { EASE, DUR, DISTANCE } from './tokens.js';
+
+const HIDDEN = {
+  up:    { opacity: 0, y: DISTANCE.up },
+  fade:  { opacity: 0 },
+  scale: { opacity: 0, scale: DISTANCE.scale },
+  line:  { opacity: 0, clipPath: 'inset(0 0 100% 0)' },
+  split: { opacity: 0, y: DISTANCE.up },
+};
+const SHOWN = {
+  up:    { opacity: 1, y: 0 },
+  fade:  { opacity: 1 },
+  scale: { opacity: 1, scale: 1 },
+  line:  { opacity: 1, clipPath: 'inset(0 0 0% 0)' },
+  split: { opacity: 1, y: 0 },
+};
+const typeOf = (el) => {
+  const t = el.getAttribute('data-reveal');
+  return HIDDEN[t] ? t : 'up';
+};
+const now = () => ((typeof performance !== 'undefined' && performance.now) ? performance.now() : 0);
 
 /**
  * initReveal(ctx) — wire all [data-reveal] elements.
@@ -19,59 +47,50 @@ export function initReveal(ctx) {
   if (!els.length) return;
 
   const instant = !ctx || ctx.tier === 0 || ctx.reduced;
-
   if (instant) {
-    // Make sure nothing is left hidden.
-    gsap.set(els, { clearProps: 'all' });
-    els.forEach((el) => { el.style.opacity = '1'; el.style.transform = 'none'; });
+    els.forEach((el) => { gsap.set(el, { clearProps: 'all' }); el.style.opacity = '1'; });
     return;
   }
 
-  // Group by type so each batch shares a from-state + animation.
-  const byType = { up: [], fade: [], scale: [], line: [], split: [] };
-  els.forEach((el) => {
-    const t = el.getAttribute('data-reveal');
-    (byType[t] || byType.up).push(el);
-  });
+  // Hidden start states.
+  els.forEach((el) => gsap.set(el, HIDDEN[typeOf(el)]));
 
-  // ----- set initial hidden states -----
-  if (byType.up.length)    gsap.set(byType.up,    { opacity: 0, y: DISTANCE.up });
-  if (byType.fade.length)  gsap.set(byType.fade,  { opacity: 0 });
-  if (byType.scale.length) gsap.set(byType.scale, { opacity: 0, scale: DISTANCE.scale });
-  if (byType.line.length)  gsap.set(byType.line,  { opacity: 0, clipPath: 'inset(0 0 100% 0)' });
-  // 'split' elements are handled by split.js; here we just ensure they're not
-  // left invisible if SplitText hasn't run. We set a base fade fallback.
-  if (byType.split.length) gsap.set(byType.split, { opacity: 0, y: DISTANCE.up });
+  let pending = els.slice();
+  let raf = 0;
+  let lastT = -1e9, stag = 0;
 
-  const start = 'top 85%';
-
-  const batch = (nodes, animator) => {
-    if (!nodes.length) return;
-    ScrollTrigger.batch(nodes, {
-      start,
-      once: true,
-      onEnter: (els) => animator(els),
-    });
+  const reveal = (el) => {
+    const t = typeOf(el);
+    const tnow = now();
+    stag = (tnow - lastT < 120) ? Math.min(stag + 0.05, 0.4) : 0;
+    lastT = tnow;
+    const delay = (parseFloat(el.getAttribute('data-reveal-delay')) || 0) + stag;
+    gsap.to(el, { ...SHOWN[t], duration: DUR.slow, ease: EASE.out, delay, overwrite: 'auto' });
   };
 
-  batch(byType.up, (b) => gsap.to(b, {
-    opacity: 1, y: 0, duration: DUR.slow, ease: EASE.out, stagger: STAGGER.base,
-  }));
+  const sweep = () => {
+    raf = 0;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const keep = [];
+    for (let i = 0; i < pending.length; i++) {
+      const el = pending[i];
+      // top < 90% of viewport == in view OR already scrolled past (top < 0).
+      if (el.getBoundingClientRect().top < vh * 0.9) reveal(el);
+      else keep.push(el);
+    }
+    pending = keep;
+    if (!pending.length) {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    }
+  };
 
-  batch(byType.fade, (b) => gsap.to(b, {
-    opacity: 1, duration: DUR.slow, ease: EASE.out, stagger: STAGGER.base,
-  }));
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(sweep); };
 
-  batch(byType.scale, (b) => gsap.to(b, {
-    opacity: 1, scale: 1, duration: DUR.slow, ease: EASE.out, stagger: STAGGER.base,
-  }));
-
-  batch(byType.line, (b) => gsap.to(b, {
-    opacity: 1, clipPath: 'inset(0 0 0% 0)', duration: DUR.slow, ease: EASE.out, stagger: STAGGER.lines,
-  }));
-
-  // 'split' fallback (real per-line split handled in split.js if invoked).
-  batch(byType.split, (b) => gsap.to(b, {
-    opacity: 1, y: 0, duration: DUR.slow, ease: EASE.out, stagger: STAGGER.base,
-  }));
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  // Reveal whatever is on screen at load, then again after fonts/layout settle.
+  sweep();
+  requestAnimationFrame(sweep);
+  setTimeout(() => { if (pending.length) sweep(); }, 600);
 }

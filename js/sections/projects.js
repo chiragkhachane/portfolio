@@ -14,7 +14,6 @@
    the track into a native scroll-snap carousel (still no clipping).
    ============================================================ */
 
-import { EASE } from '../motion/tokens.js';
 import * as flow from '../motion/flow.js';
 
 export function init(ctx) {
@@ -118,25 +117,23 @@ function setupPinnedGallery(root, ctx) {
   const st = ScrollTrigger.create({
     trigger: theatre,
     start: 'top top',
-    // Stretch the pin so each panel gets a longer, calmer scroll budget; the
-    // longer travel + lagged scrub is what makes the track feel buttery.
-    end: () => '+=' + distance() * 1.15,
+    // One panel-width of scroll per transition. Keep it 1:1 so the travel
+    // tracks the wheel/trackpad directly and the section never feels like a
+    // long dead zone you have to grind through to escape.
+    end: () => '+=' + distance(),
     pin: true,
-    scrub: flow.SCRUB, // numeric lag (1.2) -> smooth, never snappy
+    // Tighter scrub so the track follows the pointer closely. The previous
+    // long lag (1.2) + snap fought trackpad momentum on the way OUT of the
+    // section, which read as "scroll is broken after Selected Work".
+    scrub: 0.5,
     animation: tween,
     anticipatePin: 1,
     invalidateOnRefresh: true,
-    // Snap to each panel boundary so the track never rests mid-transition
-    // (this is what kept content half-off-screen / clipped before). Long,
-    // eased snap so it glides into place rather than clicking.
-    snap: n > 1
-      ? {
-          snapTo: 1 / (n - 1),
-          duration: { min: 0.35, max: 0.7 },
-          ease: EASE.out,
-          delay: 0.05,
-        }
-      : false,
+    // NO snap. Snapping programmatically scrolled the page toward panel
+    // boundaries, creating a tug-of-war with native momentum scrolling at the
+    // section exit. Panels are exactly one viewport wide with inner gutters,
+    // so a momentary mid-rest never clips content. Smooth beats sticky.
+    snap: false,
     onRefreshInit: sizePanels,
     onUpdate: (self) => {
       // active segment from progress (evenly across n - 1 transitions)

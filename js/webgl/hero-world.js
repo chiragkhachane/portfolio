@@ -203,8 +203,8 @@ export function init(ctx, canvas) {
         float h = swell(q, t);
         h += lean * 0.9;
 
-        // crest measure for the red rim (only the top of the swell).
-        vCrest = smoothstep(0.85, 1.7, h + lean * 1.2);
+        // crest measure for the red rim (only the very top of the swell).
+        vCrest = smoothstep(1.15, 2.0, h + lean * 1.2);
 
         // displace mostly in Y (the sheet rolls), with a touch of lateral
         // drift so it never looks like a static heightmap pumping in place.
@@ -244,11 +244,11 @@ export function init(ctx, canvas) {
         float mask = smoothstep(0.25, 0.04, r);
         if (mask < 0.01) discard;
 
-        // quiet ink everywhere; a HAIR of red only on the highest crests.
-        vec3 col = mix(uInk, uRed, vCrest * 0.5);
+        // quiet ink everywhere; a HAIR of warm red only on the highest crests.
+        vec3 col = mix(uInk, uRed, vCrest * 0.22);
 
-        // base opacity stays restrained so it reads as a veil, not a wall.
-        float base = mix(0.30, 0.55, vCrest);
+        // base opacity is a faint veil so the headline reads crisp over it.
+        float base = mix(0.085, 0.17, vCrest);
         float a = vFade * base * mask;
         if (a < 0.004) discard;
         gl_FragColor = vec4(col, a);

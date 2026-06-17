@@ -19,15 +19,9 @@
   overflow: clip;
 }
 
-/* ---- hero-local 3D canvas: behind the cutout, in front of #bg-canvas ---- */
-.hero-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-}
+/* The hero 3D field was removed by direction — the hero is now a clean,
+   flat white editorial layout (headline · portrait · intro). No canvas,
+   no scrim. */
 
 /* ---- 3-column grid: left | center cutout | right ----
    The grid is BOTTOM-ALIGNED so the portrait sits planted on the hero
@@ -43,7 +37,7 @@
   display: grid;
   /* Side columns are balanced and given a floor so the headline's intrinsic
      width can't starve the intro column (which was wrapping to ~12ch). */
-  grid-template-columns: minmax(0, 1fr) min(44vw, 600px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) min(48vw, 660px) minmax(0, 1fr);
   align-items: end;
   column-gap: clamp(1.5rem, 3vw, 3.5rem);
 }
@@ -103,9 +97,33 @@
   /* tiny vertical breathing room so the clip never shaves a descender mid-anim */
   padding-block: 0.02em;
 }
-.s-hero__headline .accent-word { color: var(--accent); font-style: normal; }
+.s-hero__headline .accent-word { color: var(--accent); font-style: normal; transition: color var(--dur-base) var(--ease-out); }
+.s-hero__headline .accent-word:hover { color: var(--accent-press); }
 /* scramble keeps width stable; the scramble helper pre-sizes min-width on tier>=1 */
 .s-hero__headline .scramble { display: inline-block; }
+
+/* ---- Hero hover effects (the photo must NOT move on hover) ----
+   Interactive feedback comes from the status pill, the accent word, the social
+   icon and a soft accent RIM-LIGHT on the portrait — all filter/color only, so
+   the photo stays planted. */
+.s-hero__status {
+  transition: border-color var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out);
+}
+.s-hero__status:hover { border-color: var(--accent); color: var(--text); }
+
+.s-hero__photo-img { transition: filter var(--dur-slow) var(--ease-out); }
+.s-hero__photo:hover .s-hero__photo-img {
+  filter: drop-shadow(0 34px 48px oklch(18% 0 0 / .20))
+          drop-shadow(0 0 30px var(--accent-glow));
+}
+
+.s-hero__cta .btn-icon {
+  transition: color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out),
+              transform var(--dur-base) var(--ease-out);
+}
+.s-hero__cta .btn-icon:hover { color: var(--accent); transform: translateY(-2px); }
 
 /* ---- CENTER: portrait cutout (transparent PNG) ----
    Commanding center column, bottom-grounded (align-self:end). A soft elliptical
@@ -116,7 +134,7 @@
   justify-self: center;
   align-self: end;
   width: 100%;
-  max-width: min(46vw, 620px);
+  max-width: min(50vw, 682px);
 }
 /* ground contact: a soft elliptical shadow pooled under the cutout */
 .s-hero__photo::after {

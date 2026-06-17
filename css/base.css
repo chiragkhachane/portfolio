@@ -278,7 +278,7 @@ html[data-tier="0"] .loader-sig__path { stroke-dasharray: none; stroke-dashoffse
   height: 1.25em;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }

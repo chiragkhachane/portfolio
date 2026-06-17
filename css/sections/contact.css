@@ -49,17 +49,27 @@
   flex-direction: column;
   gap: var(--sp-3);
 }
-.s-contact__channel { display: flex; align-items: center; gap: var(--sp-2); }
+.s-contact__channel { display: flex; align-items: center; gap: var(--sp-3); }
 .s-contact__channel-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: none;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
+  /* soft accent-tinted tile so the glyph reads as designed, not a thin
+     red outline floating in a gray box */
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: var(--r-md);
   color: var(--accent);
+  transition: background var(--dur-base) var(--ease-out),
+              transform var(--dur-base) var(--ease-out);
+}
+.s-contact__channel-icon .icon { width: 1.2em; height: 1.2em; }
+.s-contact__channel:hover .s-contact__channel-icon {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  transform: translateY(-1px);
 }
 .s-contact__channel-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .s-contact__channel-label {
@@ -78,8 +88,23 @@
 
 .s-contact__calendly { display: inline-flex; align-items: center; gap: .5rem; }
 
-/* ---------- Right: form panel ---------- */
-.s-contact__panel { padding: clamp(1.5rem, 4vw, 2.5rem); }
+/* ---------- Right: inline Calendly scheduler ---------- */
+.s-contact__panel { padding: 0; }
+
+/* Calendly mounts an iframe inside this box. Give it a framed panel look so
+   the white scheduler reads as a distinct card on the white closing band. */
+.s-contact__calendly-embed {
+  min-width: 320px;
+  width: 100%;
+  height: 720px; /* matches inline height; Calendly scrolls internally */
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.s-contact__calendly-embed iframe { border-radius: inherit; }
+
 .s-contact__form {
   display: flex;
   flex-direction: column;
