@@ -1,0 +1,249 @@
+/* ============================================================
+   testimonials.css  ::  "In their words" pull-quote stage.
+   Scoped under .s-testimonials. Tokens only; no glow/blur/emoji.
+
+  Desktop (tier >= 1): a pinned horizontal quote track. The active quote
+  moves into focus while adjacent voices stay visible at the edge like a film
+  strip. Tier 0 / reduced / mobile: native scroll-snap carousel, fully
+  visible and swipeable.
+   ============================================================ */
+
+.s-testimonials { position: relative; }
+
+.s-testimonials .section-head { margin-bottom: clamp(var(--sp-4), 5vh, var(--sp-6)); }
+
+/* ---- Quote stage -------------------------------------------- */
+.s-testimonials__stage {
+  position: relative;
+  max-width: min(1180px, 92vw);
+  margin: 0 auto;
+  padding-top: clamp(1.5rem, 1rem + 2.5vw, 3.75rem);
+  overflow: visible;
+}
+
+/* Oversized faint display quote mark (decorative) */
+.s-testimonials__mark {
+  position: absolute;
+  top: -.18em;
+  left: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: clamp(5.5rem, 4rem + 8vw, 12rem);
+  line-height: 1;
+  color: var(--text);
+  opacity: .08;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+/* Running index numeral injected by JS (e.g. "01 / 03") */
+.s-testimonials__index {
+  position: absolute;
+  top: clamp(1.5rem, 1rem + 2.5vw, 3.75rem);
+  right: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .18em;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+  z-index: var(--z-content);
+}
+.s-testimonials__index b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.s-testimonials__track {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  z-index: var(--z-content);
+}
+
+/* ---- A single quote ----------------------------------------- */
+.tm-quote { position: relative; }
+
+.tm-quote__body { margin: 0; border: 0; padding: 0; }
+
+.tm-quote__text {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1rem + 1.55vw, 2.45rem);
+  line-height: 1.16;
+  color: var(--text);            /* near-white on the black band: ~16:1 */
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* masked LINE reveal: SplitText (mask:'lines') wraps each line in an
+   overflow:clip box (GSAP sets that inline); the inner .tm-line rides up.
+   Give the line a little vertical breathing room so the clip never shaves
+   a descender as it settles. */
+.tm-quote__text .tm-line {
+  will-change: transform;
+  padding-bottom: 0.08em;
+}
+
+.tm-quote__author {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: clamp(var(--sp-4), 4vh, var(--sp-5));
+}
+
+.tm-quote__avatar {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-pill);
+  padding: 2px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.tm-quote__avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--r-pill);
+}
+/* JS-set fallback monogram when a remote avatar 404s */
+.tm-quote__avatar.is-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  letter-spacing: .02em;
+}
+
+.tm-quote__meta { display: flex; flex-direction: column; gap: 3px; }
+.tm-quote__name {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  color: var(--text);
+}
+.tm-quote__role {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .04em;
+  color: var(--text-soft);       /* ~7:1 on #0A0A0A — clears AA */
+}
+
+/* ---- Dot pager ---------------------------------------------- */
+.s-testimonials__pager {
+  display: flex;
+  gap: var(--sp-1);
+  margin-top: var(--sp-6);
+  padding-left: 2px;
+}
+.tm-dot {
+  appearance: none;
+  width: 28px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  border: 0;
+  padding: 0;
+  background: var(--line);
+  cursor: pointer;
+  transition: background var(--dur-base) var(--ease-out),
+              width var(--dur-base) var(--ease-out);
+}
+.tm-dot:hover { background: var(--text-soft); }
+.tm-dot.is-active { width: 46px; background: var(--accent); }
+
+/* ============================================================
+  DESKTOP: horizontal cinematic track. JS pins the section and scrubs the
+  track; without JS, the track remains horizontally scrollable.
+  ============================================================ */
+@media (min-width: 761px) {
+  .s-testimonials {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-block: clamp(4rem, 7vh, 6rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .s-testimonials > .container { width: 100%; }
+
+  .s-testimonials__index { display: block; }
+
+  .s-testimonials__stage {
+    max-width: none;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .s-testimonials__track {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(var(--sp-5), 8vw, var(--sp-8));
+    width: max-content;
+    max-width: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 0 0 var(--sp-2);
+    will-change: transform;
+  }
+  .s-testimonials__track::-webkit-scrollbar { display: none; }
+
+  .s-testimonials[data-tm-mode="horizontal"] .s-testimonials__track {
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .tm-quote {
+    flex: 0 0 min(760px, calc(100vw - (var(--gutter) * 2)));
+    max-width: min(760px, calc(100vw - (var(--gutter) * 2)));
+    scroll-snap-align: center;
+    opacity: .45;
+    transform: scale(.96);
+    transform-origin: center center;
+    transition: opacity .45s var(--ease-out), transform .45s var(--ease-out);
+    pointer-events: auto;
+  }
+  .tm-quote.is-active {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================
+   DEFAULT / MOBILE: scroll-snap carousel. Used when JS hasn't
+   upgraded (tier 0 / reduced) and on narrow viewports.
+   ============================================================ */
+@media (max-width: 760px) {
+  .s-testimonials__stage { overflow: hidden; }
+  .s-testimonials__mark { font-size: clamp(4.5rem, 3rem + 14vw, 7.5rem); top: -.2em; }
+  .s-testimonials__index { display: none; }
+
+  .s-testimonials__track {
+    display: flex;
+    gap: var(--sp-4);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: var(--sp-2);
+  }
+  .s-testimonials__track::-webkit-scrollbar { display: none; }
+
+  .tm-quote {
+    flex: 0 0 88%;
+    scroll-snap-align: center;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  .tm-quote__text { font-size: clamp(1.35rem, 1rem + 4.6vw, 2.15rem); }
+  .tm-quote__author { margin-top: var(--sp-4); }
+  .s-testimonials__stage[data-tm-mode="fade"] .s-testimonials__track { display: flex; }
+  .s-testimonials__stage[data-tm-mode="fade"] .tm-quote { grid-area: auto; }
+  /* lines stay visible on mobile even if a reveal was queued */
+  .tm-quote__text .tm-line { transform: none !important; }
+}

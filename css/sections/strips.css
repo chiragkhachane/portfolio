@@ -1,0 +1,343 @@
+/* ============================================================
+   strips.css  ::  Featured-in reel . Stats (editorial numerals) .
+   Trusted marquee. All selectors scoped under .s-strips.
+   Tokens only; no blur/glow/rainbow/emoji/em-dash.
+
+   The dark band that opens the page after the white hero. Three
+   stacked beats separated by heavy ink rules: an editorial credit
+   reel, a row of oversized count-up numerals, and a velocity-aware
+   logo marquee.
+   ============================================================ */
+
+.s-strips {
+  --section-pad-y: var(--sp-6);
+  --strip-award: oklch(78% 0.16 78);
+  --strip-signal: var(--accent);
+  padding-block: var(--sp-6);
+  overflow: hidden;
+}
+
+.s-strips .container {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--sp-5), 7vw, var(--sp-7));
+}
+
+/* Heavy editorial separators between the three beats */
+.s-strips .container > * + * {
+  position: relative;
+}
+.s-strips .container > * + *::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * clamp(var(--sp-5), 7vw, var(--sp-7)) / 2);
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line-soft);
+}
+
+/* edge-fade mask for the full-bleed featured reel. The trusted marquee
+   lives inside a rounded light panel, so it just clips (overflow) instead
+   of fading — a soft mask would eat its border + rounded corners. */
+.strips-featured__viewport {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+          mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+.strips-trusted__viewport {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+          mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+
+/* ============================================================
+   1. FEATURED-IN  ::  editorial credit reel
+   ============================================================ */
+.strips-featured {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: clamp(var(--sp-3), 4vw, var(--sp-5));
+}
+
+.strips-featured__label {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.strips-featured__track {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(var(--sp-4), 5vw, var(--sp-6));
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  will-change: transform;
+}
+
+.fi-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  white-space: nowrap;
+}
+
+/* Rich but controlled feature-marquee colors. Each color maps to the type of
+   proof: attention, award, company, direction, and healthcare. */
+.fi-credit__ico {
+  font-size: 0.78em;
+  line-height: 1;
+  flex: none;
+}
+.strips-featured .fa-bolt { color: oklch(82% 0.18 86); }
+.strips-featured .fa-trophy { color: oklch(76% 0.16 70); }
+.strips-featured .fa-rocket { color: var(--strip-signal); }
+.strips-featured .fa-map-marked-alt { color: oklch(72% 0.16 156); }
+.strips-featured .fa-hospital { color: oklch(70% 0.15 244); }
+
+/* dot separator between credits */
+.fi-credit--sep {
+  color: var(--text-dim);
+  opacity: 0.5;
+  font-size: 1.1em;
+  padding: 0 0.1em;
+}
+
+.fi-credit__name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 0.9rem + 0.7vw, 1.55rem);
+  letter-spacing: -0.01em;
+  /* readable on black at rest (was --text-soft, looked washed) */
+  color: var(--text);
+  opacity: 0.82;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.fi-credit:hover .fi-credit__name {
+  opacity: 1;
+}
+
+/* ============================================================
+   2. STATS  ::  oversized editorial numerals, count-up
+   Left-aligned baseline grid. Display font, heavy weight, strong
+   size contrast against the labels. NOT a centered SaaS metric row.
+   ============================================================ */
+.strips-stats__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: var(--sp-2);
+  padding: clamp(var(--sp-3), 3vw, var(--sp-5)) clamp(var(--sp-3), 3vw, var(--sp-5));
+  padding-left: 0;
+  position: relative;
+}
+.stat:not(:first-child) { padding-left: clamp(var(--sp-3), 3vw, var(--sp-5)); }
+
+/* hairline between columns */
+.stat + .stat::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.4em 0.9em;
+  inset-inline-start: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.stat__value {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.02em;
+  line-height: 0.9;
+}
+
+.stat__num {
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 1.6rem + 6vw, 6rem);
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+}
+
+.stat__suffix {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 0.9rem + 2.4vw, 2.6rem);
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+  align-self: flex-start;
+  margin-top: 0.12em;
+}
+
+/* baseline draw rule under each number (animates scaleX) */
+.stat__rule {
+  display: block;
+  width: clamp(36px, 6vw, 64px);
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.stat__label {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  max-width: 16ch;
+}
+
+/* ============================================================
+   3. TRUSTED  ::  logo marquee on a clean light panel
+   Matches the original "Trusted by Leading Organizations" trust bar:
+   a centered title over a marquee of real logos shown at a legible
+   size on a single light surface (NOT tiny marks on per-logo plates).
+   ============================================================ */
+.strips-trusted {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  text-align: center;
+}
+
+.strips-trusted__label {
+  margin: 0;
+  font-size: var(--fs-small);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+/* ONE light panel holds the whole marquee, so every logo reads on the
+   dark band regardless of its own background/transparency. */
+.strips-trusted__viewport {
+  width: 100%;
+  max-width: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding-block: clamp(var(--sp-2), 2vw, var(--sp-3));
+  min-height: clamp(70px, 10vw, 92px);
+  display: flex;
+  align-items: center;
+}
+
+.strips-trusted__track {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--sp-3), 5vw, var(--sp-6));
+  width: max-content;
+  margin: 0;
+  padding-inline: var(--sp-3);
+  list-style: none;
+  will-change: transform;
+}
+
+/* Colorful logos flowing directly on the page. No wrapper plates: the li only
+   normalizes each mark's footprint so the marquee keeps a consistent rhythm. */
+.tc-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: clamp(118px, 13vw, 160px);
+  height: clamp(46px, 5vw, 58px);
+}
+.tc-logo img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  opacity: 0.95;
+  filter: none;
+  mix-blend-mode: normal;
+  transition: opacity var(--dur-base) var(--ease-out),
+              transform var(--dur-base) var(--ease-out);
+}
+.tc-logo:hover img {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+.tc-logo img[src*="accenture"] { max-height: 72%; }
+.tc-logo img[src*="mytreks"] { max-height: 88%; }
+.tc-logo img[src*="primarycare"] { max-height: 86%; }
+.tc-logo img[src*="third-estate"] { max-height: 82%; }
+.tc-logo img[src*="persistent"] { max-height: 78%; }
+.tc-logo img[src*="atreya"] { max-height: 84%; }
+
+/* ============================================================
+   Reduced motion / Tier 0  ::  marquees static, numbers final
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .strips-featured__track,
+  .strips-trusted__track {
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .strips-trusted__track { justify-content: center; row-gap: var(--sp-4); }
+  /* dot separators only make sense in the inline reel; hide them when the
+     credits wrap to a vertical list */
+  .fi-credit--sep { display: none; }
+  /* when the reel wraps to multiple static rows, top-align the
+     "AS SEEN IN" label with the first row instead of floating it
+     in the vertical center of the stacked block */
+  .strips-featured { align-items: start; }
+  .stat__rule { transform: scaleX(1); }
+}
+
+html[data-tier="0"] .strips-featured__track,
+html[data-tier="0"] .strips-trusted__track {
+  flex-wrap: wrap;
+  width: auto;
+}
+html[data-tier="0"] .strips-trusted__track { justify-content: center; row-gap: var(--sp-4); }
+html[data-tier="0"] .fi-credit--sep { display: none; }
+html[data-tier="0"] .strips-featured { align-items: start; }
+html[data-tier="0"] .stat__rule { transform: scaleX(1); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 860px) {
+  .strips-stats__grid { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(3),
+  .stat:nth-child(4) {
+    border-top: 1px solid var(--line);
+    padding-top: var(--sp-4);
+  }
+  /* only keep the vertical rule between the two columns of each row */
+  .stat:nth-child(even)::before { content: ""; }
+  .stat:nth-child(odd) + .stat::before { content: ""; }
+}
+
+@media (max-width: 720px) {
+  .strips-featured {
+    grid-template-columns: 1fr;
+    gap: var(--sp-2);
+  }
+}
+
+@media (max-width: 520px) {
+  .strips-stats__grid { grid-template-columns: 1fr 1fr; }
+  .stat__num { font-size: clamp(2.4rem, 9vw, 3.4rem); }
+}

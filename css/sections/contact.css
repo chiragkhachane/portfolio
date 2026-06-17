@@ -1,0 +1,253 @@
+/* ============================================================
+   contact.css  ::  "Let's talk" closing band.
+
+   A striking full-width BLACK closing band (the page resolves to a
+   dark anchor: contact band -> dark footer). The section re-binds
+   the dark theme aliases locally so every child still references the
+   semantic tokens (--surface / --text / --line ...) and inverts for
+   free. NO hardcoded hex.
+
+   Underline-only inputs with floating labels, an accent underline
+   draw on focus, and a signal-red Send button with a 3-dot loader +
+   check draw. Scoped under .s-contact. Tokens only; no glow/blur.
+
+   Integration note: per CONTRACT.md section 4, contact = WHITE so the
+   editorial rhythm reads testimonials(dark) -> contact(white) ->
+   footer(dark), instead of three dark bands stacking at the page tail.
+   This section therefore inherits the default (light) root tokens and
+   references the semantic aliases only, so it paints on white with dark
+   text. Do NOT set data-theme="dark" on the <section> root.
+   ============================================================ */
+
+/* ---- White closing band: inherit the light :root tokens ---- */
+.s-contact {
+  position: relative;
+  background: var(--surface);
+  color: var(--text);
+  border-top: 1px solid var(--line-soft);
+}
+
+.s-contact__grid {
+  display: grid;
+  grid-template-columns: minmax(260px, .78fr) minmax(0, 1.22fr);
+  gap: clamp(var(--sp-5), 6vw, var(--sp-7));
+  align-items: start;
+}
+
+/* ---------- Left: lead + channels ---------- */
+.s-contact__lead .section-title {
+  margin: 0 0 var(--sp-3);
+  font-size: clamp(2.6rem, 1.6rem + 4.5vw, 5rem);
+}
+.s-contact__lead .lead { max-width: 38ch; }
+
+.s-contact__channels {
+  list-style: none;
+  margin: var(--sp-5) 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.s-contact__channel { display: flex; align-items: center; gap: var(--sp-3); }
+.s-contact__channel-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  /* soft accent-tinted tile so the glyph reads as designed, not a thin
+     red outline floating in a gray box */
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: var(--r-md);
+  color: var(--accent);
+  transition: background var(--dur-base) var(--ease-out),
+              transform var(--dur-base) var(--ease-out);
+}
+.s-contact__channel-icon .icon { width: 1.2em; height: 1.2em; }
+.s-contact__channel:hover .s-contact__channel-icon {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  transform: translateY(-1px);
+}
+.s-contact__channel-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.s-contact__channel-label {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .14em;
+  color: var(--text-dim);
+}
+.s-contact__channel-body a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: var(--fs-body);
+  transition: color var(--dur-fast) var(--ease-out);
+  word-break: break-word;
+}
+.s-contact__channel-body a:hover { color: var(--accent); }
+
+.s-contact__calendly { display: inline-flex; align-items: center; gap: .5rem; }
+
+/* ---------- Right: inline Calendly scheduler ---------- */
+.s-contact__panel { padding: 0; }
+
+/* Calendly is part of the page, not a card. Let the scheduler sit flush in the
+   contact grid and rely on page spacing instead of a wrapper frame. */
+.s-contact__calendly-embed {
+  min-width: 0 !important;
+  width: 100%;
+  height: clamp(640px, 76vh, 760px) !important;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: none;
+}
+.s-contact__calendly-embed iframe { border-radius: 0; }
+.s-contact__calendly-shell {
+  min-height: min(56vh, 520px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  border-block: 1px solid var(--line);
+}
+.s-contact__calendly-embed[data-state="loading"] .s-contact__calendly-shell {
+  opacity: .72;
+  pointer-events: none;
+}
+.s-contact__calendly-direct {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.s-contact__calendly-direct:hover { color: var(--accent); }
+
+.s-contact__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+/* ---------- Underline-only fields + floating labels ---------- */
+.s-contact__field { position: relative; padding-top: .9rem; }
+.s-contact__input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  padding: .4rem 0;
+  outline: none;
+  resize: none;
+}
+.s-contact__textarea { min-height: 5.5rem; resize: vertical; }
+.s-contact__input::placeholder { color: transparent; }
+
+.s-contact__label {
+  position: absolute;
+  left: 0;
+  top: 1.3rem;
+  color: var(--text-soft);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  pointer-events: none;
+  transform-origin: left top;
+  transition: transform var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out);
+}
+.s-contact__input:focus + .s-contact__label,
+.s-contact__input:not(:placeholder-shown) + .s-contact__label {
+  transform: translateY(-1.35rem) scale(.78);
+  color: var(--text-dim);
+}
+.s-contact__input:focus + .s-contact__label { color: var(--accent); }
+
+/* Accent underline draw on focus */
+.s-contact__underline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.s-contact__input:focus ~ .s-contact__underline { transform: scaleX(1); }
+.s-contact__field.has-error .s-contact__input { border-bottom-color: var(--accent); }
+
+/* ---------- Submit button: 3-dot loader + check ---------- */
+.s-contact__submit {
+  position: relative;
+  align-self: flex-start;
+  min-width: 9.5rem;
+  justify-content: center;
+}
+.s-contact__submit-label { transition: opacity var(--dur-fast) var(--ease-out); }
+
+.s-contact__dots {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+}
+.s-contact__dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  opacity: .35;
+  animation: contact-dot 1s ease-in-out infinite;
+}
+.s-contact__dots span:nth-child(2) { animation-delay: .15s; }
+.s-contact__dots span:nth-child(3) { animation-delay: .3s; }
+@keyframes contact-dot {
+  0%, 100% { transform: translateY(0); opacity: .35; }
+  50%      { transform: translateY(-4px); opacity: 1; }
+}
+
+.s-contact__check {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.3em;
+  height: 1.3em;
+  display: none;
+  color: var(--accent-ink);
+}
+.s-contact__check path { stroke-dasharray: 30; stroke-dashoffset: 30; }
+
+.s-contact__submit.is-sending .s-contact__submit-label { opacity: 0; }
+.s-contact__submit.is-sending .s-contact__dots { display: flex; }
+.s-contact__submit.is-success .s-contact__submit-label { opacity: 0; }
+.s-contact__submit.is-success .s-contact__check { display: block; }
+
+/* ---------- Status message ---------- */
+.s-contact__status {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--text-soft);
+  min-height: 1.2em;
+}
+.s-contact__status.is-success { color: var(--accent); }
+.s-contact__status.is-error { color: var(--text); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .s-contact__grid { grid-template-columns: 1fr; gap: var(--sp-5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-contact__label,
+  .s-contact__underline { transition: none; }
+  .s-contact__dots span { animation: none; }
+}

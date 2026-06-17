@@ -1,0 +1,342 @@
+/* ============================================================
+   base.css — modern reset + global elements + typography roles
+   Owner: Foundation. Depends on tokens.css (load after it).
+   ============================================================ */
+
+/* ---------- Modern reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -moz-tab-size: 4;
+  tab-size: 4;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 400;
+  overflow-x: hidden;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Native scroll only (no smooth-scroll library). Soft scroll-behavior for
+   in-page anchor jumps when the user has no motion preference. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body { position: relative; }
+
+img, picture, video, canvas, svg { display: block; max-width: 100%; }
+img, video { height: auto; }
+
+input, button, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: none; cursor: pointer; }
+
+a { color: inherit; text-decoration: none; }
+
+ul, ol { list-style: none; padding: 0; }
+
+h1, h2, h3, h4, h5, h6 { font-weight: 400; line-height: var(--lh-heading); }
+
+p { text-wrap: pretty; }
+h1, h2, h3, h4 { text-wrap: balance; }
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ---------- Typography role classes ---------- */
+/* Quiet, flush-left label. NOT a tracked uppercase mono kicker (that pattern is
+   the AI section-scaffold tell). Used sparingly, paired with the heavy ink rule. */
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--accent);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  letter-spacing: -.025em;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  letter-spacing: -.02em;
+  color: var(--bone);
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+  color: var(--bone-soft);
+  font-weight: 400;
+}
+
+.accent-word { color: var(--accent); }
+
+.mono { font-family: var(--font-mono); }
+.serif { font-family: var(--font-display); }
+
+/* ---------- Layout primitives ----------
+   Full-bleed system: .container spans the full screen width with generous
+   fluid gutters. The old 1320px cap is gone — sections breathe edge to edge.
+   Only long-form text columns get a readable cap via .measure. */
+.container {
+  width: 100%;
+  max-width: var(--container-wide);   /* full-bleed (100%) */
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Readable text column. Apply to long-form prose blocks ONLY (not whole
+   sections). Pairs with the full-bleed .container. */
+.measure {
+  max-width: var(--measure);
+}
+
+.section {
+  padding-block: var(--section-pad-y);
+  position: relative;
+  z-index: var(--z-content);
+}
+
+.section-cinema-shutter {
+  position: fixed;
+  inset: 0 0 auto;
+  height: min(22vh, 190px);
+  z-index: calc(var(--z-nav) - 1);
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom,
+      var(--accent) 0,
+      var(--accent) 2px,
+      color-mix(in oklch, var(--accent) 16%, transparent) 2px,
+      transparent 100%);
+  transform: translateY(-120%);
+  transform-origin: top center;
+  opacity: 0;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-cinema-shutter { display: none; }
+}
+
+/* Dark feature sections actually paint their surface + text. Any element
+   carrying data-theme="dark" (a <section>, <nav>, <footer> ...) gets the
+   black ground + near-white ink. Tokens.css flips the aliases; this applies
+   them. White (default) sections inherit the page background. */
+[data-theme="dark"] {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Hero must allow the aurora canvas to show through.
+   Hero sets its own min-height (svh + vh fallback) below. */
+.s-hero, .hero {
+  min-height: 100vh;       /* fallback */
+  min-height: 100svh;      /* modern mobile-safe */
+}
+
+/* Hairline divider utility */
+.divider {
+  height: 1px;
+  width: 100%;
+  background: var(--line);
+  border: 0;
+}
+
+/* ---------- Skip link ---------- */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: var(--z-loader);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  padding: .65rem 1.1rem;
+  border-radius: var(--r-sm);
+  transition: top var(--dur-fast) var(--ease-out);
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ---------- Static film grain (fixed, no animation) ---------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: .02;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* ---------- Background canvas ----------
+   Site-wide subtle WebGL layer (tier >= 1). Fixed behind all content,
+   non-interactive. The hero mounts its own dedicated canvas (.hero-canvas)
+   in front of this one but behind the portrait cutout. On tier 0 / reduced
+   motion nothing renders here and the solid page background shows through. */
+#bg-canvas {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-canvas);
+  pointer-events: none;
+}
+
+/* ---------- Custom scrollbar ---------- */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--metal-dim) transparent;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--metal-dim);
+  border-radius: var(--r-pill);
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--metal); }
+
+/* ---------- Page loader ---------- */
+#pageLoader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  display: grid;
+  place-content: center;
+  gap: var(--sp-3);
+  background: var(--bg);
+  transition: opacity var(--dur-slow) var(--ease-out),
+              visibility var(--dur-slow) var(--ease-out);
+}
+#pageLoader[data-done="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* GSAP drives the wipe on tier>=1; this is the failsafe/no-JS dismissal. */
+#pageLoader { will-change: clip-path, opacity; }
+/* Draw-a-path CK signature (DrawSVGPlugin animates the strokes in main.js) */
+.loader-sig {
+  width: clamp(160px, 34vw, 280px);
+  height: auto;
+  display: block;
+  margin-inline: auto;
+  color: var(--text);
+  overflow: visible;
+}
+.loader-sig__path {
+  /* DrawSVG controls visible length; start hidden so paint never flashes the
+     full glyph before JS runs. Reduced-motion / tier 0 reveals it instantly. */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  vector-effect: non-scaling-stroke;
+}
+.loader-sig__path--accent { color: var(--accent); }
+
+/* No-motion fallback: show the finished signature immediately. */
+@media (prefers-reduced-motion: reduce) {
+  .loader-sig__path { stroke-dasharray: none; stroke-dashoffset: 0; }
+}
+html[data-tier="0"] .loader-sig__path { stroke-dasharray: none; stroke-dashoffset: 0; }
+
+.loader-text {
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: .25em;
+  color: var(--metal);
+  text-align: center;
+}
+
+/* Custom cursor removed by direction: native cursor only. No .cursor-ring /
+   .cursor-dot styles, no html[data-cursor]{cursor:none}. Magnetic targets
+   keep the native pointer. */
+
+/* Inline SVG sprite source is hidden but referenceable */
+.svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Icon helper */
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Visually hidden (for a11y labels) */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Reveal initial-state guard handled per-type in reveal.js.
+   Tier 0 / reduced motion: everything visible (no transform). */
+html[data-tier="0"] [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+
+/* ---------- GLOBAL reduced-motion kill switch ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}

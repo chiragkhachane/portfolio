@@ -1,0 +1,201 @@
+/* ============================================================
+   footer.css  ::  oversized wordmark with a line-rise reveal, mono
+   nav, hairline-circle socials, accent available dot, copyright.
+   Plus the sticky mobile hire bar (JS toggles .is-visible).
+   Scoped under .s-footer / .s-hirebar. Tokens only; no glow/blur.
+   ============================================================ */
+
+.s-footer {
+  position: relative;
+  z-index: var(--z-content);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  padding: var(--sp-7) 0 var(--sp-5);
+}
+.s-footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+/* ---------- Top: oversized wordmark + tagline ---------- */
+.s-footer__top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.s-footer__wordmark {
+  text-decoration: none;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3rem, 1.2rem + 11vw, 9rem);
+  line-height: .9;
+  letter-spacing: -0.03em;
+  display: block;
+}
+.s-footer__line {
+  display: block;
+  overflow: hidden;
+}
+.s-footer__line > span {
+  display: inline-block;
+  will-change: transform;
+  transition: color var(--dur-base) var(--ease-out);
+}
+.s-footer__wordmark:hover .s-footer__line > span { color: var(--accent); }
+
+.s-footer__tagline {
+  margin: 0 0 .5em;
+  color: var(--text-soft);
+  font-size: var(--fs-small);
+  max-width: 28ch;
+}
+
+/* ---------- Mid: nav + socials ---------- */
+.s-footer__mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  padding: var(--sp-4) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.s-footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+.s-footer__nav-link {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.s-footer__nav-link:hover { color: var(--text); }
+
+.s-footer__social { display: flex; gap: var(--sp-2); }
+.s-footer__social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text-soft);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+.s-footer__social-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* ---------- Bottom: available + copyright ---------- */
+.s-footer__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+.s-footer__available {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+}
+.s-footer__available .mono {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.s-footer__copy {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .08em;
+  color: var(--text-dim);
+}
+
+/* ============================================================
+   Sticky mobile hire bar
+   ============================================================ */
+.s-hirebar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: calc(var(--z-nav) - 2);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: .65rem clamp(1rem, 5vw, 1.5rem);
+  padding-bottom: calc(.65rem + env(safe-area-inset-bottom, 0px));
+  transform: translateY(110%);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.s-hirebar[hidden] { display: none; }
+.s-hirebar.is-visible { transform: translateY(0); }
+.s-hirebar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.s-hirebar__label {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+}
+.s-hirebar__label .mono {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s-hirebar__btn {
+  flex: none;
+  padding: .55rem .9rem;
+  font-size: var(--fs-small);
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+/* Only relevant on small screens */
+@media (min-width: 861px) {
+  .s-hirebar { display: none !important; }
+}
+
+/* Narrow phones: keep the full status line readable (no ellipsis clip).
+   Tighten letter-spacing + horizontal padding/gap so "Open to AI product
+   roles" fits beside the fixed-width CTA instead of truncating. */
+@media (max-width: 420px) {
+  .s-hirebar {
+    padding-inline: clamp(.75rem, 3vw, 1rem);
+  }
+  .s-hirebar__inner { gap: .6rem; }
+  .s-hirebar__label { gap: .4rem; }
+  .s-hirebar__label .mono {
+    letter-spacing: 0;
+    font-size: calc(var(--fs-eyebrow) - .02rem);
+  }
+  .s-hirebar__btn { padding: .5rem .75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-footer__social-link,
+  .s-hirebar { transition: none; }
+}

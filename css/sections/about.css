@@ -1,0 +1,431 @@
+/* ============================================================
+   css/sections/about.css — About + Why-Me + Key Highlights + Stack
+   Scoped under .s-about. Tokens/aliases only (flips with data-theme).
+
+   KEY HIGHLIGHTS is a SCRUBBED BENTO GALLERY (ref: scrubbed-bento-
+   gallery): a bento grid of media tiles, choreographed + scrubbed on
+   scroll. READABILITY FIRST — every tile carries a SOLID lower panel
+   for its copy (never text floating over imagery). Logo tiles get a
+   light plate so the color marks read. The billboard photo is the
+   wide hero tile.
+   ============================================================ */
+
+.s-about { position: relative; }
+
+.s-about .section-head { margin-bottom: var(--sp-7); }
+
+/* ============================================================
+   WHY-ME — borderless editorial columns, asymmetric numbering.
+   ============================================================ */
+.about-whyme {
+  margin-bottom: clamp(var(--sp-6), 9vw, var(--sp-8));
+}
+
+.about-whyme__head {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin: 0 0 var(--sp-5);
+  max-width: 16ch;
+}
+
+.whyme-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(var(--sp-3), 3vw, var(--sp-5));
+}
+
+.whyme-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-4) 0 0;
+  border-top: 2px solid var(--rule);
+  overflow: hidden;
+}
+
+.whyme-tile::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.whyme-tile:hover::before,
+.whyme-tile:focus-within::before { transform: scaleX(1); }
+
+.whyme-tile__index {
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  letter-spacing: 0.18em;
+  color: var(--text-dim);
+  margin-bottom: var(--sp-3);
+}
+
+.whyme-tile__icon {
+  display: inline-flex;
+  color: var(--accent);
+  margin-bottom: var(--sp-3);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.whyme-tile:hover .whyme-tile__icon { transform: translateY(-3px); }
+
+.whyme-svg { width: 30px; height: 30px; display: block; }
+.whyme-svg path,
+.whyme-svg circle,
+.whyme-svg line,
+.whyme-svg polyline,
+.whyme-svg rect { vector-effect: non-scaling-stroke; }
+
+.whyme-tile__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-heading);
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin: 0 0 var(--sp-2);
+}
+
+.whyme-tile__body {
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--text-soft);
+  margin: 0;
+}
+
+/* ============================================================
+   KEY HIGHLIGHTS — SCRUBBED BENTO GALLERY
+   Bento grid: two founder tiles flank the wide billboard hero.
+   Each tile = a media area on top + a SOLID copy panel below.
+   Copy never sits on the image, so it is always >= 4.5:1.
+   ============================================================ */
+.about-highlights {
+  margin-bottom: clamp(var(--sp-6), 9vw, var(--sp-8));
+}
+.about-highlights__head { margin-bottom: var(--sp-6); }
+.about-highlights__head .section-title {
+  font-size: var(--fs-h2);
+  margin: 0 0 var(--sp-2);
+}
+
+.hl-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: clamp(var(--sp-3), 1.6vw, var(--sp-4));
+  align-items: stretch;
+  /* the scrub timeline transforms children; keep them on their own layer */
+  perspective: 1200px;
+}
+
+/* Each tile is a solid card on the white ground (high-contrast
+   editorial), media on top, copy panel beneath. Borderless,
+   square-ish, grounded with a soft shadow. */
+.hl-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(380px, 40vw, 560px);
+  overflow: hidden;
+  text-decoration: none;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+  isolation: isolate;
+  transition: box-shadow var(--dur-base) var(--ease-out),
+              transform var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out);
+  will-change: transform;
+}
+a.hl-card:hover,
+a.hl-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--text);
+  box-shadow: 0 22px 50px -22px rgba(10, 10, 10, 0.4);
+}
+
+/* ---- MEDIA AREA (top ~62%) -------------------------------- */
+.hl-card__media {
+  position: relative;
+  flex: 1 1 auto;
+  /* always give the media (photo / logo plate) real presence so it
+     never collapses behind a tall copy panel */
+  min-height: clamp(170px, 22vw, 260px);
+  overflow: hidden;
+  background: #0A0A0A;
+}
+
+.hl-card__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* duotone-ish rest state; full color on hover */
+  filter: grayscale(0.55) contrast(1.04);
+  transform: scale(1.06);
+  transition: filter var(--dur-slow) var(--ease-out),
+              transform 1.1s var(--ease-out);
+  will-change: transform;
+}
+
+/* billboard photo tile */
+.hl-card--billboard .hl-card__media { background: #0A0A0A; }
+
+/* LOGO TILES (Vantrexia / MyTreks): light plate so the color marks
+   read clearly. The logo is contained + padded on a near-white field,
+   NOT washed out on black. */
+.hl-card:not(.hl-card--billboard) .hl-card__media {
+  background: #F4F4F2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(var(--sp-4), 5%, var(--sp-6));
+}
+/* the logo is a CONTAINED, size-capped mark — never a bloated fill */
+.hl-card:not(.hl-card--billboard) .hl-card__img {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  max-width: min(70%, 220px);
+  max-height: clamp(68px, 8.5vw, 100px);
+  object-fit: contain;
+  filter: none;
+  transform: scale(1);
+}
+a.hl-card:not(.hl-card--billboard):hover .hl-card__img,
+a.hl-card:not(.hl-card--billboard):focus-visible .hl-card__img {
+  transform: scale(1.04);
+}
+
+/* billboard hover: settle to full color + gentle push-in */
+a.hl-card--billboard:hover .hl-card__img,
+.hl-card--billboard:hover .hl-card__img {
+  filter: grayscale(0) contrast(1);
+  transform: scale(1.1);
+}
+
+/* faint top vignette on photo media for depth (not over copy) */
+.hl-card--billboard .hl-card__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to bottom,
+    rgba(10, 10, 10, 0.28) 0%,
+    rgba(10, 10, 10, 0) 38%);
+  pointer-events: none;
+}
+
+/* ---- SOLID COPY PANEL (bottom) ---------------------------- */
+.hl-card__body {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: clamp(var(--sp-4), 2.4vw, var(--sp-5));
+  background: #0A0A0A;
+  border-top: 2px solid var(--accent);
+}
+
+.hl-card__tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #F4F4F2;
+  border: 1px solid rgba(244, 244, 242, 0.34);
+  border-radius: var(--r-pill);
+  padding: 4px 10px;
+}
+
+.hl-card__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-heading);
+  letter-spacing: -0.01em;
+  color: #FBFBF9;
+  margin: 0;
+}
+
+.hl-card__text {
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  /* near-white on #0A0A0A => well above 4.5:1 */
+  color: rgba(244, 244, 242, 0.88);
+  margin: 0;
+  max-width: 46ch;
+}
+
+.hl-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-top: var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #FF6A55; /* lightened accent for AA on #0A0A0A */
+}
+.hl-card__cta .icon {
+  width: 1em;
+  height: 1em;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+a.hl-card:hover .hl-card__cta .icon { transform: translateX(5px); }
+
+/* The billboard <img> clip-sweep is driven by JS; rest state visible
+   for tier 0 / reduced. */
+.hl-card--billboard .hl-card__img { clip-path: inset(0 0 0 0); }
+
+/* ============================================================
+   ABOUT BODY + STACK — asymmetric editorial split.
+   ============================================================ */
+.about-body {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(var(--sp-5), 6vw, var(--sp-7));
+  align-items: start;
+  border-top: 2px solid var(--rule);
+  padding-top: clamp(var(--sp-5), 6vw, var(--sp-7));
+}
+
+.about-body__text { max-width: 60ch; }
+.about-body__text .lead {
+  margin: 0 0 var(--sp-4);
+  color: var(--text);
+}
+
+.about-body__para {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-soft);
+  margin: 0 0 var(--sp-5);
+}
+
+.about-expertise {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.about-expertise__item {
+  padding-left: var(--sp-4);
+  border-left: 2px solid var(--line);
+  transition: border-color var(--dur-base) var(--ease-out);
+}
+.about-expertise__item:hover { border-left-color: var(--accent); }
+.about-expertise__item h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-heading);
+  color: var(--text);
+  margin: 0 0 4px;
+}
+.about-expertise__item p {
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--text-soft);
+  margin: 0;
+}
+
+.about-skills__head {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-heading);
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin: 0 0 var(--sp-4);
+}
+
+.skill-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) clamp(var(--sp-2), 1vw, var(--sp-3));
+}
+
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  color: var(--text-soft);
+  background: var(--surface-2);
+  transition: color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out),
+              transform var(--dur-base) var(--ease-out);
+  will-change: transform;
+}
+.skill-chip:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  transform: translateY(-3px);
+}
+
+.skill-chip__logo {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  object-fit: contain;
+  /* full brand color, crisp — consistent sizing carries the polish */
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.skill-chip:hover .skill-chip__logo { transform: scale(1.08); }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 1024px) {
+  .whyme-grid { grid-template-columns: repeat(2, 1fr); row-gap: var(--sp-5); }
+  .hl-grid { grid-template-columns: 1fr 1fr; }
+  .hl-card--billboard { grid-column: 1 / -1; }
+  .hl-card { min-height: clamp(320px, 50vw, 480px); }
+  .about-body { grid-template-columns: 1fr; gap: var(--sp-6); }
+}
+
+@media (max-width: 640px) {
+  .whyme-grid { grid-template-columns: 1fr; }
+  .hl-grid { grid-template-columns: 1fr; }
+  .hl-card { min-height: clamp(300px, 78vw, 420px); }
+  .hl-card--billboard { grid-column: auto; }
+}
+
+/* ============================================================
+   Reduced motion / tier 0 — static, fully legible grid.
+   JS does not run; ensure nothing is left mid-transform.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .hl-card,
+  .hl-card__img { transform: none !important; }
+  .hl-card__img { transition: none; }
+  .hl-card--billboard .hl-card__img { clip-path: none !important; }
+}

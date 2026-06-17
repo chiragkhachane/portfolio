@@ -1,0 +1,460 @@
+<section class="section s-projects" data-theme="dark" id="projects">
+  <div class="container">
+
+    <div class="section-head s-projects__head" data-reveal="up">
+      <span class="eyebrow eyebrow--tick">Selected Work</span>
+      <h2 class="section-title">Selected <span class="accent-word">Work</span></h2>
+      <p class="lead">Three products I'd put my name on, plus what's on the bench.</p>
+    </div>
+
+    <!-- ===================== OPERATING THEATRE (flagships) ===================== -->
+    <div
+      class="s-projects__theatre"
+      data-theatre
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Flagship case studies"
+    >
+      <!-- progress rail -->
+      <div class="s-projects__rail" data-rail aria-hidden="false">
+        <ol class="rail__segs">
+          <li>
+            <a class="rail__seg is-active" href="#case-vantrexia" data-seg="0"
+               aria-label="Go to case study 1, Vantrexia">
+              <span class="rail__index mono">01</span>
+              <span class="rail__name">Vantrexia</span>
+              <span class="rail__fill" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li>
+            <a class="rail__seg" href="#case-mytreks" data-seg="1"
+               aria-label="Go to case study 2, MyTreks.ai">
+              <span class="rail__index mono">02</span>
+              <span class="rail__name">MyTreks.ai</span>
+              <span class="rail__fill" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li>
+            <a class="rail__seg" href="#case-pulsescribe" data-seg="2"
+               aria-label="Go to case study 3, PulseScribe">
+              <span class="rail__index mono">03</span>
+              <span class="rail__name">PulseScribe</span>
+              <span class="rail__fill" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li>
+            <a class="rail__seg" href="#case-risk" data-seg="3"
+               aria-label="Go to case study 4, Patient Risk Stratification">
+              <span class="rail__index mono">04</span>
+              <span class="rail__name">Risk Strat</span>
+              <span class="rail__fill" aria-hidden="true"></span>
+            </a>
+          </li>
+        </ol>
+      </div>
+
+      <!-- pinned viewport -->
+      <div class="s-projects__viewport" data-viewport>
+        <div class="s-projects__track" data-track>
+
+          <!-- ============ FLAGSHIP 01 — VANTREXIA ============ -->
+          <article class="case" id="case-vantrexia" data-panel="0"
+                   role="group" aria-roledescription="slide" aria-label="1 of 4: Vantrexia">
+            <div class="case__visual">
+              <figure class="device-frame case__frame">
+                <figcaption class="device-frame__bar">
+                  <span class="device-frame__dot"></span>
+                  <span class="device-frame__dot"></span>
+                  <span class="device-frame__dot"></span>
+                  <span class="case__url">vantrexia.com</span>
+                </figcaption>
+                <div class="case__screen">
+                  <iframe
+                    class="case__iframe"
+                    data-lazyframe
+                    data-src="https://vantrexia.com"
+                    title="Vantrexia, live site preview"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    sandbox="allow-scripts allow-same-origin"
+                    tabindex="-1"
+                    aria-hidden="true"></iframe>
+                  <canvas class="case__canvas" data-canvas="waveform" aria-hidden="true"></canvas>
+                </div>
+              </figure>
+            </div>
+
+            <div class="case__body">
+              <header class="case__head">
+                <span class="case__index mono">01<span class="case__index-of">/04</span></span>
+                <h3 class="case__title">Vantrexia</h3>
+                <p class="case__meta">
+                  <span class="mono case__role">Founder</span>
+                  <span class="status-pill" data-status="live">Live</span>
+                </p>
+              </header>
+
+              <p class="case__hook">Remote patient monitoring that pays the practice back.</p>
+
+              <dl class="case__rows">
+                <div class="case__row">
+                  <dt class="mono">Problem</dt>
+                  <dd>Practices want RPM revenue but can't absorb the device logistics, billing codes, and compliance overhead.</dd>
+                </div>
+                <div class="case__row">
+                  <dt class="mono">Approach</dt>
+                  <dd>HIPAA-compliant RPM with eClinicalWorks integration — automated vitals capture, CPT 99454/57/58 billing, and clinician alerts.</dd>
+                </div>
+                <div class="case__row">
+                  <dt class="mono">Impact</dt>
+                  <dd>Earns practices recurring revenue, per patient, per month.</dd>
+                </div>
+              </dl>
+
+              <div class="case__metric">
+                <span class="case__metric-num" data-countup data-prefix="$" data-from="60" data-to="120" data-suffix="">$120</span>
+                <span class="case__metric-unit mono">per patient / month</span>
+              </div>
+
+              <ul class="case__chips" aria-label="Tech stack">
+                <li class="chip">eClinicalWorks</li>
+                <li class="chip">HIPAA</li>
+                <li class="chip">RPM devices</li>
+                <li class="chip">GoHighLevel</li>
+                <li class="chip">Automation</li>
+              </ul>
+
+              <a class="btn btn-accent case__cta" href="https://vantrexia.com"
+                 target="_blank" rel="noopener noreferrer"
+                 data-magnetic data-cursor
+                 aria-label="Visit Vantrexia, opens in a new tab">
+                Visit Vantrexia
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <!-- ============ FLAGSHIP 02 — MYTREKS ============ -->
+          <article class="case" id="case-mytreks" data-panel="1"
+                   role="group" aria-roledescription="slide" aria-label="2 of 4: MyTreks.ai">
+            <div class="case__visual">
+              <figure class="device-frame case__frame">
+                <figcaption class="device-frame__bar">
+                  <span class="device-frame__dot"></span>
+                  <span class="device-frame__dot"></span>
+                  <span class="device-frame__dot"></span>
+                  <span class="case__url">mytreks.ai</span>
+                </figcaption>
+                <div class="case__screen">
+                  <img
+                    class="case__img"
+                    src="logos/mytreks_frame.avif"
+                    alt="MyTreks.ai product interface"
+                    loading="lazy"
+                    decoding="async"
+                    onerror="this.style.display='none';var c=this.parentNode.querySelector('.case__canvas');if(c)c.style.opacity='1';">
+                  <canvas class="case__canvas" data-canvas="constellation" aria-hidden="true"></canvas>
+                </div>
+              </figure>
+            </div>
+
+            <div class="case__body">
+              <header class="case__head">
+                <span class="case__index mono">02<span class="case__index-of">/04</span></span>
+                <h3 class="case__title">MyTreks.ai</h3>
+                <p class="case__meta">
+                  <span class="mono case__role">Founding PM</span>
+                  <span class="status-pill" data-status="live">Live</span>
+                </p>
+              </header>
+
+              <p class="case__hook">AI mentorship that points students at a career, not a quiz result.</p>
+
+              <dl class="case__rows">
+                <div class="case__row">
+                  <dt class="mono">Problem</dt>
+                  <dd>Career guidance for students is generic and disconnected from how people actually develop.</dd>
+                </div>
+                <div class="case__row">
+                  <dt class="mono">Approach</dt>
+                  <dd>0-to-1 product blending neuroscience and CliftonStrengths with AI guidance; owned roadmap to launch.</dd>
+                </div>
+                <div class="case__row">
+                  <dt class="mono">Impact</dt>
+                  <dd>Launched and in market.</dd>
+                </div>
+              </dl>
+
+              <div class="case__metric">
+                <span class="case__metric-num" data-countup data-from="0" data-to="1" data-static="0→1">0→1</span>
+                <span class="case__metric-unit mono">blank repo to launch</span>
+              </div>
+
+              <ul class="case__chips" aria-label="Tech stack">
+                <li class="chip">AI Product</li>
+                <li class="chip">LLMs</li>
+                <li class="chip">CliftonStrengths</li>
+                <li class="chip">EdTech</li>
+              </ul>
+
+              <a class="btn btn-accent case__cta" href="https://mytreks.ai"
+                 target="_blank" rel="noopener noreferrer"
+                 data-magnetic data-cursor
+                 aria-label="Visit MyTreks, opens in a new tab">
+                Visit MyTreks
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <!-- ============ FLAGSHIP 03 — PULSESCRIBE ============ -->
+          <article class="case" id="case-pulsescribe" data-panel="2" data-design-anchor
+                   role="group" aria-roledescription="slide" aria-label="3 of 4: PulseScribe">
+            <!-- legacy #design sub-nav target lands here -->
+            <span id="design" class="s-projects__design-anchor" aria-hidden="true"></span>
+            <div class="case__visual">
+              <figure class="device-frame case__frame">
+                <figcaption class="device-frame__bar">
+                  <span class="device-frame__dot"></span>
+                  <span class="device-frame__dot"></span>
+                  <span class="device-frame__dot"></span>
+                  <span class="case__url">figma.com / PulseScribe</span>
+                </figcaption>
+                <div class="case__screen case__screen--figma">
+                  <iframe
+                    class="case__iframe case__iframe--figma"
+                    data-lazyframe
+                    data-src="https://embed.figma.com/proto/62H6uWCA1sKf6ME08QAEXz/PulseScribe?page-id=0%3A1&node-id=22-797&embed-host=share"
+                    title="PulseScribe interactive Figma prototype"
+                    loading="lazy"
+                    allowfullscreen></iframe>
+                  <div class="case__poster" data-poster>
+                    <span class="mono">Interactive prototype</span>
+                    <a class="btn btn-ghost" href="https://www.figma.com/proto/62H6uWCA1sKf6ME08QAEXz/PulseScribe?page-id=0%3A1&node-id=22-797"
+                       target="_blank" rel="noopener noreferrer"
+                       aria-label="Open the PulseScribe prototype, opens in a new tab">Open prototype</a>
+                  </div>
+                </div>
+              </figure>
+            </div>
+
+            <div class="case__body">
+              <header class="case__head">
+                <span class="case__index mono">03<span class="case__index-of">/04</span></span>
+                <h3 class="case__title">PulseScribe</h3>
+                <p class="case__meta">
+                  <span class="mono case__role">Product Design</span>
+                  <span class="status-pill" data-status="prototype">Prototype</span>
+                </p>
+              </header>
+
+              <p class="case__hook">Voice in, structured clinical note out.</p>
+
+              <dl class="case__rows">
+                <div class="case__row">
+                  <dt class="mono">Problem</dt>
+                  <dd>Clinicians lose hours a day to documentation.</dd>
+                </div>
+                <div class="case__row">
+                  <dt class="mono">Approach</dt>
+                  <dd>Designed an AI documentation flow: capture the visit by voice, generate a structured clinical note, push to the EHR. Walkable Figma prototype.</dd>
+                </div>
+                <div class="case__row">
+                  <dt class="mono">Impact</dt>
+                  <dd>Targets less documentation time (design target, not a measured result).</dd>
+                </div>
+              </dl>
+
+              <div class="case__metric">
+                <span class="case__metric-num" data-countup data-from="0" data-to="70" data-suffix="%">70%</span>
+                <span class="case__metric-unit mono">less documentation time (target)</span>
+              </div>
+
+              <ul class="case__chips" aria-label="Tech stack">
+                <li class="chip">Figma</li>
+                <li class="chip">Whisper</li>
+                <li class="chip">GPT-4</li>
+                <li class="chip">HIPAA-aware design</li>
+              </ul>
+
+              <a class="btn btn-accent case__cta" href="https://www.figma.com/proto/62H6uWCA1sKf6ME08QAEXz/PulseScribe?page-id=0%3A1&node-id=22-797"
+                 target="_blank" rel="noopener noreferrer"
+                 data-magnetic data-cursor
+                 aria-label="Open the PulseScribe prototype, opens in a new tab">
+                Open the prototype
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <!-- ============ FLAGSHIP 04 — PATIENT RISK STRATIFICATION ============ -->
+          <article class="case" id="case-risk" data-panel="3"
+                   role="group" aria-roledescription="slide" aria-label="4 of 4: Patient Risk Stratification">
+            <div class="case__visual">
+              <figure class="device-frame case__frame">
+                <figcaption class="device-frame__bar">
+                  <span class="device-frame__dot"></span>
+                  <span class="device-frame__dot"></span>
+                  <span class="device-frame__dot"></span>
+                  <span class="case__url">risk-cohorts.tableau</span>
+                </figcaption>
+                <div class="case__screen case__screen--canvas">
+                  <canvas class="case__canvas case__canvas--full" data-canvas="scatter" aria-hidden="true"></canvas>
+                  <span class="case__canvas-note mono">Abstract visualization, PHI not shown</span>
+                </div>
+              </figure>
+            </div>
+
+            <div class="case__body">
+              <header class="case__head">
+                <span class="case__index mono">04<span class="case__index-of">/04</span></span>
+                <h3 class="case__title">Patient Risk Stratification</h3>
+                <p class="case__meta">
+                  <span class="mono case__role">Lead BA, Primary Care IPA</span>
+                  <span class="status-pill" data-status="live">Shipped</span>
+                </p>
+              </header>
+
+              <p class="case__hook">Finding the 5% of patients who drive the cost.</p>
+
+              <dl class="case__rows">
+                <div class="case__row">
+                  <dt class="mono">Problem</dt>
+                  <dd>Care teams can't manually spot who's heading for an avoidable hospitalization.</dd>
+                </div>
+                <div class="case__row">
+                  <dt class="mono">Approach</dt>
+                  <dd>Analyzed 6.5M+ records across 55K patients in Tableau to surface high-risk acute cohorts for care coordination.</dd>
+                </div>
+                <div class="case__row">
+                  <dt class="mono">Impact</dt>
+                  <dd>High-risk cohorts flagged for proactive outreach.</dd>
+                </div>
+              </dl>
+
+              <div class="case__metric">
+                <span class="case__metric-num" data-countup data-from="0" data-to="6.5" data-decimals="1" data-suffix="M+">6.5M+</span>
+                <span class="case__metric-unit mono">records / 55K patients</span>
+              </div>
+
+              <ul class="case__chips" aria-label="Tech stack">
+                <li class="chip">Tableau</li>
+                <li class="chip">SQL</li>
+                <li class="chip">Healthcare Analytics</li>
+              </ul>
+
+              <a class="btn btn-accent case__cta" href="https://github.com/chiragkhachane/healthcare-anaytics"
+                 target="_blank" rel="noopener noreferrer"
+                 data-magnetic data-cursor
+                 aria-label="See the work on GitHub, opens in a new tab">
+                See the work
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+              </a>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== BUILD LOG ===================== -->
+    <div class="s-projects__buildlog">
+      <div class="s-projects__buildlog-head" data-reveal="up">
+        <span class="eyebrow eyebrow--tick">On the bench</span>
+        <h3 class="s-projects__buildlog-title serif">Build log</h3>
+      </div>
+
+      <ul class="buildlog__grid">
+        <li class="buildlog__tile card" data-magnetic data-magnetic-strength="0.25" data-cursor data-spotlight data-reveal="up">
+          <a class="buildlog__link" href="https://github.com/chiragkhachane/Teaching_Assistant_AI"
+             target="_blank" rel="noopener noreferrer"
+             aria-label="Teaching Assistant AI on GitHub, opens in a new tab">
+            <div class="buildlog__top">
+              <span class="status-pill" data-status="build">Build</span>
+              <svg class="icon buildlog__gh" aria-hidden="true"><use href="#i-github"/></svg>
+            </div>
+            <span class="buildlog__metric serif">AI tutor</span>
+            <h4 class="buildlog__name">Teaching Assistant AI</h4>
+            <p class="buildlog__desc">LangChain + OpenAI tutor that explains, step by step.</p>
+            <details class="buildlog__more">
+              <summary class="mono">Stack</summary>
+              <ul class="buildlog__chips">
+                <li class="chip">Python</li>
+                <li class="chip">LangChain</li>
+                <li class="chip">OpenAI</li>
+              </ul>
+            </details>
+            <ul class="buildlog__chips buildlog__chips--inline" aria-label="Tech stack">
+              <li class="chip">Python</li>
+              <li class="chip">LangChain</li>
+              <li class="chip">OpenAI</li>
+            </ul>
+          </a>
+        </li>
+
+        <li class="buildlog__tile card" data-magnetic data-magnetic-strength="0.25" data-cursor data-spotlight data-reveal="up">
+          <a class="buildlog__link" href="https://github.com/chiragkhachane/insight-bridge"
+             target="_blank" rel="noopener noreferrer"
+             aria-label="Insight Bridge on GitHub, opens in a new tab">
+            <div class="buildlog__top">
+              <span class="status-pill" data-status="build">Build</span>
+              <svg class="icon buildlog__gh" aria-hidden="true"><use href="#i-github"/></svg>
+            </div>
+            <span class="buildlog__metric serif">NL → viz</span>
+            <h4 class="buildlog__name">Insight Bridge</h4>
+            <p class="buildlog__desc">Natural language in, data viz out.</p>
+            <details class="buildlog__more">
+              <summary class="mono">Stack</summary>
+              <ul class="buildlog__chips">
+                <li class="chip">Python</li>
+                <li class="chip">Plotly</li>
+                <li class="chip">Flask</li>
+              </ul>
+            </details>
+            <ul class="buildlog__chips buildlog__chips--inline" aria-label="Tech stack">
+              <li class="chip">Python</li>
+              <li class="chip">Plotly</li>
+              <li class="chip">Flask</li>
+            </ul>
+          </a>
+        </li>
+
+        <li class="buildlog__tile card" data-magnetic data-magnetic-strength="0.25" data-cursor data-spotlight data-reveal="up">
+          <a class="buildlog__link" href="https://github.com/chiragkhachane/n8n-linkedin-job-search"
+             target="_blank" rel="noopener noreferrer"
+             aria-label="Job-Search Automation on GitHub, opens in a new tab">
+            <div class="buildlog__top">
+              <span class="status-pill" data-status="build">Build</span>
+              <svg class="icon buildlog__gh" aria-hidden="true"><use href="#i-github"/></svg>
+            </div>
+            <span class="buildlog__metric serif">n8n flow</span>
+            <h4 class="buildlog__name">Job-Search Automation</h4>
+            <p class="buildlog__desc">n8n workflow that scrapes and routes LinkedIn job leads.</p>
+            <details class="buildlog__more">
+              <summary class="mono">Stack</summary>
+              <ul class="buildlog__chips">
+                <li class="chip">n8n</li>
+                <li class="chip">Webhooks</li>
+                <li class="chip">APIs</li>
+              </ul>
+            </details>
+            <ul class="buildlog__chips buildlog__chips--inline" aria-label="Tech stack">
+              <li class="chip">n8n</li>
+              <li class="chip">Webhooks</li>
+              <li class="chip">APIs</li>
+            </ul>
+          </a>
+        </li>
+      </ul>
+
+      <a class="s-projects__more mono" href="https://github.com/chiragkhachane"
+         target="_blank" rel="noopener noreferrer"
+         data-magnetic data-cursor
+         aria-label="More projects on GitHub, opens in a new tab">
+        More on GitHub
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+
+  </div>
+</section>

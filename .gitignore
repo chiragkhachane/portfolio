@@ -38,3 +38,7 @@ build/
 # API Keys (keep secure!)
 config.js
 secrets.js
+.gstack/
+
+# Impeccable design skill (local tool)
+.github/skills/

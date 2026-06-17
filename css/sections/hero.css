@@ -1,0 +1,261 @@
+/* ============================================================
+   hero.css — restored 3-column hero (the signature).
+     LEFT   status badge + big display headline (scramble "AI")
+     CENTER transparent portrait cutout, large, hero-local 3D canvas behind
+     RIGHT  intro paragraph + CTAs
+   Full-bleed WHITE section. Heavy Archivo Expanded display type, one red accent.
+   Owner: Foundation.
+   ============================================================ */
+
+.s-hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-block: clamp(6rem, 12vh, 9rem) 0;
+  background: var(--bg);
+  overflow: clip;
+}
+
+/* The hero 3D field was removed by direction — the hero is now a clean,
+   flat white editorial layout (headline · portrait · intro). No canvas,
+   no scrim. */
+
+/* ---- 3-column grid: left | center cutout | right ----
+   The grid is BOTTOM-ALIGNED so the portrait sits planted on the hero
+   baseline (grounded by a soft contact shadow). Side columns are vertically
+   centred against the tall photo column via their own padding. ---- */
+.s-hero__grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--container-wide);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  display: grid;
+  /* Side columns are balanced and given a floor so the headline's intrinsic
+     width can't starve the intro column (which was wrapping to ~12ch). */
+  grid-template-columns: minmax(0, 1fr) min(48vw, 660px) minmax(0, 1fr);
+  align-items: end;
+  column-gap: clamp(1.5rem, 3vw, 3.5rem);
+}
+
+/* ---- LEFT: status + headline ----
+   Sits low against the tall photo column, lifted off the baseline so the
+   headline reads as a planted block beside the portrait. */
+.s-hero__left {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 3vh, 2rem);
+  justify-self: start;
+  padding-bottom: clamp(2rem, 8vh, 6rem);
+}
+
+.s-hero__status {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  align-self: start;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--text-soft);
+  padding: .45rem .9rem .45rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+}
+.s-hero__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent-glow);
+  animation: heroPing 2.6s var(--ease-out) infinite;
+}
+@keyframes heroPing {
+  0%   { box-shadow: 0 0 0 0 var(--accent-glow); }
+  70%  { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+.s-hero__headline {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.5rem, .8rem + 4.8vw, 5.4rem);
+  line-height: 0.95;
+  letter-spacing: -.03em;
+  color: var(--text);
+}
+.s-hero__line { display: block; will-change: transform; }
+/* masked-line reveal: hero.js wraps each line in this clipped row so the words
+   wipe up from below. Inline-block clip; unclipped by JS after the reveal. */
+.s-hero__line-mask {
+  display: block;
+  overflow: hidden;
+  /* tiny vertical breathing room so the clip never shaves a descender mid-anim */
+  padding-block: 0.02em;
+}
+.s-hero__headline .accent-word { color: var(--accent); font-style: normal; transition: color var(--dur-base) var(--ease-out); }
+.s-hero__headline .accent-word:hover { color: var(--accent-press); }
+/* scramble keeps width stable; the scramble helper pre-sizes min-width on tier>=1 */
+.s-hero__headline .scramble { display: inline-block; }
+
+/* ---- Hero hover effects (the photo must NOT move on hover) ----
+   Interactive feedback comes from the status pill, the accent word, the social
+   icon and a soft accent RIM-LIGHT on the portrait — all filter/color only, so
+   the photo stays planted. */
+.s-hero__status {
+  transition: border-color var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out);
+}
+.s-hero__status:hover { border-color: var(--accent); color: var(--text); }
+
+.s-hero__photo-img { transition: filter var(--dur-slow) var(--ease-out); }
+.s-hero__photo:hover .s-hero__photo-img {
+  filter: drop-shadow(0 34px 48px oklch(18% 0 0 / .20))
+          drop-shadow(0 0 30px var(--accent-glow));
+}
+
+.s-hero__cta .btn-icon {
+  transition: color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out),
+              transform var(--dur-base) var(--ease-out);
+}
+.s-hero__cta .btn-icon:hover { color: var(--accent); transform: translateY(-2px); }
+
+/* ---- CENTER: portrait cutout (transparent PNG) ----
+   Commanding center column, bottom-grounded (align-self:end). A soft elliptical
+   contact shadow under the figure plants it on the white field; no frame box. */
+.s-hero__photo {
+  grid-column: 2;
+  position: relative;
+  justify-self: center;
+  align-self: end;
+  width: 100%;
+  max-width: min(50vw, 682px);
+}
+/* ground contact: a soft elliptical shadow pooled under the cutout */
+.s-hero__photo::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1.5%;
+  width: 78%;
+  height: 4.5%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center,
+              oklch(18% 0 0 / .22) 0%,
+              oklch(18% 0 0 / .10) 45%,
+              transparent 72%);
+  filter: blur(6px);
+  z-index: -1;
+  pointer-events: none;
+}
+.s-hero__photo-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  will-change: transform;
+  /* a soft contact shadow grounds the cutout on the white field */
+  filter: drop-shadow(0 34px 48px oklch(18% 0 0 / .20));
+}
+
+/* ---- RIGHT: intro + CTAs ---- */
+.s-hero__right {
+  grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 2.5vh, 1.75rem);
+  justify-self: end;
+  max-width: 42ch;
+  padding-bottom: clamp(2rem, 8vh, 6rem);
+}
+.s-hero__lead {
+  font-size: var(--fs-lead);
+  line-height: 1.42;
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+.s-hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; }
+/* editorial CTAs: squared corners, denser tracking. .btn base lives in
+   components.css; we only tune the hero-scoped shape so it reads editorial. */
+.s-hero__cta .btn {
+  border-radius: var(--r-sm);
+  letter-spacing: .01em;
+  will-change: transform, opacity;
+}
+.s-hero__cta .btn-icon { will-change: transform, opacity; }
+
+/* ---- scroll cue: pinned bottom-right so it never lifts the grid ---- */
+.s-hero__scroll {
+  position: absolute;
+  z-index: 3;
+  right: var(--gutter);
+  bottom: clamp(1.5rem, 4vh, 2.5rem);
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text);
+  transition: gap var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+.s-hero__scroll:hover { gap: 1rem; color: var(--accent); }
+.s-hero__scroll-arrow { transform: rotate(90deg); width: 1.05em; height: 1.05em; }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+/* Tablet: collapse the side columns under the cutout into a stack but keep
+   the headline dominant. Cutout shrinks. */
+@media (max-width: 960px) {
+  .s-hero { justify-content: center; }
+  .s-hero__grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "left   photo"
+      "right  photo";
+    align-items: end;
+    row-gap: clamp(1.5rem, 4vh, 2.5rem);
+  }
+  .s-hero__left  { grid-area: left; grid-column: auto; padding-bottom: 0; }
+  .s-hero__right { grid-area: right; grid-column: auto; justify-self: start; max-width: 46ch; padding-bottom: clamp(.5rem, 3vh, 2rem); }
+  .s-hero__photo {
+    grid-area: photo; grid-column: auto;
+    max-width: min(56vw, 520px);
+    align-self: end;
+    justify-self: end;
+  }
+}
+
+/* Phone: single column. Cutout sits between headline and intro, smaller. */
+@media (max-width: 640px) {
+  .s-hero {
+    padding-block: clamp(6rem, 16vh, 8rem) clamp(2.5rem, 6vh, 3.5rem);
+    justify-content: center;
+  }
+  .s-hero__grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "left"
+      "photo"
+      "right";
+    align-items: stretch;
+    row-gap: clamp(1.75rem, 5vh, 2.5rem);
+    text-align: left;
+  }
+  .s-hero__left, .s-hero__right { grid-column: auto; justify-self: start; padding-bottom: 0; }
+  .s-hero__photo {
+    grid-area: photo; grid-column: auto;
+    justify-self: center;
+    align-self: center;
+    max-width: min(78vw, 360px);
+  }
+  .s-hero__headline { font-size: clamp(2.4rem, 10.5vw, 3.6rem); }
+  .s-hero__cta { width: 100%; }
+  .s-hero__cta .btn { flex: 1 1 auto; text-align: center; }
+  .s-hero__scroll { display: none; }
+}

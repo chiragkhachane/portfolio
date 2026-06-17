@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">NeuroQuest memory care product concept</title>
+  <desc id="desc">A product interface concept showing a memory timeline, voice recall, caregiver collaboration, and safety tracking for dementia care.</desc>
+  <rect width="1280" height="720" fill="#0b0b0b"/>
+  <rect x="64" y="58" width="1152" height="604" rx="18" fill="#f7f7f4"/>
+  <rect x="64" y="58" width="1152" height="82" rx="18" fill="#151515"/>
+  <text x="104" y="111" font-family="Archivo, Arial, sans-serif" font-size="30" font-weight="800" fill="#f7f7f4">NeuroQuest</text>
+  <text x="1018" y="108" font-family="Archivo, Arial, sans-serif" font-size="18" font-weight="600" fill="#e5302a">MEMORY CARE MVP</text>
+  <rect x="104" y="180" width="315" height="420" rx="16" fill="#ffffff" stroke="#deded8"/>
+  <text x="132" y="226" font-family="Archivo, Arial, sans-serif" font-size="22" font-weight="800" fill="#151515">Patient Profile</text>
+  <circle cx="170" cy="285" r="42" fill="#e5302a" opacity="0.92"/>
+  <path d="M145 300c10-29 40-29 50 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="170" cy="274" r="14" fill="#fff"/>
+  <text x="132" y="362" font-family="Archivo, Arial, sans-serif" font-size="18" font-weight="700" fill="#151515">Memory Timeline</text>
+  <text x="132" y="392" font-family="Archivo, Arial, sans-serif" font-size="15" fill="#555">Photos, videos, and voice notes</text>
+  <text x="132" y="446" font-family="Archivo, Arial, sans-serif" font-size="18" font-weight="700" fill="#151515">Family Collaboration</text>
+  <text x="132" y="476" font-family="Archivo, Arial, sans-serif" font-size="15" fill="#555">Approved caregivers update context</text>
+  <text x="132" y="530" font-family="Archivo, Arial, sans-serif" font-size="18" font-weight="700" fill="#151515">Safety Tracking</text>
+  <text x="132" y="560" font-family="Archivo, Arial, sans-serif" font-size="15" fill="#555">Real-time location and check-ins</text>
+  <rect x="472" y="180" width="674" height="420" rx="16" fill="#101010"/>
+  <text x="512" y="230" font-family="Archivo, Arial, sans-serif" font-size="24" font-weight="800" fill="#f7f7f4">Recall session</text>
+  <text x="512" y="262" font-family="Archivo, Arial, sans-serif" font-size="16" fill="#b8b8b8">Voice assistant retrieves trusted memories from the family timeline.</text>
+  <line x1="558" y1="382" x2="1058" y2="382" stroke="#3a3a3a" stroke-width="2"/>
+  <circle cx="596" cy="382" r="36" fill="#e5302a"/>
+  <circle cx="746" cy="382" r="28" fill="#f3c74f"/>
+  <circle cx="902" cy="382" r="32" fill="#5ac18e"/>
+  <circle cx="1058" cy="382" r="26" fill="#6aa5ff"/>
+  <text x="544" y="463" font-family="Archivo, Arial, sans-serif" font-size="15" font-weight="700" fill="#f7f7f4">Photo</text>
+  <text x="718" y="463" font-family="Archivo, Arial, sans-serif" font-size="15" font-weight="700" fill="#f7f7f4">Voice</text>
+  <text x="868" y="463" font-family="Archivo, Arial, sans-serif" font-size="15" font-weight="700" fill="#f7f7f4">Mood</text>
+  <text x="1022" y="463" font-family="Archivo, Arial, sans-serif" font-size="15" font-weight="700" fill="#f7f7f4">Care</text>
+  <rect x="512" y="510" width="238" height="54" rx="27" fill="#e5302a"/>
+  <text x="544" y="545" font-family="Archivo, Arial, sans-serif" font-size="16" font-weight="800" fill="#fff">Play familiar memory</text>
+  <rect x="780" y="510" width="280" height="54" rx="27" fill="none" stroke="#f7f7f4" opacity="0.34"/>
+  <text x="812" y="545" font-family="Archivo, Arial, sans-serif" font-size="16" font-weight="700" fill="#f7f7f4">Notify approved caregiver</text>
+</svg>

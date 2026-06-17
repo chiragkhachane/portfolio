@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">Insight Bridge conversational analytics dashboard</title>
+  <desc id="desc">A data analytics interface showing a CSV upload, English question, generated chart, and statistical answer.</desc>
+  <rect width="1280" height="720" fill="#0b0b0b"/>
+  <rect x="60" y="54" width="1160" height="612" rx="20" fill="#ffffff"/>
+  <rect x="60" y="54" width="1160" height="78" rx="20" fill="#141414"/>
+  <text x="102" y="104" font-family="Archivo, Arial, sans-serif" font-size="30" font-weight="800" fill="#f7f7f4">Insight Bridge</text>
+  <text x="985" y="102" font-family="Archivo, Arial, sans-serif" font-size="17" font-weight="700" fill="#e5302a">CSV TO ANSWERS</text>
+  <rect x="102" y="172" width="332" height="428" rx="16" fill="#f5f5f2" stroke="#deded8"/>
+  <text x="132" y="218" font-family="Archivo, Arial, sans-serif" font-size="20" font-weight="800" fill="#111">Ask your data</text>
+  <rect x="132" y="248" width="254" height="52" rx="10" fill="#fff" stroke="#deded8"/>
+  <text x="154" y="281" font-family="Archivo, Arial, sans-serif" font-size="15" fill="#555">sales_data.csv uploaded</text>
+  <rect x="132" y="328" width="254" height="94" rx="14" fill="#111"/>
+  <text x="154" y="361" font-family="Archivo, Arial, sans-serif" font-size="15" fill="#f7f7f4">Show average purchase</text>
+  <text x="154" y="388" font-family="Archivo, Arial, sans-serif" font-size="15" fill="#f7f7f4">amount by gender</text>
+  <rect x="132" y="462" width="254" height="78" rx="14" fill="#fff" stroke="#deded8"/>
+  <text x="154" y="493" font-family="Archivo, Arial, sans-serif" font-size="15" font-weight="700" fill="#111">Assistant</text>
+  <text x="154" y="520" font-family="Archivo, Arial, sans-serif" font-size="14" fill="#555">Generated chart and summary.</text>
+  <rect x="486" y="172" width="350" height="428" rx="16" fill="#111"/>
+  <text x="522" y="220" font-family="Archivo, Arial, sans-serif" font-size="21" font-weight="800" fill="#f7f7f4">Generated visualization</text>
+  <line x1="540" y1="520" x2="790" y2="520" stroke="#454545"/>
+  <line x1="540" y1="270" x2="540" y2="520" stroke="#454545"/>
+  <rect x="576" y="400" width="38" height="120" fill="#e5302a"/>
+  <rect x="646" y="352" width="38" height="168" fill="#f3c74f"/>
+  <rect x="716" y="430" width="38" height="90" fill="#5aa2ff"/>
+  <path d="M560 338c56 20 94-52 148-18 34 22 52 2 78-30" fill="none" stroke="#5ac18e" stroke-width="5" stroke-linecap="round"/>
+  <text x="548" y="558" font-family="Archivo, Arial, sans-serif" font-size="14" fill="#b8b8b8">Matplotlib / Plotly output</text>
+  <rect x="880" y="172" width="298" height="428" rx="16" fill="#f5f5f2" stroke="#deded8"/>
+  <text x="914" y="220" font-family="Archivo, Arial, sans-serif" font-size="21" font-weight="800" fill="#111">Answer</text>
+  <text x="914" y="266" font-family="Archivo, Arial, sans-serif" font-size="48" font-weight="900" fill="#e5302a">$134.62</text>
+  <text x="914" y="301" font-family="Archivo, Arial, sans-serif" font-size="15" fill="#555">highest average purchase</text>
+  <rect x="914" y="346" width="220" height="1" fill="#d8d8d3"/>
+  <text x="914" y="388" font-family="Archivo, Arial, sans-serif" font-size="16" font-weight="700" fill="#111">Detected pattern</text>
+  <text x="914" y="420" font-family="Archivo, Arial, sans-serif" font-size="14" fill="#555">Segment difference is statistically visible.</text>
+  <text x="914" y="475" font-family="Archivo, Arial, sans-serif" font-size="16" font-weight="700" fill="#111">No SQL required</text>
+  <text x="914" y="507" font-family="Archivo, Arial, sans-serif" font-size="14" fill="#555">Plain English question to chart.</text>
+</svg>
