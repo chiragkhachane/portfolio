@@ -25,7 +25,7 @@ Voice: confident, specific, senior operator. Concrete nouns + real numbers over 
 
 ## Why-Me cards (4) — custom SVG icon, no emoji
 1. **Strategy I can build** — I set the roadmap and write the code. The plan survives contact with engineering because I've shipped it myself.
-2. **Outcomes, not output** — Every product ties to a number: $2M in cost cut at Accenture, 25% faster reporting at Third Estate, 55K patients risk-stratified.
+2. **Outcomes, not output** — Every product ties to a number: $3M in savings at Accenture, 25% faster reporting at Third Estate, 55K patients risk-stratified.
 3. **Regulated by default** — HIPAA-compliant from the first commit. I ship healthcare AI that legal and clinicians both sign off on.
 4. **0 to 1, fast** — Founder of Vantrexia, founding PM at MyTreks.ai. I take products from blank repo to live, not just slideware.
 
@@ -49,7 +49,7 @@ Voice: confident, specific, senior operator. Concrete nouns + real numbers over 
   Bullets: 6.5M+ records, 55K patients · Flagged high-risk acute cohorts · Tableau risk-stratification dashboards
 - **Accenture** — Business Intelligence Analyst · Aug 2021–May 2023
   Desc: Automated enterprise reporting for Fortune 500 clients and took cost out of the stack.
-  Bullets: $2M cost reduction · 10% revenue growth on AWS · 40% faster reporting (Excel → Power BI)
+  Bullets: $3M savings · 10% revenue growth on AWS · 40% faster reporting (Excel → Power BI)
 - **Atreya Innovations** — Data Scientist · Jul 2020–Jul 2021
   Desc: Built an ML ensemble that reads vitals from a phone camera (PPG).
   Bullets: LSTM + CatBoost + KNN + AdaBoost ensemble · 10% F1 improvement · PPG-from-camera, shipped to web via API

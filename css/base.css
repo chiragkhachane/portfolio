@@ -128,6 +128,28 @@ h1, h2, h3, h4 { text-wrap: balance; }
   z-index: var(--z-content);
 }
 
+.section-cinema-shutter {
+  position: fixed;
+  inset: 0 0 auto;
+  height: min(22vh, 190px);
+  z-index: calc(var(--z-nav) - 1);
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom,
+      var(--accent) 0,
+      var(--accent) 2px,
+      color-mix(in oklch, var(--accent) 16%, transparent) 2px,
+      transparent 100%);
+  transform: translateY(-120%);
+  transform-origin: top center;
+  opacity: 0;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-cinema-shutter { display: none; }
+}
+
 /* Dark feature sections actually paint their surface + text. Any element
    carrying data-theme="dark" (a <section>, <nav>, <footer> ...) gets the
    black ground + near-white ink. Tokens.css flips the aliases; this applies

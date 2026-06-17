@@ -1,6 +1,6 @@
 /* ============================================================
    js/sections/projects.js - "Operating Theatre"
-   Pinned horizontal gallery of 4 flagships (desktop, tier>=1),
+  Pinned horizontal gallery of 4 flagships (desktop, tier>=1),
    vertical stack on mobile/reduced-motion. Count-up metrics,
    generative canvas placeholders, lazy iframes, build-log
    spotlight. All enhancement only; markup is visible without JS.

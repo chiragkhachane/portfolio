@@ -51,11 +51,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
 
-    <!-- Calendly link widget (async) -->
-    <link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript><link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet"></noscript>
-    <script src="https://assets.calendly.com/assets/external/widget.js" type="text/javascript" async></script>
-
     <!-- ES module shims polyfill (import maps for older browsers) -->
     <script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
 
@@ -77,20 +72,20 @@
 
     <!-- Stylesheets (cascade: tokens -> base -> components -> sections, hero last) -->
     <link rel="stylesheet" href="css/tokens.css?v=6">
-    <link rel="stylesheet" href="css/base.css?v=6">
+    <link rel="stylesheet" href="css/base.css?v=8">
     <link rel="stylesheet" href="css/components.css?v=6">
     <link rel="stylesheet" href="css/sections/nav.css?v=6">
-    <link rel="stylesheet" href="css/sections/strips.css?v=6">
-    <link rel="stylesheet" href="css/sections/about.css?v=6">
+    <link rel="stylesheet" href="css/sections/strips.css?v=13">
+    <link rel="stylesheet" href="css/sections/about.css?v=10">
     <link rel="stylesheet" href="css/sections/experience.css?v=6">
-    <link rel="stylesheet" href="css/sections/projects.css?v=6">
-    <link rel="stylesheet" href="css/sections/testimonials.css?v=6">
-    <link rel="stylesheet" href="css/sections/contact.css?v=6">
+    <link rel="stylesheet" href="css/sections/projects.css?v=11">
+    <link rel="stylesheet" href="css/sections/testimonials.css?v=9">
+    <link rel="stylesheet" href="css/sections/contact.css?v=9">
     <link rel="stylesheet" href="css/sections/footer.css?v=6">
     <link rel="stylesheet" href="css/sections/hero.css?v=6">
 
     <!-- App entry -->
-    <script type="module" src="js/main.js?v=7"></script>
+    <script type="module" src="js/main.js?v=8"></script>
 
     <!-- JSON-LD Person -->
     <script type="application/ld+json">
@@ -454,7 +449,7 @@
                     <svg class="whyme-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-growth"/></svg>
                   </span>
                   <h4 class="whyme-tile__title serif">Outcomes, not output</h4>
-                  <p class="whyme-tile__body">Every product ties to a number: $2M in cost cut at Accenture, 25% faster reporting at Third Estate, 55K patients risk-stratified.</p>
+                  <p class="whyme-tile__body">Every product ties to a number: $3M in savings at Accenture, 25% faster reporting at Third Estate, 55K patients risk-stratified.</p>
                 </li>
                 <li class="whyme-tile" data-reveal="up" data-cursor>
                   <span class="whyme-tile__icon" aria-hidden="true">
@@ -699,7 +694,7 @@
                     <p class="exp-card__dates mono">Aug 2021, May 2023</p>
                     <p class="exp-card__desc">Automated enterprise reporting for Fortune 500 clients and took cost out of the stack.</p>
                     <ul class="exp-card__bullets">
-                      <li>$2M cost reduction</li>
+                      <li>$3M savings</li>
                       <li>10% revenue growth on AWS</li>
                       <li>40% faster reporting (Excel → Power BI)</li>
                     </ul>
@@ -764,7 +759,7 @@
 
             <div class="section-head s-projects__head" data-reveal="up">
               <h2 class="section-title">Selected <span class="accent-word">Work</span></h2>
-              <p class="lead">Four products I'd put my name on, plus what's on the bench.</p>
+              <p class="lead">Four products I'd put my name on, plus additional builds from the bench.</p>
             </div>
 
             <!-- ===================== OPERATING THEATRE (flagships) ===================== -->
@@ -877,7 +872,7 @@
                       </ul>
 
                       <p class="case__note">PulseScribe, the voice to clinical note flow, is part of the Vantrexia platform.
-                        <a class="case__inline-link" href="https://www.figma.com/proto/62H6uWCA1sKf6ME08QAEXz/PulseScribe?page-id=0%3A1&node-id=22-797"
+                        <a class="case__inline-link" href="https://www.figma.com/proto/62H6uWCA1sKf6ME08QAEXz/PulseScribe?page-id=0%3A1&amp;node-id=22-797"
                            target="_blank" rel="noopener noreferrer"
                            aria-label="Open the PulseScribe prototype, opens in a new tab">See the prototype</a>
                       </p>
@@ -962,10 +957,6 @@
                       </a>
                     </div>
                   </article>
-
-                  <!-- PulseScribe (voice to clinical note) folded into Vantrexia (panel 01).
-                       The standalone PulseScribe flagship was removed by direction; its Figma
-                       prototype now lives as a secondary link inside the Vantrexia case. -->
 
                   <!-- ============ FLAGSHIP 03, PATIENT RISK STRATIFICATION ============ -->
                   <article class="case" id="case-risk" data-panel="2"
@@ -1107,97 +1098,64 @@
               </div>
             </div>
 
-            <!-- ===================== BUILD LOG ===================== -->
-            <div class="s-projects__buildlog">
+            <!-- ===================== ADDITIONAL PROJECTS ===================== -->
+            <div class="s-projects__buildlog s-projects__additional">
               <div class="s-projects__buildlog-head" data-reveal="up">
-                <h3 class="s-projects__buildlog-title serif">Build log</h3>
-                <p class="s-projects__buildlog-sub">Smaller experiments and tools, built fast. The code is on GitHub.</p>
+                <h3 class="s-projects__buildlog-title serif">Additional projects</h3>
+                <p class="s-projects__buildlog-sub">More builds from the bench: product concepts, analytics tools, automation, and clinical demos.</p>
               </div>
 
-              <ul class="buildlog__grid">
+              <ul class="buildlog__grid buildlog__grid--additional">
                 <li class="buildlog__tile card" data-magnetic data-magnetic-strength="0.25" data-cursor data-spotlight data-reveal="up">
-                  <a class="buildlog__link" href="https://github.com/chiragkhachane/Teaching_Assistant_AI"
-                     target="_blank" rel="noopener noreferrer"
-                     aria-label="Teaching Assistant AI on GitHub, opens in a new tab">
-                    <div class="buildlog__top">
-                      <span class="buildlog__cat mono">AI tutor</span>
-                      <svg class="icon buildlog__gh" aria-hidden="true"><use href="#i-github"/></svg>
-                    </div>
-                    <h4 class="buildlog__name">Teaching Assistant AI</h4>
-                    <p class="buildlog__desc">LangChain + OpenAI tutor that explains, step by step.</p>
-                    <details class="buildlog__more">
-                      <summary class="mono">Stack</summary>
-                      <ul class="buildlog__chips">
-                        <li class="chip">Python</li>
-                        <li class="chip">LangChain</li>
-                        <li class="chip">OpenAI</li>
-                      </ul>
-                    </details>
-                    <ul class="buildlog__chips buildlog__chips--inline" aria-label="Tech stack">
-                      <li class="chip">Python</li>
-                      <li class="chip">LangChain</li>
-                      <li class="chip">OpenAI</li>
-                    </ul>
+                  <a class="buildlog__link" href="https://github.com/chiragkhachane/NeuroQuest" target="_blank" rel="noopener noreferrer" aria-label="NeuroQuest on GitHub, opens in a new tab">
+                    <figure class="buildlog__media">
+                      <img class="buildlog__media-img" src="assets/neuroquest-concept.svg" alt="NeuroQuest memory timeline and caregiver support product concept" loading="lazy" decoding="async">
+                    </figure>
+                    <div class="buildlog__top"><span class="buildlog__cat mono">Product concept</span><svg class="icon buildlog__gh" aria-hidden="true"><use href="#i-github"/></svg></div>
+                    <h4 class="buildlog__name">NeuroQuest</h4>
+                    <p class="buildlog__desc">Memory, communication, safety, and caregiver support for Alzheimer's and dementia care.</p>
+                    <ul class="buildlog__chips buildlog__chips--inline" aria-label="Tech stack"><li class="chip">Healthcare UX</li><li class="chip">MVP Roadmap</li><li class="chip">Voice Assistant</li></ul>
                   </a>
                 </li>
 
                 <li class="buildlog__tile card" data-magnetic data-magnetic-strength="0.25" data-cursor data-spotlight data-reveal="up">
-                  <a class="buildlog__link" href="https://github.com/chiragkhachane/insight-bridge"
-                     target="_blank" rel="noopener noreferrer"
-                     aria-label="Insight Bridge on GitHub, opens in a new tab">
-                    <div class="buildlog__top">
-                      <span class="buildlog__cat mono">NL → viz</span>
-                      <svg class="icon buildlog__gh" aria-hidden="true"><use href="#i-github"/></svg>
-                    </div>
+                  <a class="buildlog__link" href="https://github.com/chiragkhachane/insight-bridge" target="_blank" rel="noopener noreferrer" aria-label="Insight Bridge on GitHub, opens in a new tab">
+                    <figure class="buildlog__media">
+                      <img class="buildlog__media-img" src="assets/insight-bridge-dashboard.svg" alt="Insight Bridge dashboard showing a CSV question, generated chart, and answer" loading="lazy" decoding="async">
+                    </figure>
+                    <div class="buildlog__top"><span class="buildlog__cat mono">NL analytics</span><svg class="icon buildlog__gh" aria-hidden="true"><use href="#i-github"/></svg></div>
                     <h4 class="buildlog__name">Insight Bridge</h4>
-                    <p class="buildlog__desc">Natural language in, data viz out.</p>
-                    <details class="buildlog__more">
-                      <summary class="mono">Stack</summary>
-                      <ul class="buildlog__chips">
-                        <li class="chip">Python</li>
-                        <li class="chip">Plotly</li>
-                        <li class="chip">Flask</li>
-                      </ul>
-                    </details>
-                    <ul class="buildlog__chips buildlog__chips--inline" aria-label="Tech stack">
-                      <li class="chip">Python</li>
-                      <li class="chip">Plotly</li>
-                      <li class="chip">Flask</li>
-                    </ul>
+                    <p class="buildlog__desc">Realtime analytics from CSV data. Ask in English; get charts, stats, and insights back.</p>
+                    <ul class="buildlog__chips buildlog__chips--inline" aria-label="Tech stack"><li class="chip">Python</li><li class="chip">LangChain</li><li class="chip">Streamlit</li></ul>
                   </a>
                 </li>
 
                 <li class="buildlog__tile card" data-magnetic data-magnetic-strength="0.25" data-cursor data-spotlight data-reveal="up">
-                  <a class="buildlog__link" href="https://github.com/chiragkhachane/n8n-linkedin-job-search"
-                     target="_blank" rel="noopener noreferrer"
-                     aria-label="Job-Search Automation on GitHub, opens in a new tab">
-                    <div class="buildlog__top">
-                      <span class="buildlog__cat mono">n8n flow</span>
-                      <svg class="icon buildlog__gh" aria-hidden="true"><use href="#i-github"/></svg>
-                    </div>
-                    <h4 class="buildlog__name">Job-Search Automation</h4>
-                    <p class="buildlog__desc">n8n workflow that scrapes and routes LinkedIn job leads.</p>
-                    <details class="buildlog__more">
-                      <summary class="mono">Stack</summary>
-                      <ul class="buildlog__chips">
-                        <li class="chip">n8n</li>
-                        <li class="chip">Webhooks</li>
-                        <li class="chip">APIs</li>
-                      </ul>
-                    </details>
-                    <ul class="buildlog__chips buildlog__chips--inline" aria-label="Tech stack">
-                      <li class="chip">n8n</li>
-                      <li class="chip">Webhooks</li>
-                      <li class="chip">APIs</li>
-                    </ul>
+                  <a class="buildlog__link" href="https://github.com/chiragkhachane/n8n-linkedin-job-search" target="_blank" rel="noopener noreferrer" aria-label="n8n production automation on GitHub, opens in a new tab">
+                    <figure class="buildlog__media">
+                      <img class="buildlog__media-img" src="assets/n8n-production-workflow.svg" alt="n8n production workflow diagram with webhook, filter, API, and notification steps" loading="lazy" decoding="async">
+                    </figure>
+                    <div class="buildlog__top"><span class="buildlog__cat mono">n8n prod</span><svg class="icon buildlog__gh" aria-hidden="true"><use href="#i-github"/></svg></div>
+                    <h4 class="buildlog__name">n8n Production Automation</h4>
+                    <p class="buildlog__desc">A deployed automation workflow using webhooks, APIs, and routing logic.</p>
+                    <ul class="buildlog__chips buildlog__chips--inline" aria-label="Tech stack"><li class="chip">n8n</li><li class="chip">Webhooks</li><li class="chip">APIs</li></ul>
+                  </a>
+                </li>
+
+                <li class="buildlog__tile card" data-magnetic data-magnetic-strength="0.25" data-cursor data-spotlight data-reveal="up">
+                  <a class="buildlog__link" href="https://primary-care-emr.lovable.app" target="_blank" rel="noopener noreferrer" aria-label="Primary Care EMR demo, opens in a new tab">
+                    <figure class="buildlog__media">
+                      <img class="buildlog__media-img" src="assets/primary-care-emr-demo.svg" alt="Primary Care EMR demo sign-in screen with clinical workspace security cues" loading="lazy" decoding="async">
+                    </figure>
+                    <div class="buildlog__top"><span class="buildlog__cat mono">Clinical demo</span><svg class="icon buildlog__gh" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+                    <h4 class="buildlog__name">Primary Care EMR Demo</h4>
+                    <p class="buildlog__desc">A protected Vantrexia clinical workspace prototype with role-based access and audit cues.</p>
+                    <ul class="buildlog__chips buildlog__chips--inline" aria-label="Tech stack"><li class="chip">Clinical UX</li><li class="chip">RBAC</li><li class="chip">Audit Logging</li></ul>
                   </a>
                 </li>
               </ul>
 
-              <a class="s-projects__more mono" href="https://github.com/chiragkhachane"
-                 target="_blank" rel="noopener noreferrer"
-                 data-magnetic data-cursor
-                 aria-label="More projects on GitHub, opens in a new tab">
+              <a class="s-projects__more mono" href="https://github.com/chiragkhachane" target="_blank" rel="noopener noreferrer" data-magnetic data-cursor aria-label="More projects on GitHub, opens in a new tab">
                 More on GitHub
                 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
               </a>
@@ -1317,12 +1275,21 @@
             </div>
 
             <div class="s-contact__panel" data-reveal="up">
-              <!-- Inline Calendly scheduler (widget.js auto-mounts this from the
-                   data-url; book directly in the page instead of a contact form) -->
-              <div class="calendly-inline-widget s-contact__calendly-embed"
-                   data-url="https://calendly.com/chiragkhachane-ck71/30min?hide_gdpr_banner=1&hide_event_type_details=0&primary_color=e5302a"
-                   style="min-width:320px;height:720px;"
-                   aria-label="Book a 30-minute call with Chirag"></div>
+                  <!-- Calendly is lazy-mounted by js/sections/contact.js so it
+                    never blocks initial page load. -->
+                  <div class="s-contact__calendly-embed"
+                    data-calendly-embed
+                    data-url="https://calendly.com/chiragkhachane-ck71/30min?hide_gdpr_banner=1&hide_event_type_details=0&primary_color=e5302a"
+                    aria-label="Book a 30-minute call with Chirag">
+                 <div class="s-contact__calendly-shell">
+                   <button class="btn btn-accent" type="button" data-calendly-load>
+                  Book 30 min
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+                   </button>
+                   <a class="s-contact__calendly-direct mono" href="https://calendly.com/chiragkhachane-ck71/30min"
+                   target="_blank" rel="noopener noreferrer">Open Calendly</a>
+                 </div>
+                  </div>
               <noscript>
                 <a class="btn btn-accent" href="https://calendly.com/chiragkhachane-ck71/30min"
                    target="_blank" rel="noopener noreferrer">Book 30 minutes on Calendly</a>

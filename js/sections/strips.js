@@ -29,11 +29,10 @@ export function init(ctx) {
   const trustedTrack  = root.querySelector('.strips-trusted__track');
 
   if (featuredTrack) {
-    buildMarquee(featuredTrack, { gsap, ScrollTrigger, speed: 30, pauseOnHover: true });
+    buildMarquee(featuredTrack, { gsap, ScrollTrigger, speed: 56, pauseOnHover: false, velocityCoupled: false });
   }
   if (trustedTrack) {
-    // pause on hover so hovering a logo (to reveal brand color) is comfortable
-    buildMarquee(trustedTrack, { gsap, ScrollTrigger, speed: 36, pauseOnHover: true });
+    buildMarquee(trustedTrack, { gsap, ScrollTrigger, speed: 42, pauseOnHover: false, velocityCoupled: false });
   }
 
   // ---- Subtle layered parallax (the three beats drift at slightly
@@ -54,7 +53,7 @@ export function init(ctx) {
 /* Marquee: clone children to fill >=2x viewport, animate x, couple   */
 /* timeScale to scroll velocity (direction-aware), pause on hover.    */
 /* ------------------------------------------------------------------ */
-function buildMarquee(track, { gsap, ScrollTrigger, speed, pauseOnHover }) {
+function buildMarquee(track, { gsap, ScrollTrigger, speed, pauseOnHover, velocityCoupled = true }) {
   const viewport = track.parentElement;
   const originals = Array.from(track.children);
   if (!originals.length) return;
@@ -96,27 +95,29 @@ function buildMarquee(track, { gsap, ScrollTrigger, speed, pauseOnHover }) {
     modifiers: { x: (x) => `${parseFloat(x) % distance}px` },
   });
 
-  // Velocity coupling: scroll faster -> marquee speeds up and follows
-  // scroll direction; eases back to base when idle.
-  let velTo = null;
-  try {
-    velTo = gsap.quickTo(tween, 'timeScale', { duration: 0.5, ease: 'power3.out' });
-  } catch (_) { velTo = null; }
+  if (velocityCoupled && ScrollTrigger) {
+    // Velocity coupling is opt-in. For brand marquees, an even cinematic crawl
+    // reads more premium than direction changes tied to wheel momentum.
+    let velTo = null;
+    try {
+      velTo = gsap.quickTo(tween, 'timeScale', { duration: 0.5, ease: 'power3.out' });
+    } catch (_) { velTo = null; }
 
-  let idleId;
-  ScrollTrigger.create({
-    trigger: track,
-    start: 'top bottom',
-    end: 'bottom top',
-    onUpdate: (self) => {
-      const v = self.getVelocity();
-      const boost = gsap.utils.clamp(-5, 5, 1 + v / -260);
-      const ts = Math.sign(boost || 1) * Math.max(0.2, Math.abs(boost));
-      if (velTo) velTo(ts); else tween.timeScale(ts);
-      clearTimeout(idleId);
-      idleId = setTimeout(() => { (velTo ? velTo(1) : tween.timeScale(1)); }, 180);
-    },
-  });
+    let idleId;
+    ScrollTrigger.create({
+      trigger: track,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: (self) => {
+        const v = self.getVelocity();
+        const boost = gsap.utils.clamp(-5, 5, 1 + v / -260);
+        const ts = Math.sign(boost || 1) * Math.max(0.2, Math.abs(boost));
+        if (velTo) velTo(ts); else tween.timeScale(ts);
+        clearTimeout(idleId);
+        idleId = setTimeout(() => { (velTo ? velTo(1) : tween.timeScale(1)); }, 180);
+      },
+    });
+  }
 
   if (pauseOnHover) {
     const enter = () => gsap.to(tween, { timeScale: 0, duration: 0.4, ease: EASE.out, overwrite: true });

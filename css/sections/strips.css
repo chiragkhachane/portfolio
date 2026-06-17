@@ -11,6 +11,8 @@
 
 .s-strips {
   --section-pad-y: var(--sp-6);
+  --strip-award: oklch(78% 0.16 78);
+  --strip-signal: var(--accent);
   padding-block: var(--sp-6);
   overflow: hidden;
 }
@@ -47,6 +49,8 @@
 .strips-trusted__viewport {
   position: relative;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+          mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
 }
 
 /* ============================================================
@@ -85,18 +89,18 @@
   white-space: nowrap;
 }
 
-/* colored brand glyph, one per credit (matches the original featured-in reel).
-   Colored by the FA icon class so the marquee clones inherit the color too. */
+/* Rich but controlled feature-marquee colors. Each color maps to the type of
+   proof: attention, award, company, direction, and healthcare. */
 .fi-credit__ico {
   font-size: 0.78em;
   line-height: 1;
   flex: none;
 }
-.strips-featured .fa-bolt          { color: #F5C518; } /* gold  */
-.strips-featured .fa-trophy        { color: #FBBF24; } /* amber */
-.strips-featured .fa-rocket        { color: #FF6A55; } /* accent*/
-.strips-featured .fa-map-marked-alt{ color: #34D399; } /* green */
-.strips-featured .fa-hospital      { color: #60A5FA; } /* blue  */
+.strips-featured .fa-bolt { color: oklch(82% 0.18 86); }
+.strips-featured .fa-trophy { color: oklch(76% 0.16 70); }
+.strips-featured .fa-rocket { color: var(--strip-signal); }
+.strips-featured .fa-map-marked-alt { color: oklch(72% 0.16 156); }
+.strips-featured .fa-hospital { color: oklch(70% 0.15 244); }
 
 /* dot separator between credits */
 .fi-credit--sep {
@@ -228,48 +232,60 @@
    dark band regardless of its own background/transparency. */
 .strips-trusted__viewport {
   width: 100%;
-  max-width: 920px;
-  background: #F6F6F4;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: var(--r-lg);
-  padding-block: clamp(var(--sp-3), 3vw, var(--sp-4));
+  max-width: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding-block: clamp(var(--sp-2), 2vw, var(--sp-3));
+  min-height: clamp(70px, 10vw, 92px);
+  display: flex;
+  align-items: center;
 }
 
 .strips-trusted__track {
   display: flex;
   align-items: center;
-  gap: clamp(var(--sp-5), 6vw, var(--sp-7));
+  gap: clamp(var(--sp-3), 5vw, var(--sp-6));
   width: max-content;
   margin: 0;
-  padding-inline: var(--sp-5);
+  padding-inline: var(--sp-3);
   list-style: none;
   will-change: transform;
 }
 
-/* logos shown directly on the light panel, capped to a uniform height
-   so the row reads even; gently dimmed at rest, full color on hover. */
+/* Colorful logos flowing directly on the page. No wrapper plates: the li only
+   normalizes each mark's footprint so the marquee keeps a consistent rhythm. */
 .tc-logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  height: clamp(40px, 5vw, 52px);
+  width: clamp(118px, 13vw, 160px);
+  height: clamp(46px, 5vw, 58px);
 }
 .tc-logo img {
-  max-height: 100%;
-  max-width: clamp(110px, 12vw, 150px);
   width: auto;
   height: auto;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
   display: block;
-  opacity: 0.82;
+  opacity: 0.95;
+  filter: none;
+  mix-blend-mode: normal;
   transition: opacity var(--dur-base) var(--ease-out),
               transform var(--dur-base) var(--ease-out);
 }
 .tc-logo:hover img {
   opacity: 1;
-  transform: scale(1.05);
+  transform: translateY(-2px);
 }
+.tc-logo img[src*="accenture"] { max-height: 72%; }
+.tc-logo img[src*="mytreks"] { max-height: 88%; }
+.tc-logo img[src*="primarycare"] { max-height: 86%; }
+.tc-logo img[src*="third-estate"] { max-height: 82%; }
+.tc-logo img[src*="persistent"] { max-height: 78%; }
+.tc-logo img[src*="atreya"] { max-height: 84%; }
 
 /* ============================================================
    Reduced motion / Tier 0  ::  marquees static, numbers final

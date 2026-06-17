@@ -2,37 +2,36 @@
    testimonials.css  ::  "In their words" pull-quote stage.
    Scoped under .s-testimonials. Tokens only; no glow/blur/emoji.
 
-   Desktop (tier >= 1): one oversized pull-quote on a pinned stage,
-   crossfading between voices with a masked LINE-BY-LINE reveal and a
-   running index numeral. Splitting by lines (not raw words) keeps every
-   space intact, so quotes never collapse to "thereportingaroundit".
-   Tier 0 / reduced / mobile: native scroll-snap carousel, fully
-   visible and swipeable.
+  Desktop (tier >= 1): a pinned horizontal quote track. The active quote
+  moves into focus while adjacent voices stay visible at the edge like a film
+  strip. Tier 0 / reduced / mobile: native scroll-snap carousel, fully
+  visible and swipeable.
    ============================================================ */
 
 .s-testimonials { position: relative; }
 
-.s-testimonials .section-head { margin-bottom: var(--sp-7); }
+.s-testimonials .section-head { margin-bottom: clamp(var(--sp-4), 5vh, var(--sp-6)); }
 
 /* ---- Quote stage -------------------------------------------- */
 .s-testimonials__stage {
   position: relative;
   max-width: min(1180px, 92vw);
   margin: 0 auto;
-  padding-top: clamp(2rem, 1rem + 4vw, 5rem);
+  padding-top: clamp(1.5rem, 1rem + 2.5vw, 3.75rem);
+  overflow: visible;
 }
 
 /* Oversized faint display quote mark (decorative) */
 .s-testimonials__mark {
   position: absolute;
-  top: -.30em;
-  left: -.06em;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(9rem, 6rem + 16vw, 22rem);
+  top: -.18em;
+  left: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: clamp(5.5rem, 4rem + 8vw, 12rem);
   line-height: 1;
   color: var(--text);
-  opacity: .07;
+  opacity: .08;
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -41,7 +40,7 @@
 /* Running index numeral injected by JS (e.g. "01 / 03") */
 .s-testimonials__index {
   position: absolute;
-  top: clamp(2rem, 1rem + 4vw, 5rem);
+  top: clamp(1.5rem, 1rem + 2.5vw, 3.75rem);
   right: 0;
   font-family: var(--font-mono);
   font-size: var(--fs-eyebrow);
@@ -71,8 +70,8 @@
 .tm-quote__text {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(1.6rem, 1.05rem + 1.9vw, 2.9rem);
-  line-height: 1.2;
+  font-size: clamp(1.5rem, 1rem + 1.55vw, 2.45rem);
+  line-height: 1.16;
   color: var(--text);            /* near-white on the black band: ~16:1 */
   letter-spacing: -0.015em;
   margin: 0;
@@ -92,7 +91,7 @@
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  margin-top: var(--sp-6);
+  margin-top: clamp(var(--sp-4), 4vh, var(--sp-5));
 }
 
 .tm-quote__avatar {
@@ -159,17 +158,14 @@
 .tm-dot.is-active { width: 46px; background: var(--accent); }
 
 /* ============================================================
-   DESKTOP: stacked editorial quotes. Visible BY DEFAULT. JS adds
-   [data-reveal-ready] + per-quote .is-in for a gentle fade-up. If JS
-   never runs, quotes simply show (no blank section, ever).
-   ============================================================ */
+  DESKTOP: horizontal cinematic track. JS pins the section and scrubs the
+  track; without JS, the track remains horizontally scrollable.
+  ============================================================ */
 @media (min-width: 761px) {
-  /* Pinned crossfade: the section holds full-screen and cycles one oversized
-     quote at a time as you scroll. Quote 0 carries .is-active in the HTML and
-     CSS shows it by default, so the section is never blank even if JS or
-     ScrollTrigger never run. */
   .s-testimonials {
     min-height: 100vh;
+    min-height: 100svh;
+    padding-block: clamp(4rem, 7vh, 6rem);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -178,23 +174,43 @@
 
   .s-testimonials__index { display: block; }
 
+  .s-testimonials__stage {
+    max-width: none;
+    margin: 0;
+    overflow: hidden;
+  }
+
   .s-testimonials__track {
-    display: grid;                 /* every quote shares ONE cell; the track's
-                                      height is the tallest quote — so the
-                                      author block can never be clipped. */
-    max-width: min(1040px, 92vw);
+    display: flex;
+    align-items: stretch;
+    gap: clamp(var(--sp-5), 8vw, var(--sp-8));
+    width: max-content;
+    max-width: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 0 0 var(--sp-2);
+    will-change: transform;
+  }
+  .s-testimonials__track::-webkit-scrollbar { display: none; }
+
+  .s-testimonials[data-tm-mode="horizontal"] .s-testimonials__track {
+    overflow: visible;
+    scroll-snap-type: none;
   }
   .tm-quote {
-    grid-area: 1 / 1;
-    opacity: 0;
-    transform: translateY(26px);
-    transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
-    pointer-events: none;
+    flex: 0 0 min(760px, calc(100vw - (var(--gutter) * 2)));
+    max-width: min(760px, calc(100vw - (var(--gutter) * 2)));
+    scroll-snap-align: center;
+    opacity: .45;
+    transform: scale(.96);
+    transform-origin: center center;
+    transition: opacity .45s var(--ease-out), transform .45s var(--ease-out);
+    pointer-events: auto;
   }
   .tm-quote.is-active {
     opacity: 1;
     transform: none;
-    pointer-events: auto;
   }
 }
 
@@ -203,7 +219,8 @@
    upgraded (tier 0 / reduced) and on narrow viewports.
    ============================================================ */
 @media (max-width: 760px) {
-  .s-testimonials__mark { font-size: clamp(6rem, 4rem + 16vw, 9rem); top: -.28em; }
+  .s-testimonials__stage { overflow: hidden; }
+  .s-testimonials__mark { font-size: clamp(4.5rem, 3rem + 14vw, 7.5rem); top: -.2em; }
   .s-testimonials__index { display: none; }
 
   .s-testimonials__track {
@@ -223,6 +240,8 @@
     opacity: 1 !important;
     pointer-events: auto !important;
   }
+  .tm-quote__text { font-size: clamp(1.35rem, 1rem + 4.6vw, 2.15rem); }
+  .tm-quote__author { margin-top: var(--sp-4); }
   .s-testimonials__stage[data-tm-mode="fade"] .s-testimonials__track { display: flex; }
   .s-testimonials__stage[data-tm-mode="fade"] .tm-quote { grid-area: auto; }
   /* lines stay visible on mobile even if a reveal was queued */

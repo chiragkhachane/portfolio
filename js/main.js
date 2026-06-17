@@ -59,6 +59,7 @@ function boot() {
 
   // ---- Motion + UI core ----
   safe('reveal', () => initReveal(ctx));
+  safe('section-transitions', () => initSectionTransitions(ctx));
   safe('magnetic', () => initMagnetic(tier));
 
   // ---- Loader dismissal helper ----
@@ -209,6 +210,37 @@ function whenStable(cb) {
     }));
   }
   Promise.all(tasks).then(() => { try { cb(); } catch (_) {} });
+}
+
+/** Cinematic section boundary shutter. Keeps the page feeling authored without
+ * ever owning section visibility or hiding content on anchor jumps. */
+function initSectionTransitions(ctx) {
+  if (!ctx || ctx.tier === 0 || ctx.reduced || !ctx.gsap || !ctx.ScrollTrigger) return;
+  const sections = Array.from(document.querySelectorAll('.s-strips, .s-exp, .s-projects, .s-testimonials, .s-contact'));
+  if (!sections.length) return;
+
+  const shutter = document.createElement('span');
+  shutter.className = 'section-cinema-shutter';
+  shutter.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(shutter);
+  ctx.gsap.set(shutter, { autoAlpha: 0, yPercent: -120 });
+
+  const play = () => {
+    ctx.gsap.timeline({ overwrite: true })
+      .set(shutter, { autoAlpha: 1, yPercent: -120 })
+      .to(shutter, { yPercent: 0, duration: 0.34, ease: 'flow' })
+      .to(shutter, { yPercent: 120, duration: 0.46, ease: 'flow', delay: 0.03 })
+      .set(shutter, { autoAlpha: 0 });
+  };
+
+  sections.forEach((section) => {
+    ctx.ScrollTrigger.create({
+      trigger: section,
+      start: 'top 58%',
+      onEnter: play,
+      onEnterBack: play,
+    });
+  });
 }
 
 /** Wrap an init in try/catch so one section can't break the page. */

@@ -16,7 +16,12 @@ const MSG = {
   error: 'That didn\'t go through. Email me directly at chiragkhachane.ck71@gmail.com.',
 };
 
+const CALENDLY_CSS = 'https://assets.calendly.com/assets/external/widget.css';
+const CALENDLY_JS = 'https://assets.calendly.com/assets/external/widget.js';
+
 export function init(ctx) {
+  initLazyCalendly(ctx);
+
   const form = document.querySelector('[data-contact-form]');
   if (!form) return;
 
@@ -122,4 +127,81 @@ export function init(ctx) {
       setStatus(MSG.error, 'error');
     }
   });
+}
+
+function initLazyCalendly(ctx) {
+  const mount = document.querySelector('[data-calendly-embed]');
+  if (!mount) return;
+
+  const url = mount.getAttribute('data-url');
+  if (!url) return;
+
+  let loading = false;
+  let loaded = false;
+
+  const loadCss = () => {
+    if (document.querySelector('link[data-calendly-css]')) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = CALENDLY_CSS;
+    link.dataset.calendlyCss = 'true';
+    document.head.appendChild(link);
+  };
+
+  const loadScript = () => new Promise((resolve, reject) => {
+    if (window.Calendly && typeof window.Calendly.initInlineWidget === 'function') {
+      resolve();
+      return;
+    }
+    const existing = document.querySelector('script[data-calendly-js]');
+    if (existing) {
+      existing.addEventListener('load', resolve, { once: true });
+      existing.addEventListener('error', reject, { once: true });
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = CALENDLY_JS;
+    script.async = true;
+    script.dataset.calendlyJs = 'true';
+    script.addEventListener('load', resolve, { once: true });
+    script.addEventListener('error', reject, { once: true });
+    document.head.appendChild(script);
+  });
+
+  const mountInline = async () => {
+    if (loading || loaded) return;
+    loading = true;
+    mount.dataset.state = 'loading';
+    loadCss();
+    try {
+      await loadScript();
+      mount.innerHTML = '';
+      window.Calendly.initInlineWidget({ url, parentElement: mount });
+      mount.dataset.state = 'loaded';
+      loaded = true;
+    } catch (_) {
+      mount.dataset.state = 'error';
+      loading = false;
+    }
+  };
+
+  mount.querySelector('[data-calendly-load]')?.addEventListener('click', mountInline);
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          mountInline();
+          io.disconnect();
+        }
+      });
+    }, { rootMargin: '420px 0px' });
+    io.observe(mount);
+  } else {
+    window.addEventListener('load', mountInline, { once: true });
+  }
+
+  if (!flow.lowMotion(ctx)) {
+    flow.parallax(document.querySelector('.s-contact__channels'), { from: 4, to: -8, ctx });
+  }
 }
