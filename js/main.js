@@ -1,25 +1,28 @@
 /* ============================================================
    main.js — module entry / boot orchestrator.
    Owner: Foundation/Integration. Builds the shared ctx, boots core
-   systems, then lazy-loads each section module and the WebGL scene.
-   Idempotent: boots once on DOMContentLoaded.
+   systems, then each section module, then the WebGL layer on approach.
+   Idempotent: boots once.
    ============================================================ */
 
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
-import { CustomEase } from 'gsap/CustomEase';
-import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
-import { Flip } from 'gsap/Flip';
+import { gsap, ScrollTrigger, CustomEase, DrawSVGPlugin } from './lib/gsap.js';
 
 import { detectTier, reduced, startFpsSampler } from './core/tier.js';
-import { initRaf, setWebglRender } from './core/raf.js';
+import { initRaf } from './core/raf.js';
 import { initReveal } from './motion/reveal.js';
 import { initMagnetic } from './ui/magnetic.js';
-// Custom cursor removed by direction (native cursor only). js/ui/cursor.js
-// remains on disk but is no longer imported.
 
-gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, DrawSVGPlugin, Flip);
+import { init as nav } from './sections/nav.js';
+import { init as hero } from './sections/hero.js';
+import { init as strips } from './sections/strips.js';
+import { init as about } from './sections/about.js';
+import { init as experience } from './sections/experience.js';
+import { init as projects } from './sections/projects.js';
+import { init as testimonials } from './sections/testimonials.js';
+import { init as contact } from './sections/contact.js';
+import { init as footer } from './sections/footer.js';
+
+gsap.registerPlugin(ScrollTrigger, CustomEase, DrawSVGPlugin);
 
 // Shared "flow" eases (GSAP-demo conventions: long, smooth, no twitch).
 // Registered once so every section + flow.js can reference them by name.
@@ -27,9 +30,9 @@ if (!CustomEase.get('flow')) CustomEase.create('flow', 'M0,0 C0.22,1 0.36,1 1,1'
 if (!CustomEase.get('flowInOut')) CustomEase.create('flowInOut', 'M0,0 C0.65,0 0.35,1 1,1'); // symmetric smooth
 ScrollTrigger.config({ ignoreMobileResize: true });
 
-// Section module names, in DOM order.
-const SECTIONS = ['nav', 'hero', 'strips', 'about', 'experience', 'projects', 'testimonials', 'contact', 'footer'];
-const SECTION_MODULE_VERSION = '12';
+// DOM order matters: sections that pin or change page height must set up before
+// the ScrollTriggers below them, or every later trigger fires too early.
+const SECTIONS = { nav, hero, strips, about, experience, projects, testimonials, contact, footer };
 
 let _booted = false;
 let ctx = null;
@@ -60,18 +63,19 @@ function boot() {
 
   // ---- Motion + UI core ----
   safe('reveal', () => initReveal(ctx));
-  safe('section-transitions', () => initSectionTransitions(ctx));
   safe('magnetic', () => initMagnetic(tier));
 
-  // ---- Loader dismissal helper ----
-  dismissLoader();
+  // ---- Intro: resolves when the page is (about to be) visible ----
+  ctx.hasIntro = document.documentElement.classList.contains('has-intro');
+  ctx.intro = playIntro();
 
-  // ---- After window load: sections + WebGL ----
-  if (document.readyState === 'complete') {
-    afterLoad();
-  } else {
-    window.addEventListener('load', afterLoad, { once: true });
-  }
+  // ---- Sections, top to bottom, each isolated ----
+  Object.entries(SECTIONS).forEach(([name, init]) => safe(name, () => init(ctx)));
+  safe('section-transitions', () => initSectionTransitions(ctx));
+  safe('artifact', () => initArtifact(ctx));
+
+  // ---- Motion preference changed mid-visit: start over in the right mode ----
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => location.reload());
 
   // ---- FPS sampler: runtime demotion ----
   startFpsSampler(() => ctx.tier, demote);
@@ -86,53 +90,20 @@ function boot() {
   });
 }
 
-function afterLoad() {
-  // Section modules — each in its own try/catch so one failure is isolated.
-  SECTIONS.forEach((name) => {
-    import(`./sections/${name}.js?v=${SECTION_MODULE_VERSION}`)
-      .then((m) => { if (m && typeof m.init === 'function') safe(name, () => m.init(ctx)); })
-      .catch(() => { /* section not present yet (empty slot) — graceful */ });
-  });
-
-  // Hero 3D world — tier-gated (>=1), reduced-motion-gated, lazy-loaded so it
-  // never blocks first paint. Mounts on the hero-local canvas (.hero-canvas /
-  // [data-hero3d]); the world agent owns what renders. Its render(time, dt) is
-  // registered into the single rAF loop. Exposed as window.__hero3d.
-  if (ctx.tier >= 1 && !ctx.reduced) {
-    const heroCanvas = document.querySelector('[data-hero3d]');
-    if (heroCanvas) {
-      import('./webgl/hero-world.js')
-        .then((m) => {
-          if (!m || typeof m.init !== 'function') return;
-          safe('hero3d', () => {
-            const world = m.init(ctx, heroCanvas);
-            if (world) {
-              window.__hero3d = world;
-              if (typeof world.render === 'function') setWebglRender(world.render);
-            }
-          });
-        })
-        .catch(() => { /* 3D is an enhancement — page renders without it */ });
-    }
-
-    // Secondary 3D artifact (wireframe icosahedron in a dark band). Additive,
-    // same gating + graceful degradation as the hero world.
-    const artifactCanvas = document.querySelector('[data-artifact3d]');
-    if (artifactCanvas) {
-      import('./webgl/section-artifact.js')
-        .then((m) => {
-          if (!m || typeof m.init !== 'function') return;
-          safe('artifact3d', () => {
-            const art = m.init(ctx, artifactCanvas);
-            if (art && typeof art.render === 'function') setWebglRender(art.render);
-          });
-        })
-        .catch(() => { /* additive — page is fine without it */ });
-    }
-  }
-
-  // Refresh once more after sections mount.
-  requestAnimationFrame(() => ScrollTrigger.refresh());
+/** The quiet point field behind Experience. Its module (and three.js) is only
+ *  fetched when that section is about to scroll into view. */
+function initArtifact(ctx) {
+  const canvas = document.querySelector('[data-artifact3d]');
+  if (!canvas || ctx.tier === 0 || ctx.reduced || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    if (ctx.tier === 0) return;
+    import('./webgl/section-artifact.js')
+      .then((m) => { ctx.artifact = m.init(ctx, canvas); })
+      .catch(() => { /* additive: the page is complete without it */ });
+  }, { rootMargin: '800px 0px' });
+  io.observe(canvas);
 }
 
 /** Runtime tier demotion from the FPS sampler. */
@@ -141,62 +112,30 @@ function demote(newTier) {
   ctx.tier = newTier;
   document.documentElement.dataset.tier = String(newTier);
   if (newTier === 0) {
-    // Tear down the hero 3D world and unregister its render.
-    try { window.__hero3d && window.__hero3d.dispose && window.__hero3d.dispose(); } catch (_) {}
-    setWebglRender(null);
-    window.__hero3d = null;
+    try { ctx.artifact && ctx.artifact.dispose(); } catch (_) {}
+    ctx.artifact = null;
   }
 }
 
 /**
- * Draw-a-path loader. The CK signature strokes draw themselves (DrawSVGPlugin),
- * then the whole loader wipes away (clip-path) — buttery, no twitch.
- * Reduced-motion / tier 0: signature is already shown via CSS; dismiss fast.
- * The 6s failsafe in index.html still guarantees the page is never trapped.
+ * Draw-a-path intro. The CK strokes draw, then the panel wipes away. Plays once
+ * per session (see the inline script in <head>); never waits on window load.
+ * Returns a promise that resolves as the wipe starts, so the hero can enter.
  */
-function dismissLoader() {
+function playIntro() {
   const loader = document.getElementById('pageLoader');
-  if (!loader) return;
+  if (!loader || !document.documentElement.classList.contains('has-intro')) return Promise.resolve();
+  const done = () => loader.setAttribute('data-done', 'true');
   const paths = loader.querySelectorAll('[data-loader-path]');
-  const lowMotion = ctx ? (ctx.tier === 0 || ctx.reduced) : false;
+  if (ctx.tier === 0 || ctx.reduced || !paths.length) { done(); return Promise.resolve(); }
 
-  // The actual dismissal: GSAP wipe on tier>=1, instant attr fallback otherwise.
-  const wipeOut = () => {
-    if (loader.getAttribute('data-done') === 'true') return;
-    if (lowMotion || !gsap) {
-      loader.setAttribute('data-done', 'true');
-      return;
-    }
-    gsap.to(loader, {
-      clipPath: 'inset(0% 0% 100% 0%)',
-      duration: 0.9,
-      ease: 'flow',
-      onComplete: () => loader.setAttribute('data-done', 'true'),
-    });
-  };
-
-  const run = () => {
-    if (lowMotion || !gsap || !paths.length) {
-      // No-motion: brief hold so the static mark is seen, then dismiss.
-      setTimeout(wipeOut, 200);
-      return;
-    }
-    // Draw the strokes, then wipe. Long ease, staggered, scrubless and smooth.
+  return new Promise((resolve) => {
     gsap.set(paths, { drawSVG: '0%' });
-    gsap.timeline({ onComplete: () => setTimeout(wipeOut, 180) })
-      .to(paths, {
-        drawSVG: '100%',
-        duration: 1.05,
-        ease: 'flow',
-        stagger: 0.16,
-      });
-  };
-
-  if (document.readyState === 'complete') {
-    setTimeout(run, 80);
-  } else {
-    window.addEventListener('load', () => setTimeout(run, 80), { once: true });
-  }
+    gsap.timeline()
+      .to(paths, { drawSVG: '100%', duration: 0.4, ease: 'flow', stagger: 0.05 })
+      .add(resolve)
+      .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.4, ease: 'flow', onComplete: done }, '<');
+  });
 }
 
 /** Run after fonts ready + hero image load (whichever resolves), for layout-true refresh. */

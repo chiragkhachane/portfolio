@@ -2,10 +2,8 @@
    css/sections/projects.css - "Operating Theatre"
    Scope: everything under .s-projects
 
-   FULL-BLEED horizontal case track. NO horizontal clipping at any
-   width: each .case is exactly one viewport wide AND carries its own
-   safe inner gutters, so the body + visual can never sit flush
-   against the clipped edge of the pinned viewport. Native scroll only.
+   Stacked case studies by default; a sticky horizontal track on
+   desktops tall enough to show a whole case. Native scroll only.
    Themed via semantic aliases so it inverts with whatever data-theme
    Integration sets on the section root.
    ============================================================ */
@@ -22,22 +20,11 @@
 .s-projects__theatre {
   position: relative;
 }
-.s-projects__sticky {
-  position: relative;
-  z-index: 2;
-  padding-top: clamp(4.5rem, 8vh, 6rem);
-  background: var(--surface);
-}
-.s-projects__sticky.is-fixed {
-  position: fixed;
-  top: 0;
-}
-.s-projects__sticky.is-after {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-}
+/* Default (no JS, phones, reduced motion, short windows): cases stack and
+   everything is visible. projects.js adds [data-pinned] only after measuring
+   that the tallest case fits the window; then the shell sticks and the track
+   moves sideways. */
+.s-projects__rail { display: none; }
 
 /* progress rail */
 .s-projects__rail {
@@ -85,45 +72,46 @@
 .rail__seg.is-active { color: var(--text); }
 .rail__seg.is-active .rail__index { color: var(--accent); }
 
-/* ---------------------------------------------------------------
-   PINNED VIEWPORT
-   The viewport is full-bleed (it breaks out of the .container
-   gutters so the track can span the true screen width). The safe
-   gutters are re-introduced INSIDE every .case panel, never on the
-   clipping container, so nothing is ever cut off at the edges.
-   --------------------------------------------------------------- */
-.s-projects__viewport {
-  position: relative;
-  overflow: hidden;
-  /* break out of the parent .container's padding-inline so the track
-     occupies the full screen width; safe gutters live inside .case */
-  margin-inline: calc(-1 * var(--gutter));
-}
-.s-projects__track {
-  display: flex;
-  flex-wrap: nowrap;
-  width: max-content;
-  will-change: transform;
-}
+.s-projects__track { display: flex; flex-direction: column; gap: clamp(var(--sp-6), 9vw, var(--sp-8)); }
 
 /* ===================== CASE PANEL ===================== */
 .case {
-  /* exactly one viewport wide; JS overrides --case-w to the measured
-     viewport width so a centred panel always lands fully on-screen.
-     Default keeps it correct before JS runs / when JS is off. */
-  --case-w: 100vw;
-  flex: 0 0 var(--case-w);
-  width: var(--case-w);
-  max-width: var(--case-w);
-  display: grid;
-  grid-template-columns: 56% 44%;
-  gap: clamp(1.5rem, 3vw, 3.5rem);
-  align-items: center;
-  /* SAFE INNER GUTTERS: the body/visual never touch the clipped edge */
-  padding-block: clamp(1rem, 3vw, 2.5rem);
-  padding-inline: var(--gutter);
-  box-sizing: border-box;
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.5vw, 4rem);
+  align-items: center;
+  scroll-margin-top: calc(var(--nav-h) + 1.5rem);
+}
+
+/* ===================== PINNED MODE ===================== */
+[data-pinned] .s-projects__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-block: calc(var(--nav-h) + 1rem) .75rem;
+}
+[data-pinned] .s-projects__rail { display: block; flex: none; margin: 0; }
+/* full-bleed; clip (not hidden) so focus can never scroll it sideways */
+[data-pinned] .s-projects__viewport {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  overflow: clip;
+  margin-inline: calc(-1 * var(--gutter));
+}
+[data-pinned] .s-projects__track { flex-direction: row; align-items: center; gap: 0; will-change: transform; }
+/* on laptops the pinned body text steps down one size so a whole case fits */
+@media (max-height: 940px) { [data-pinned] .case__row dd { font-size: var(--fs-small); } }
+[data-pinned] .case {
+  flex: 0 0 var(--case-w, 100vw);
+  width: var(--case-w, 100vw);
+  padding-inline: var(--gutter);
 }
 
 .case__visual {
@@ -209,13 +197,16 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: clamp(.75rem, 1.8svh, 1.1rem);
 }
 .case__head {
-  display: flex;
-  flex-direction: column;
-  gap: .5rem;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: .6rem 1rem;
 }
+.case__title { grid-column: 1 / -1; }
+.case__meta { grid-area: 1 / 2; }
 .case__index {
   font-size: var(--fs-small);
   letter-spacing: .14em;
@@ -225,7 +216,8 @@
 .case__title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: var(--fs-h3);
+  font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.5rem);
+  letter-spacing: -.02em;
   line-height: var(--lh-heading);
   color: var(--text);
   margin: 0;
@@ -249,14 +241,14 @@
   font-size: var(--fs-lead);
   line-height: var(--lh-heading);
   color: var(--text);
-  margin: var(--sp-1) 0 0;
+  margin: 0;
 }
 
 .case__rows {
-  margin: var(--sp-1) 0 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: clamp(.5rem, 1.3svh, .85rem);
 }
 .case__row {
   display: grid;
@@ -272,24 +264,26 @@
 }
 .case__row dd {
   margin: 0;
-  font-size: var(--fs-small);
-  line-height: var(--lh-body);
+  font-size: var(--fs-body);
+  line-height: 1.5;
   color: var(--text-soft);
 }
 
 /* oversized count-up metric */
 .case__metric {
-  margin: var(--sp-2) 0;
+  margin: 0;
   display: flex;
-  flex-direction: column;
-  gap: .25rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .9rem;
   border-top: 1px solid var(--line);
   padding-top: var(--sp-2);
 }
 .case__metric-num {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-size: clamp(2.5rem, 4.2vw, 3.75rem);
+  letter-spacing: -.03em;
   line-height: 1;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
@@ -312,11 +306,11 @@
 
 /* PulseScribe-folded-into-Vantrexia note + inline prototype link */
 .case__note {
-  margin: var(--sp-1) 0 0;
+  margin: 0;
   font-size: var(--fs-small);
-  line-height: var(--lh-body);
+  line-height: 1.45;
   color: var(--text-soft);
-  max-width: 46ch;
+  max-width: 26ch;
 }
 .case__inline-link {
   color: var(--text);
@@ -333,10 +327,8 @@
   text-decoration-color: var(--accent);
 }
 
-.case__cta {
-  align-self: flex-start;
-  margin-top: var(--sp-1);
-}
+.case__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.case__cta { align-self: flex-start; }
 .case__cta .icon { width: 1.1em; height: 1.1em; }
 
 /* legacy #design anchor offset target */
@@ -386,7 +378,7 @@
 .buildlog__tile {
   position: relative;
   overflow: hidden;
-  background: color-mix(in srgb, var(--text) 4%, var(--bg));
+  background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   transition: border-color var(--dur-base) var(--ease-out),
@@ -477,23 +469,13 @@
   gap: .4rem;
 }
 .buildlog__chips--inline { margin-top: auto; }
-.buildlog__more { display: none; }
-.buildlog__more summary {
-  cursor: pointer;
-  font-size: var(--fs-eyebrow);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--text-soft);
-}
-.buildlog__more summary::-webkit-details-marker { display: none; }
-.buildlog__more[open] summary { color: var(--accent); }
-.buildlog__more .buildlog__chips { margin-top: var(--sp-2); }
 
 .s-projects__more {
   display: inline-flex;
   align-items: center;
   gap: .5rem;
-  margin-top: var(--sp-4);
+  min-height: 44px;
+  margin-top: var(--sp-3);
   font-size: var(--fs-small);
   letter-spacing: .06em;
   color: var(--text-soft);
@@ -503,54 +485,9 @@
 .s-projects__more:hover { color: var(--accent); }
 .s-projects__more .icon { width: 1.1em; height: 1.1em; }
 
-/* ===================================================================
-   FALLBACK: native scroll-snap horizontal gallery
-   When the JS pinned gallery is NOT active (no GSAP, JS error, or a
-   browser that can't pin) the track becomes a native scroll-snap
-   carousel. Panels are exactly one viewport wide with inner gutters,
-   so each rests fully on-screen and NOTHING is ever clipped.
-   The pinned-gallery JS opts out of this by setting [data-pinned].
-   =================================================================== */
-.s-projects__viewport:not([data-pinned]) {
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.s-projects__viewport:not([data-pinned])::-webkit-scrollbar { display: none; }
-.s-projects__viewport:not([data-pinned]) .case {
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
-}
-
 /* ===================== RESPONSIVE / STACK ===================== */
 @media (max-width: 900px) {
-  .s-projects__rail { display: none; }
-
-  /* mobile: plain vertical stack, full container width, NO clipping */
-  .s-projects__viewport {
-    overflow: visible;
-    margin-inline: 0;
-    scroll-snap-type: none;
-  }
-  .s-projects__track {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    gap: var(--sp-6);
-  }
-  .case {
-    --case-w: 100%;
-    flex: 1 1 auto;
-    width: 100%;
-    max-width: 100%;
-    grid-template-columns: 1fr;
-    gap: var(--sp-3);
-    padding-inline: 0;
-    padding-block: 0;
-    scroll-snap-align: none;
-  }
+  .case { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
   .case__metric-num { font-size: clamp(2.5rem, 12vw, 3.5rem); }
 
   /* figma: poster instead of live iframe on small/touch */
@@ -558,8 +495,6 @@
   .case__poster { display: flex; }
 
   .buildlog__grid { grid-template-columns: 1fr; }
-  .buildlog__chips--inline { display: none; }
-  .buildlog__more { display: block; }
 }
 
 @media (max-width: 560px) {

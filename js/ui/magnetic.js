@@ -5,7 +5,7 @@
    Optional [data-magnetic-strength="0.4"] per element.
    ============================================================ */
 
-import { gsap } from 'gsap';
+import { gsap } from '../lib/gsap.js';
 
 let _bound = false;
 

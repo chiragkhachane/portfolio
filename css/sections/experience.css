@@ -135,8 +135,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   border-radius: var(--r-sm);
   border: 1px solid rgba(255, 255, 255, 0.14);
   /* near-white plate so dark/transparent logos read on the black band */
@@ -148,7 +148,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 7px;
+  padding: 3px;
 }
 
 .s-exp .exp-card__id {
@@ -286,13 +286,20 @@
   }
 }
 
-/* ---- Section 3D artifact (wireframe icosahedron) sits behind content ---- */
-.s-exp { position: relative; overflow: hidden; }
+/* ---- Point field behind the timeline ----
+   One screen tall and sticky, not section tall: the section is several screens
+   long, and sizing the canvas to it meant redrawing ~5x more than is visible.
+   overflow: clip (not hidden) keeps position: sticky working. */
+.s-exp { position: relative; overflow: hidden; overflow: clip; }
 .s-exp > .artifact-canvas {
-  position: absolute;
-  inset: 0;
+  position: sticky;
+  top: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100svh;
+  margin-top: calc(-1 * var(--section-pad-y));
+  margin-bottom: calc(var(--section-pad-y) - 100vh);
+  margin-bottom: calc(var(--section-pad-y) - 100svh);
   z-index: 0;
   pointer-events: none;
   opacity: .9;

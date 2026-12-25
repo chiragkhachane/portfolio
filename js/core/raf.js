@@ -4,7 +4,7 @@
    gsap.ticker.lagSmoothing(0). Pauses on tab hidden.
    ============================================================ */
 
-import { gsap } from 'gsap';
+import { gsap } from '../lib/gsap.js';
 
 let _webglRenders = [];
 let _lenis = null;

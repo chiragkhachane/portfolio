@@ -15,7 +15,7 @@
 .s-about .section-head { margin-bottom: var(--sp-7); }
 
 /* ============================================================
-   WHY-ME — borderless editorial columns, asymmetric numbering.
+   WHERE I FIT — one ruled column per target role.
    ============================================================ */
 .about-whyme {
   margin-bottom: clamp(var(--sp-6), 9vw, var(--sp-8));
@@ -37,7 +37,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(var(--sp-3), 3vw, var(--sp-5));
 }
 
@@ -65,14 +65,6 @@
 .whyme-tile:hover::before,
 .whyme-tile:focus-within::before { transform: scaleX(1); }
 
-.whyme-tile__index {
-  font-family: var(--font-mono);
-  font-size: var(--fs-eyebrow);
-  letter-spacing: 0.18em;
-  color: var(--text-dim);
-  margin-bottom: var(--sp-3);
-}
-
 .whyme-tile__icon {
   display: inline-flex;
   color: var(--accent);
@@ -99,11 +91,25 @@
 }
 
 .whyme-tile__body {
-  font-size: var(--fs-small);
+  font-size: var(--fs-body);
   line-height: var(--lh-body);
   color: var(--text-soft);
   margin: 0;
 }
+
+.whyme-tile__link,
+.cred-list__org .icon { display: inline-flex; }
+.whyme-tile__link {
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: var(--sp-1);
+  font-weight: 600;
+  color: var(--accent-press);
+}
+.whyme-tile__link .icon { width: 1.1em; height: 1.1em; transition: transform var(--dur-base) var(--ease-out); }
+.whyme-tile__link:hover .icon { transform: translateX(4px); }
 
 /* ============================================================
    KEY HIGHLIGHTS — SCRUBBED BENTO GALLERY
@@ -173,6 +179,7 @@ a.hl-card:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 46%;   /* keep the face in frame when the tile is wide */
   /* duotone-ish rest state; full color on hover */
   filter: grayscale(0.55) contrast(1.04);
   transform: scale(1.06);
@@ -402,19 +409,71 @@ a.hl-card:hover .hl-card__cta .icon { transform: translateX(5px); }
 .skill-chip:hover .skill-chip__logo { transform: scale(1.08); }
 
 /* ============================================================
+   CREDENTIALS — ruled three-column index.
+   ============================================================ */
+.about-creds {
+  margin-top: clamp(var(--sp-6), 9vw, var(--sp-8));
+  border-top: 2px solid var(--rule);
+  padding-top: clamp(var(--sp-4), 4vw, var(--sp-5));
+}
+.about-creds__head {
+  font-weight: 800;
+  font-size: var(--fs-h2);
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--sp-5);
+}
+.about-creds__grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1.25fr;
+  gap: clamp(var(--sp-4), 4vw, var(--sp-6));
+  align-items: start;
+}
+.about-creds__label { font-weight: 700; font-size: var(--fs-lead); margin: 0 0 var(--sp-2); }
+.cred-list { margin: 0; padding: 0; list-style: none; }
+.cred-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: .85rem;
+  border-top: 1px solid var(--line);
+}
+/* with an issuer logo: same white tile as the Experience cards */
+.cred-list li.cred-list__item { flex-direction: row; align-items: center; gap: 1rem; }
+.cred-list__logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.cred-list__logo img { width: 42px; height: 42px; object-fit: contain; }
+.cred-list__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cred-list__link { display: flex; flex-direction: column; gap: 2px; }
+.cred-list__link .cred-list__name { transition: color var(--dur-base) var(--ease-out); }
+.cred-list__link:hover .cred-list__name { color: var(--accent-press); text-decoration: underline; text-underline-offset: .18em; }
+.cred-list__link .icon { width: 1em; height: 1em; vertical-align: -.15em; }
+.cred-list__name { font-weight: 600; line-height: 1.35; color: var(--text); text-wrap: pretty; }
+.cred-list__org { font-size: var(--fs-small); color: var(--text-soft); }
+
+/* ============================================================
    Responsive
    ============================================================ */
 @media (max-width: 1024px) {
-  .whyme-grid { grid-template-columns: repeat(2, 1fr); row-gap: var(--sp-5); }
   .hl-grid { grid-template-columns: 1fr 1fr; }
-  .hl-card--billboard { grid-column: 1 / -1; }
+  .hl-card--billboard { grid-column: 1 / -1; order: -1; }
+  .hl-card--billboard .hl-card__media { min-height: clamp(260px, 42vw, 400px); }
   .hl-card { min-height: clamp(320px, 50vw, 480px); }
   .about-body { grid-template-columns: 1fr; gap: var(--sp-6); }
+  .about-creds__grid { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 640px) {
   .whyme-grid { grid-template-columns: 1fr; }
   .hl-grid { grid-template-columns: 1fr; }
+  .about-creds__grid { grid-template-columns: 1fr; }
   .hl-card { min-height: clamp(300px, 78vw, 420px); }
   .hl-card--billboard { grid-column: auto; }
 }

@@ -1,17 +1,9 @@
 /* ============================================================
    js/sections/projects.js - "Operating Theatre"
-  Pinned horizontal gallery of 4 flagships (desktop, tier>=1),
-   vertical stack on mobile/reduced-motion. Count-up metrics,
-   generative canvas placeholders, lazy iframes, build-log
-   spotlight. All enhancement only; markup is visible without JS.
-
-   CLIPPING FIX: each .case is sized to the EXACT measured viewport
-   width and the track translates by whole-panel increments, so a
-   centred panel always lands fully on-screen. ScrollTrigger snap
-   keeps it from resting mid-transition. Panels also carry their own
-   inner gutters in CSS, so the body never sits flush against the
-   clipped edge. When the pinned gallery is NOT active the CSS turns
-   the track into a native scroll-snap carousel (still no clipping).
+   Four flagship case studies: a sticky horizontal gallery on desktops
+   tall enough to show one whole, a plain stack everywhere else. Plus
+   count-up metrics, generative canvases and the build-log spotlight.
+   All enhancement only; the markup is complete without JS.
    ============================================================ */
 
 import * as flow from '../motion/flow.js';
@@ -23,27 +15,24 @@ export function init(ctx) {
 
   const reduced = ctx.reduced || ctx.tier === 0;
 
-  // -------- 1. lazy-load iframes (all tiers, when in view) --------
-  initLazyFrames(root, reduced);
-
-  // -------- 2. generative canvas placeholders --------
+  // -------- 1. generative canvas placeholders --------
   // On reduced/tier-0 we still draw one static frame (no rAF loop).
   initCanvases(root, ctx, reduced);
 
-  // -------- 3. count-up metrics (IntersectionObserver-gated) --------
+  // -------- 2. count-up metrics (IntersectionObserver-gated) --------
   initCountUps(root, gsap, reduced);
 
-  // -------- 4. build-log spotlight (tier 1 pointer only) --------
+  // -------- 3. build-log spotlight (tier 1 pointer only) --------
   if (!reduced && ctx.tier === 1) initSpotlight(root);
 
-  // -------- 4b. gentle layered parallax on the build-log grid --------
+  // -------- 3b. gentle layered parallax on the build-log grid --------
   // Subtle, scrub-linked drift so the tail of the section flows with scroll.
   if (!reduced) {
     const grid = root.querySelector('.buildlog__grid');
     flow.parallax(grid, { from: 8, to: -8, ctx });
   }
 
-  // -------- 5. theatre: pinned h-scroll vs. native snap stack --------
+  // -------- 4. theatre: pinned h-scroll vs. native snap stack --------
   // gsap.matchMedia handles the desktop/mobile + reduced-motion split.
   if (!gsap || !ScrollTrigger) return;
 
@@ -63,240 +52,161 @@ export function init(ctx) {
 
 /* ============================================================
    PINNED HORIZONTAL GALLERY
+   Sticky shell + a track driven by scroll position. It only turns on when the
+   tallest case fits the window; otherwise the CSS stack stays, so no button or
+   link can end up below the fold with no way to reach it.
    ============================================================ */
+const HOLD = 0.22; // share of each step where a case rests before moving on
+
 function setupPinnedGallery(root, ctx) {
-  const { gsap } = ctx;
-  window.__projectsGalleryVersion = 'native-fixed-loop-v2';
+  const { gsap, ScrollTrigger } = ctx;
   const theatre = root.querySelector('[data-theatre]');
-  const rail = root.querySelector('[data-rail]');
+  const sticky = root.querySelector('[data-sticky]');
   const viewport = root.querySelector('[data-viewport]');
   const track = root.querySelector('[data-track]');
+  const rail = root.querySelector('[data-rail]');
   const panels = gsap.utils.toArray('.case', track);
   const segs = gsap.utils.toArray('.rail__seg', root);
-  if (!theatre || !rail || !viewport || !track || panels.length === 0) return;
+  if (!theatre || !sticky || !viewport || !track || !rail || panels.length < 2) return undefined;
 
-  const n = panels.length;
+  const steps = panels.length - 1;
+  const overlays = panels.map((p) => p.querySelector('.case__canvas:not(.case__canvas--full)'));
+  let pinned = false;
+  let travel = 0;
+  let panelW = 0;
+  let active = -1;
+  let raf = 0;
+  let disposed = false;
 
-  theatre.setAttribute('data-native-pin', '');
-  viewport.setAttribute('data-pinned', '');
-
-  let sticky = theatre.querySelector('.s-projects__sticky');
-  const createdSticky = !sticky;
-  if (!sticky) {
-    sticky = document.createElement('div');
-    sticky.className = 's-projects__sticky';
-    theatre.insertBefore(sticky, rail);
-    sticky.appendChild(rail);
-    sticky.appendChild(viewport);
-  }
-
-  // Track travel = (n - 1) full panel widths. Whole-panel increments
-  // guarantee each panel rests dead-centre in the viewport.
-  const distance = () => viewport.clientWidth * (n - 1);
-
-  // Gentle layered parallax INSIDE each panel: the device frame drifts a
-  // touch slower than the body as a panel crosses the viewport, giving the
-  // pinned track a sense of depth. Driven off native scroll progress.
-  const frames = panels.map((p) => p.querySelector('.case__frame'));
-  const bodies = panels.map((p) => p.querySelector('.case__body'));
-
-  let activeIdx = -1;
-  const setActive = (idx) => {
-    if (idx === activeIdx) return;
-    activeIdx = idx;
-    segs.forEach((s, i) => {
-      const on = i === idx;
-      s.classList.toggle('is-active', on);
-      if (on) s.setAttribute('aria-current', 'true');
-      else s.removeAttribute('aria-current');
-    });
+  // Scroll progress -> panel position, with a rest at every whole panel.
+  const position = (progress) => {
+    const raw = progress * steps;
+    const i = Math.min(steps - 1, Math.floor(raw));
+    const f = gsap.utils.clamp(0, 1, (raw - i - HOLD) / (1 - 2 * HOLD));
+    return i + f * f * (3 - 2 * f);
   };
 
   const update = () => {
-    const travel = distance();
-    const start = theatre.getBoundingClientRect().top + window.scrollY;
-    const end = start + travel;
-    const y = window.scrollY || document.documentElement.scrollTop || 0;
-    const theatreRect = theatre.getBoundingClientRect();
-    const progress = travel > 0
-      ? gsap.utils.clamp(0, 1, (y - start) / travel)
-      : 0;
-    const pos = progress * (n - 1);
-    const idx = Math.round(pos);
-
-    if (y < start) {
-      window.__projectsGalleryState = { y, start, end, progress, mode: 'before' };
-      sticky.classList.remove('is-fixed', 'is-after');
-      sticky.style.left = '';
-      sticky.style.width = '';
-    } else if (y <= end) {
-      window.__projectsGalleryState = { y, start, end, progress, mode: 'fixed' };
-      sticky.classList.add('is-fixed');
-      sticky.classList.remove('is-after');
-      sticky.style.left = theatreRect.left + 'px';
-      sticky.style.width = theatreRect.width + 'px';
-    } else {
-      window.__projectsGalleryState = { y, start, end, progress, mode: 'after' };
-      sticky.classList.remove('is-fixed');
-      sticky.classList.add('is-after');
-      sticky.style.left = '';
-      sticky.style.width = '';
-    }
-
-    track.style.transform = `translate3d(${-progress * travel}px, 0, 0)`;
-    setActive(Math.min(n - 1, Math.max(0, idx)));
-
-    segs.forEach((s, i) => {
-      const fill = s.querySelector('.rail__fill');
-      if (!fill) return;
-      const p = Math.max(0, Math.min(1, pos - i + 1));
-      fill.style.width = (p * 100).toFixed(2) + '%';
-    });
-
+    raf = 0;
+    if (!pinned) return;
+    const pos = position(gsap.utils.clamp(0, 1, -theatre.getBoundingClientRect().top / travel));
+    track.style.transform = `translate3d(${(-pos * panelW).toFixed(1)}px, 0, 0)`;
     panels.forEach((panel, i) => {
       const near = 1 - Math.min(1, Math.abs(pos - i));
-      const overlay = panel.querySelector('.case__canvas:not(.case__canvas--full)');
-      if (overlay) overlay.style.opacity = (near * 0.5).toFixed(3);
-      const off = Math.min(1, Math.abs(pos - i));
-      const fr = frames[i];
-      const bd = bodies[i];
-      if (fr) gsap.set(fr, { yPercent: off * -4, force3D: true });
-      if (bd) gsap.set(bd, { yPercent: off * 3, force3D: true });
-      gsap.set(panel, { opacity: 0.4 + near * 0.6 });
+      // dim only while a case is sliding; fully off-screen ones keep full contrast
+      panel.style.opacity = near === 0 ? '1' : (0.35 + near * 0.65).toFixed(3);
+      if (overlays[i]) overlays[i].style.opacity = (near * 0.5).toFixed(3);
     });
-  };
-
-  const sizePanels = () => {
-    const vw = viewport.clientWidth;
-    panels.forEach((p) => p.style.setProperty('--case-w', vw + 'px'));
-    theatre.style.height = (sticky.offsetHeight + distance()) + 'px';
-    update();
-  };
-
-  sizePanels();
-  window.__projectsGalleryUpdate = update;
-
-  setActive(0);
-
-  // --- navigation: scroll the page so the pin lands on a given panel ---
-  const goTo = (idx) => {
-    const clamped = Math.max(0, Math.min(n - 1, idx));
-    const target = n > 1 ? clamped / (n - 1) : 0; // panel-centre progress
-    const start = theatre.getBoundingClientRect().top + window.scrollY;
-    const scrollY = start + distance() * target;
-    window.scrollTo({ top: scrollY, behavior: 'smooth' });
-  };
-
-  // clickable segments (still real anchors for no-JS / crawl)
-  const segHandlers = [];
-  segs.forEach((s, i) => {
-    const h = (e) => { e.preventDefault(); goTo(i); };
-    s.addEventListener('click', h);
-    segHandlers.push([s, h]);
-  });
-
-  // arrow-key nav when the theatre region is focused (no scroll trap:
-  // up/down and tab still scroll/navigate normally)
-  const onKey = (e) => {
-    const r = theatre.getBoundingClientRect();
-    const active = r.top <= 1 && r.bottom >= window.innerHeight;
-    if (!active) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(activeIdx + 1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(activeIdx - 1); }
-  };
-  theatre.addEventListener('keydown', onKey);
-  theatre.setAttribute('tabindex', '0');
-
-  let raf = 0;
-  let loop = 0;
-  const onScroll = () => {
-    if (raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      try { update(); }
-      catch (err) { window.__projectsGalleryError = String(err && err.message ? err.message : err); }
+    segs.forEach((seg, i) => {
+      seg.querySelector('.rail__fill').style.width = `${gsap.utils.clamp(0, 1, pos - i + 1) * 100}%`;
     });
+    const idx = Math.round(pos);
+    if (idx !== active) {
+      active = idx;
+      segs.forEach((seg, i) => {
+        seg.classList.toggle('is-active', i === idx);
+        if (i === idx) seg.setAttribute('aria-current', 'true');
+        else seg.removeAttribute('aria-current');
+      });
+    }
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+
+  const unpin = () => {
+    pinned = false;
+    active = -1;
+    theatre.removeAttribute('data-pinned');
+    theatre.style.height = '';
+    track.style.transform = '';
+    panels.forEach((p) => { p.style.opacity = ''; p.style.removeProperty('--case-w'); });
   };
 
-  // keep panel sizing exact on resize
-  const onResize = () => {
-    sizePanels();
+  const measure = () => {
+    unpin();
+    theatre.setAttribute('data-pinned', '');
+    panelW = viewport.clientWidth;
+    panels.forEach((p) => p.style.setProperty('--case-w', `${panelW}px`));
+    const cs = getComputedStyle(sticky);
+    const room = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - rail.offsetHeight;
+    const tallest = Math.max(...panels.map((p) => p.offsetHeight));
+    if (tallest > room) { unpin(); return; }
+    travel = steps * Math.min(panelW, window.innerHeight * 1.1);
+    theatre.style.height = `${window.innerHeight + travel}px`;
+    pinned = true;
     update();
   };
-  window.addEventListener('resize', onResize, { passive: true });
-  window.addEventListener('scroll', onScroll, { passive: true });
-  document.addEventListener('scroll', update, true);
-  window.addEventListener('wheel', update, { passive: true });
-  window.addEventListener('touchmove', update, { passive: true });
-  const interval = setInterval(update, 80);
-  const tick = () => {
-    try { update(); }
-    catch (err) { window.__projectsGalleryError = String(err && err.message ? err.message : err); }
-    loop = requestAnimationFrame(tick);
+
+  const goTo = (idx, behavior = 'smooth') => {
+    const i = gsap.utils.clamp(0, steps, idx);
+    const top = theatre.getBoundingClientRect().top + window.scrollY + (travel * i) / steps;
+    window.scrollTo({ top, behavior });
   };
-  loop = requestAnimationFrame(tick);
-  requestAnimationFrame(() => {
-    sizePanels();
-    update();
+
+  const cleanups = [];
+  const on = (el, type, fn, opts) => {
+    el.addEventListener(type, fn, opts);
+    cleanups.push(() => el.removeEventListener(type, fn, opts));
+  };
+  segs.forEach((seg, i) => on(seg, 'click', (e) => {
+    if (!pinned) return;
+    e.preventDefault();
+    history.replaceState(null, '', seg.getAttribute('href'));
+    goTo(i);
+  }));
+  // Tabbing into an off-screen case brings that case into view.
+  panels.forEach((panel, i) => on(panel, 'focusin', () => {
+    if (pinned && i !== active) goTo(i, 'instant');
+  }));
+  on(rail, 'keydown', (e) => {
+    const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!pinned || !dir) return;
+    e.preventDefault();
+    const next = gsap.utils.clamp(0, steps, segs.indexOf(document.activeElement) + dir);
+    segs[next].focus({ preventScroll: true });
+    goTo(next);
   });
+  on(window, 'scroll', queue, { passive: true });
+
+  let lastW = window.innerWidth;
+  let lastH = window.innerHeight;
+  let timer = 0;
+  on(window, 'resize', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (window.innerWidth === lastW && window.innerHeight === lastH) return;
+      lastW = window.innerWidth;
+      lastH = window.innerHeight;
+      measure();
+      ScrollTrigger.refresh();
+    }, 120);
+  }, { passive: true });
+
+  // Pinned cases share one scroll position, so #case-... links need help.
+  const followHash = () => {
+    const i = panels.findIndex((p) => `#${p.id}` === location.hash);
+    if (pinned && i >= 0) goTo(i, 'instant');
+  };
+  on(window, 'hashchange', followHash);
+
+  measure();
+  requestAnimationFrame(followHash);
+  // Text wraps differently once the webfont is in, which can change what fits.
+  if (document.fonts && document.fonts.status !== 'loaded') {
+    document.fonts.ready.then(() => {
+      if (disposed) return;
+      measure();
+      ScrollTrigger.refresh();
+      followHash();
+    });
+  }
 
   return () => {
-    segHandlers.forEach(([s, h]) => s.removeEventListener('click', h));
-    theatre.removeEventListener('keydown', onKey);
-    theatre.removeAttribute('tabindex');
-    window.removeEventListener('resize', onResize);
-    window.removeEventListener('scroll', onScroll);
-    document.removeEventListener('scroll', update, true);
-    window.removeEventListener('wheel', update);
-    window.removeEventListener('touchmove', update);
-    clearInterval(interval);
-    if (raf) cancelAnimationFrame(raf);
-    if (loop) cancelAnimationFrame(loop);
-    theatre.removeAttribute('data-native-pin');
-    theatre.style.height = '';
-    sticky.classList.remove('is-fixed', 'is-after');
-    sticky.style.left = '';
-    sticky.style.width = '';
-    if (createdSticky) {
-      theatre.insertBefore(rail, sticky);
-      theatre.insertBefore(viewport, rail.nextSibling);
-      sticky.remove();
-    }
-    viewport.removeAttribute('data-pinned');
-    panels.forEach((p) => p.style.removeProperty('--case-w'));
-    gsap.set(track, { clearProps: 'transform' });
-    gsap.set(panels, { clearProps: 'opacity' });
-    frames.forEach((f) => f && gsap.set(f, { clearProps: 'transform' }));
-    bodies.forEach((b) => b && gsap.set(b, { clearProps: 'transform' }));
+    disposed = true;
+    clearTimeout(timer);
+    cancelAnimationFrame(raf);
+    cleanups.forEach((fn) => fn());
+    unpin();
   };
-}
-
-/* ============================================================
-   LAZY IFRAMES: only set src when the frame nears the viewport
-   ============================================================ */
-function initLazyFrames(root, reduced) {
-  const frames = root.querySelectorAll('iframe[data-lazyframe]');
-  if (!frames.length) return;
-
-  const load = (f) => {
-    if (f.dataset.loaded) return;
-    // On reduced-motion the figma iframe is hidden (poster shown), skip it.
-    if (reduced && f.classList.contains('case__iframe--figma')) return;
-    const src = f.getAttribute('data-src');
-    if (src) f.src = src;
-    f.dataset.loaded = '1';
-  };
-
-  if (!('IntersectionObserver' in window)) {
-    frames.forEach(load);
-    return;
-  }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (en.isIntersecting) { load(en.target); io.unobserve(en.target); }
-    });
-  }, { rootMargin: '300px' });
-  frames.forEach((f) => io.observe(f));
 }
 
 /* ============================================================
@@ -328,8 +238,8 @@ function initCountUps(root, gsap, reduced) {
       played = true;
       gsap.to(obj, {
         v: to,
-        duration: 1.8,
-        ease: 'expo.out', // long luxurious settle to match the flow north star
+        duration: 1.4,
+        ease: 'power3.out', // settles without lingering on the second-to-last number
         onUpdate: () => { el.textContent = fmt(obj.v); },
       });
     };

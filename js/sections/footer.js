@@ -19,7 +19,7 @@ export function init(ctx) {
   const reduced       = ctx ? ctx.reduced : false;
   const motion        = tier !== 0 && !reduced && !!gsap;
 
-  initHireBar(ScrollTrigger);
+  initHireBar();
 
   if (!motion) return;
 
@@ -76,43 +76,26 @@ export function init(ctx) {
     { from: 8, to: -6, start: 'top bottom', end: 'bottom bottom', ctx });
 }
 
-/* ============================================================ */
-function initHireBar(ScrollTrigger) {
+/* ============================================================
+   Shown between the hero and the contact section. inert (not just off-screen)
+   while hidden, so its link can't be tabbed to.
+   ============================================================ */
+function initHireBar() {
   const bar = document.querySelector('[data-hirebar]');
-  if (!bar) return;
-
-  bar.hidden = false;
-
-  const show = () => { bar.classList.add('is-visible'); bar.setAttribute('aria-hidden', 'false'); };
-  const hide = () => { bar.classList.remove('is-visible'); bar.setAttribute('aria-hidden', 'true'); };
-
-  const hero    = document.getElementById('home');
+  const hero = document.getElementById('home');
   const contact = document.getElementById('contact');
+  if (!bar || !hero || !contact) return;
 
-  if (ScrollTrigger && hero) {
-    ScrollTrigger.create({
-      trigger: hero,
-      start: 'bottom top+=60',
-      onEnter: show,
-      onLeaveBack: hide,
-    });
-    if (contact) {
-      ScrollTrigger.create({
-        trigger: contact,
-        start: 'top 80%',
-        onEnter: hide,
-        onLeaveBack: show,
-      });
-    }
-  } else {
-    const onScroll = () => {
-      const y = window.scrollY || window.pageYOffset || 0;
-      const vh = window.innerHeight || 800;
-      const contactTop = contact ? contact.getBoundingClientRect().top : Infinity;
-      if (y > vh * 0.8 && contactTop > vh * 0.8) show();
-      else hide();
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  }
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const show = hero.getBoundingClientRect().bottom < 60
+      && contact.getBoundingClientRect().top > window.innerHeight * 0.8;
+    bar.classList.toggle('is-visible', show);
+    bar.inert = !show;
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue, { passive: true });
+  update();
 }

@@ -33,6 +33,7 @@
   --accent:        oklch(58% 0.218 27);   /* signal red */
   --accent-press:  oklch(50% 0.20 27);    /* darker: white text clears AA */
   --accent-glow:   color-mix(in oklch, var(--accent) 16%, transparent);
+  --accent-text:   var(--accent);          /* red for small text; lightened on black for AA */
   --accent-ink:    oklch(99% 0 0);         /* text on the red fill */
 
   /* ---- Surfaces (page -> raised). Legacy names preserved. ---- */
@@ -70,10 +71,10 @@
   --text-dim:   var(--bone-dim);
 
   /* ===========================================================
-     Typography — Archivo (body/UI) + Archivo Expanded (display).
-     Heavy weight + strong size contrast.
+     Typography — Archivo, one self-hosted variable file (400 to 900).
+     Hierarchy comes from weight and size, not a second family.
      =========================================================== */
-  --font-display: 'Archivo Expanded', 'Archivo', system-ui, sans-serif;
+  --font-display: 'Archivo', system-ui, sans-serif;
   --font-body:    'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono:    'Archivo', ui-monospace, 'SFMono-Regular', Menlo, monospace; /* data uses tabular-nums */
 
@@ -122,10 +123,12 @@
 
   /* ---- Z-index layers ---- */
   --z-canvas:   -2;
-  --z-grain:    1;
   --z-content:  2;
   --z-nav:      100;
   --z-loader:   9999;
+
+  /* ---- Fixed header height (solid state), used for anchor offsets ---- */
+  --nav-h:      60px;
 
   color-scheme: light;
 }
@@ -149,6 +152,8 @@
   --bone:      oklch(96% 0 0);        /* near-white primary text */
   --bone-soft: oklch(76% 0 0);        /* secondary (~7:1 on #0A0A0A) */
   --bone-dim:  oklch(62% 0 0);        /* tertiary (~4.6:1) */
+
+  --accent-text: oklch(68% 0.19 27);   /* ~6:1 on #0A0A0A */
 
   --metal:     oklch(70% 0 0);
   --metal-dim: oklch(44% 0 0);

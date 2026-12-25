@@ -3,8 +3,8 @@
   <desc id="desc">A production automation workflow showing webhook ingestion, filters, API enrichment, routing, and notification handoff.</desc>
   <rect width="1280" height="720" fill="#0b0b0b"/>
   <rect x="70" y="70" width="1140" height="580" rx="20" fill="#111" stroke="#333"/>
-  <text x="112" y="126" font-family="Archivo, Arial, sans-serif" font-size="30" font-weight="800" fill="#f7f7f4">n8n Production Automation</text>
-  <text x="112" y="158" font-family="Archivo, Arial, sans-serif" font-size="15" fill="#aaa">Always-on workflow: webhooks, routing logic, enrichment, and handoff.</text>
+  <text x="112" y="126" font-family="Archivo, Arial, sans-serif" font-size="30" font-weight="800" fill="#f7f7f4">LinkedIn Job Search Automation</text>
+  <text x="112" y="158" font-family="Archivo, Arial, sans-serif" font-size="15" fill="#aaa">Scheduled workflow: job feeds, filtering, AI screening, and filing.</text>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#e5302a"/></marker>
   </defs>
@@ -13,23 +13,23 @@
   <path d="M820 364H1008" stroke="#e5302a" stroke-width="4" marker-end="url(#arrow)"/>
   <g font-family="Archivo, Arial, sans-serif">
     <rect x="102" y="278" width="150" height="172" rx="18" fill="#f7f7f4"/>
-    <text x="132" y="334" font-size="20" font-weight="800" fill="#111">Webhook</text>
-    <text x="132" y="372" font-size="14" fill="#555">Lead event</text>
-    <text x="132" y="398" font-size="14" fill="#555">Incoming payload</text>
+    <text x="132" y="334" font-size="20" font-weight="800" fill="#111">Feeds</text>
+    <text x="132" y="372" font-size="14" fill="#555">Job RSS</text>
+    <text x="132" y="398" font-size="14" fill="#555">Fetch posting</text>
     <rect x="408" y="278" width="150" height="172" rx="18" fill="#f7f7f4"/>
     <text x="438" y="334" font-size="20" font-weight="800" fill="#111">Filter</text>
-    <text x="438" y="372" font-size="14" fill="#555">Route by rules</text>
-    <text x="438" y="398" font-size="14" fill="#555">Reject noise</text>
+    <text x="438" y="372" font-size="14" fill="#555">Company rules</text>
+    <text x="438" y="398" font-size="14" fill="#555">Skip repeats</text>
     <rect x="714" y="278" width="150" height="172" rx="18" fill="#f7f7f4"/>
-    <text x="744" y="334" font-size="20" font-weight="800" fill="#111">API</text>
-    <text x="744" y="372" font-size="14" fill="#555">Enrich record</text>
-    <text x="744" y="398" font-size="14" fill="#555">Write status</text>
+    <text x="744" y="334" font-size="20" font-weight="800" fill="#111">Agents</text>
+    <text x="744" y="372" font-size="14" fill="#555">Keywords</text>
+    <text x="744" y="398" font-size="14" fill="#555">Summary</text>
     <rect x="1020" y="278" width="150" height="172" rx="18" fill="#e5302a"/>
-    <text x="1050" y="334" font-size="20" font-weight="800" fill="#fff">Notify</text>
-    <text x="1050" y="372" font-size="14" fill="#fff">Human handoff</text>
-    <text x="1050" y="398" font-size="14" fill="#fff">Production log</text>
+    <text x="1050" y="334" font-size="20" font-weight="800" fill="#fff">File</text>
+    <text x="1050" y="372" font-size="14" fill="#fff">Google Sheets</text>
+    <text x="1050" y="398" font-size="14" fill="#fff">Google Docs</text>
   </g>
   <rect x="102" y="512" width="1068" height="56" rx="28" fill="#1f1f1f"/>
   <circle cx="142" cy="540" r="8" fill="#5ac18e"/>
-  <text x="166" y="546" font-family="Archivo, Arial, sans-serif" font-size="15" font-weight="700" fill="#f7f7f4">Deployed workflow running with inspectable automation steps</text>
+  <text x="166" y="546" font-family="Archivo, Arial, sans-serif" font-size="15" font-weight="700" fill="#f7f7f4">Built in n8n with LLM agents and Google Workspace</text>
 </svg>

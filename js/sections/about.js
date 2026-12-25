@@ -5,18 +5,17 @@
    scrubbed-bento-gallery). The tiles enter on a single scrub-linked
    timeline: they rise + scale + de-skew, staggered, while the media
    inside each tile parallaxes at a different rate. The billboard
-   photo runs a smooth clip-sweep "power-on" inside the same scrub.
+   photo runs one clip-sweep "power-on" as it enters.
    Everything is scrub-linked (buttery, never twitchy).
 
-   Plus: Why-Me index numerals + stroke-draw icons, and a smooth
-   row-wave reveal for the Stack chips.
+   Plus a smooth row-wave reveal for the Stack chips.
 
    All tier/reduced guarded. Animates only transform / opacity /
    clip-path / filter / stroke.
    ============================================================ */
 
 import * as flow from '../motion/flow.js';
-import { EASE, DUR, STAGGER } from '../motion/tokens.js';
+import { EASE } from '../motion/tokens.js';
 
 export function init(ctx) {
   // Markup is already visible (reveal.js + global tier-0/reduced reset).
@@ -26,45 +25,7 @@ export function init(ctx) {
   const root = document.querySelector('.s-about');
   if (!root) return;
 
-  /* ---- 1. Why-Me: inject index numerals + stroke-draw icons ---- */
-  const tiles = gsap.utils.toArray('.s-about .whyme-tile');
-  tiles.forEach((tile, i) => {
-    if (!tile.querySelector('.whyme-tile__index')) {
-      const idx = document.createElement('span');
-      idx.className = 'whyme-tile__index';
-      idx.setAttribute('aria-hidden', 'true');
-      idx.textContent = String(i + 1).padStart(2, '0');
-      tile.insertBefore(idx, tile.firstChild);
-    }
-
-    const icon = tile.querySelector('.whyme-svg');
-    if (!icon) return;
-    const strokes = icon.querySelectorAll('path, line, polyline, circle, rect');
-    if (!strokes.length) return;
-
-    strokes.forEach((s) => {
-      let len = 0;
-      try { len = s.getTotalLength ? s.getTotalLength() : 0; } catch (_) { len = 0; }
-      if (!len || !isFinite(len)) len = 48;
-      gsap.set(s, { strokeDasharray: len, strokeDashoffset: len });
-    });
-
-    ScrollTrigger.create({
-      trigger: tile,
-      start: 'top 85%',
-      once: true,
-      onEnter: () => {
-        gsap.to(strokes, {
-          strokeDashoffset: 0,
-          duration: DUR.slow,
-          ease: EASE.out,
-          stagger: STAGGER.tight,
-        });
-      },
-    });
-  });
-
-  /* ---- 2. SCRUBBED BENTO GALLERY -------------------------- */
+  /* ---- 1. SCRUBBED BENTO GALLERY -------------------------- */
   const grid = root.querySelector('.hl-grid');
   const cards = grid ? gsap.utils.toArray('.hl-card', grid) : [];
 
@@ -135,33 +96,26 @@ export function init(ctx) {
         });
     });
 
-    // Billboard "power-on": a smooth clip-sweep + filter lift, scrubbed
-    // so it reveals as the tile crosses the viewport. Hands the filter
-    // back to CSS on completion so hover full-color still works.
+    // Billboard "power-on": one clip-sweep as the photo enters. One-shot, not
+    // scrubbed, so stopping mid-scroll can never leave a half-black frame.
     const billboard = grid.querySelector('.hl-card__media--billboard .hl-card__img');
     if (billboard) {
-      gsap.set(billboard, { clipPath: 'inset(0 100% 0 0)' });
-      gsap.to(billboard, {
+      gsap.fromTo(billboard, { clipPath: 'inset(0 100% 0 0)' }, {
         clipPath: 'inset(0 0% 0 0)',
-        ease: 'none',
-        scrollTrigger: {
-          trigger: billboard,
-          start: 'top 90%',
-          end: 'top 50%',
-          scrub: flow.SCRUB,
-          invalidateOnRefresh: true,
-        },
+        duration: 1.1,
+        ease: flow.EASE.flow,
+        scrollTrigger: { trigger: billboard, start: 'top 92%', once: true },
       });
     }
   }
 
-  /* ---- 3. About body parallax (subtle, layered) ----------- */
+  /* ---- 2. About body parallax (subtle, layered) ----------- */
   const aboutText = root.querySelector('.about-body__text');
   if (aboutText) {
     flow.parallax(aboutText, { from: 6, to: -6, ctx });
   }
 
-  /* ---- 4. Stack: smooth one-shot row-wave reveal ----------
+  /* ---- 3. Stack: smooth one-shot row-wave reveal ----------
      One-shot (not scrubbed) so the wall always resolves to its
      legible end state regardless of scroll speed or list height.
      Long ease + grid-aware stagger gives the gentle row-wave feel

@@ -12,8 +12,8 @@
    Animate ONLY transform / opacity / clip-path / filter.
    ============================================================ */
 
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap } from '../lib/gsap.js';
+import { ScrollTrigger } from '../lib/gsap.js';
 
 /** Default scrub value. A number (not `true`) lags the tween behind the
  *  scrollbar by ~N seconds — this is what makes motion feel buttery, not

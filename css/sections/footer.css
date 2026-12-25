@@ -39,6 +39,9 @@
 .s-footer__line {
   display: block;
   overflow: hidden;
+  /* room for the descender in "Chirag"; pulled back so leading is unchanged */
+  padding-bottom: .2em;
+  margin-bottom: -.08em;
 }
 .s-footer__line > span {
   display: inline-block;
@@ -68,9 +71,12 @@
 .s-footer__nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-4);
+  gap: 0 var(--sp-4);
 }
 .s-footer__nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: var(--fs-eyebrow);
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -85,8 +91,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--line);
   border-radius: 50%;
   color: var(--text-soft);

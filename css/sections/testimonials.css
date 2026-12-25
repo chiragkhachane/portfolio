@@ -10,7 +10,7 @@
 
 .s-testimonials { position: relative; }
 
-.s-testimonials .section-head { margin-bottom: clamp(var(--sp-4), 5vh, var(--sp-6)); }
+.s-testimonials .section-head { margin-bottom: clamp(var(--sp-3), 4vh, var(--sp-6)); }
 
 /* ---- Quote stage -------------------------------------------- */
 .s-testimonials__stage {
@@ -37,22 +37,14 @@
   z-index: 0;
 }
 
-/* Running index numeral injected by JS (e.g. "01 / 03") */
+/* Running index numeral, sits in the pager row */
 .s-testimonials__index {
-  position: absolute;
-  top: clamp(1.5rem, 1rem + 2.5vw, 3.75rem);
-  right: 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-eyebrow);
-  letter-spacing: .18em;
+  margin-left: 1rem;
+  font-size: var(--fs-small);
   color: var(--text-soft);
   font-variant-numeric: tabular-nums;
-  z-index: var(--z-content);
 }
-.s-testimonials__index b {
-  color: var(--accent);
-  font-weight: 600;
-}
+.s-testimonials__index b { color: var(--accent-text); font-weight: 600; }
 
 .s-testimonials__track {
   position: relative;
@@ -65,6 +57,7 @@
 /* ---- A single quote ----------------------------------------- */
 .tm-quote { position: relative; }
 
+.tm-quote__figure,
 .tm-quote__body { margin: 0; border: 0; padding: 0; }
 
 .tm-quote__text {
@@ -138,24 +131,31 @@
 /* ---- Dot pager ---------------------------------------------- */
 .s-testimonials__pager {
   display: flex;
-  gap: var(--sp-1);
-  margin-top: var(--sp-6);
-  padding-left: 2px;
+  align-items: center;
+  margin-top: clamp(1rem, 3vh, 2rem);
 }
+/* 44px target, 4px visible bar */
 .tm-dot {
   appearance: none;
-  width: 28px;
+  width: 40px;
+  height: 44px;
+  padding: 0 6px 0 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: width var(--dur-base) var(--ease-out);
+}
+.tm-dot::before {
+  content: "";
+  display: block;
   height: 4px;
   border-radius: var(--r-pill);
-  border: 0;
-  padding: 0;
-  background: var(--line);
-  cursor: pointer;
-  transition: background var(--dur-base) var(--ease-out),
-              width var(--dur-base) var(--ease-out);
+  background: oklch(52% 0 0);
+  transition: background var(--dur-base) var(--ease-out);
 }
-.tm-dot:hover { background: var(--text-soft); }
-.tm-dot.is-active { width: 46px; background: var(--accent); }
+.tm-dot:hover::before { background: var(--text-soft); }
+.tm-dot.is-active { width: 60px; }
+.tm-dot.is-active::before { background: var(--accent); }
 
 /* ============================================================
   DESKTOP: horizontal cinematic track. JS pins the section and scrubs the
@@ -165,14 +165,12 @@
   .s-testimonials {
     min-height: 100vh;
     min-height: 100svh;
-    padding-block: clamp(4rem, 7vh, 6rem);
+    padding-block: calc(var(--nav-h) + 1.5rem) 1.5rem;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
   .s-testimonials > .container { width: 100%; }
-
-  .s-testimonials__index { display: block; }
 
   .s-testimonials__stage {
     max-width: none;
@@ -184,33 +182,30 @@
     display: flex;
     align-items: stretch;
     gap: clamp(var(--sp-5), 8vw, var(--sp-8));
-    width: max-content;
-    max-width: none;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     padding: 0 0 var(--sp-2);
-    will-change: transform;
   }
   .s-testimonials__track::-webkit-scrollbar { display: none; }
 
   .s-testimonials[data-tm-mode="horizontal"] .s-testimonials__track {
+    width: max-content;
     overflow: visible;
     scroll-snap-type: none;
+    will-change: transform;
+  }
+  .s-testimonials[data-tm-mode="horizontal"] .s-testimonials__stage {
+    margin-right: calc(-1 * var(--gutter));
+    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent 100%);
+            mask-image: linear-gradient(to right, #000 82%, transparent 100%);
   }
   .tm-quote {
     flex: 0 0 min(760px, calc(100vw - (var(--gutter) * 2)));
     max-width: min(760px, calc(100vw - (var(--gutter) * 2)));
     scroll-snap-align: center;
-    opacity: .45;
-    transform: scale(.96);
-    transform-origin: center center;
-    transition: opacity .45s var(--ease-out), transform .45s var(--ease-out);
+    transform-origin: left center;
     pointer-events: auto;
-  }
-  .tm-quote.is-active {
-    opacity: 1;
-    transform: none;
   }
 }
 
@@ -221,7 +216,6 @@
 @media (max-width: 760px) {
   .s-testimonials__stage { overflow: hidden; }
   .s-testimonials__mark { font-size: clamp(4.5rem, 3rem + 14vw, 7.5rem); top: -.2em; }
-  .s-testimonials__index { display: none; }
 
   .s-testimonials__track {
     display: flex;
@@ -247,3 +241,6 @@
   /* lines stay visible on mobile even if a reveal was queued */
   .tm-quote__text .tm-line { transform: none !important; }
 }
+
+/* the pager only works with script */
+html:not(.js) .s-testimonials__pager { display: none; }

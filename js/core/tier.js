@@ -71,6 +71,11 @@ export function startFpsSampler(getTier, onDemote) {
   let stopped = false;
   const WINDOW = 3000;
 
+  // rAF stops in a hidden tab. Without this reset, coming back to the page reads
+  // as ~0 fps and demotes a perfectly capable machine.
+  const restart = () => { frames = 0; windowStart = performance.now(); };
+  document.addEventListener('visibilitychange', restart);
+
   function tick(now) {
     if (stopped) return;
     frames++;
@@ -83,6 +88,7 @@ export function startFpsSampler(getTier, onDemote) {
       } else if (tier === 2 && fps < 25) {
         onDemote(0);
         stopped = true;
+        document.removeEventListener('visibilitychange', restart);
         return;
       }
       frames = 0;
@@ -94,6 +100,7 @@ export function startFpsSampler(getTier, onDemote) {
 
   return function stop() {
     stopped = true;
+    document.removeEventListener('visibilitychange', restart);
     cancelAnimationFrame(rafId);
   };
 }

@@ -94,36 +94,28 @@
 /* Calendly is part of the page, not a card. Let the scheduler sit flush in the
    contact grid and rely on page spacing instead of a wrapper frame. */
 .s-contact__calendly-embed {
+  position: relative;   /* Calendly centres its spinner against this */
   min-width: 0 !important;
   width: 100%;
-  height: clamp(640px, 76vh, 760px) !important;
+  min-height: min(56vh, 520px);
   border: 0;
   border-radius: 0;
   overflow: hidden;
   background: transparent;
   box-shadow: none;
 }
+.s-contact__calendly-embed[data-state="loaded"] { height: clamp(660px, 80vh, 780px); }
 .s-contact__calendly-embed iframe { border-radius: 0; }
 .s-contact__calendly-shell {
   min-height: min(56vh, 520px);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--sp-3);
   border-block: 1px solid var(--line);
 }
-.s-contact__calendly-embed[data-state="loading"] .s-contact__calendly-shell {
-  opacity: .72;
-  pointer-events: none;
-}
-.s-contact__calendly-direct {
-  font-size: var(--fs-eyebrow);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--text-soft);
-  transition: color var(--dur-fast) var(--ease-out);
-}
-.s-contact__calendly-direct:hover { color: var(--accent); }
+.s-contact__calendly-status { margin: 0; text-align: center; color: var(--text-soft); }
 
 .s-contact__form {
   display: flex;

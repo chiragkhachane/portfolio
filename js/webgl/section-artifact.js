@@ -39,7 +39,7 @@
      world.dispose()         full GPU teardown + listener cleanup
    ============================================================ */
 
-import * as THREE from 'three';
+import * as THREE from '../lib/three.js';
 import { vertexShader } from './shaders/artifact.vert.js';
 import { fragmentShader } from './shaders/artifact.frag.js';
 
@@ -48,7 +48,7 @@ export function init(ctx, canvas) {
   if (!canvas) return null;
 
   const isLow = ctx.tier >= 2;
-  const DPR_CAP = isLow ? 1.0 : 1.75;
+  const DPR_CAP = 1; // soft dust: extra pixels cost a lot and add nothing visible
   const externallyDriven = canvas.dataset.artifactExtdrive === '1';
 
   // ---- Colors (theme-aware, transparent ground) -------------------------

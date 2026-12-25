@@ -15,7 +15,7 @@
    Only transform / opacity / clip-path are animated.
    ============================================================ */
 
-import { gsap } from 'gsap';
+import { gsap } from '../lib/gsap.js';
 import { EASE, DUR, DISTANCE } from './tokens.js';
 
 const HIDDEN = {

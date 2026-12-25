@@ -3,8 +3,8 @@
    and CSS feel identical. Registers CustomEase 'ckOut'.
    ============================================================ */
 
-import { gsap } from 'gsap';
-import { CustomEase } from 'gsap/CustomEase';
+import { gsap } from '../lib/gsap.js';
+import { CustomEase } from '../lib/gsap.js';
 
 gsap.registerPlugin(CustomEase);
 

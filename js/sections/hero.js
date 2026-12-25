@@ -46,6 +46,10 @@ export function init(ctx) {
     return;
   }
 
+  if (ctx.hasIntro) entrance(); // repeat visits: the hero is simply there
+  scrollDepth();
+
+  function entrance() {
   // Mask the headline lines: each line sits inside an overflow-clipped row so
   // the words wipe up from below (masked line reveal, not a typewriter).
   const lineWrappers = [];
@@ -72,7 +76,8 @@ export function init(ctx) {
   // ---- The entrance: a complex, layered, long-eased timeline. ----
   // Defaults use the registered 'flow' CustomEase (long expo-like settle); the
   // photo gets power4 for a heavier, grounded landing.
-  const tl = g.timeline({ defaults: { ease: flow.EASE.flow }, delay: 0.15 });
+  const tl = g.timeline({ defaults: { ease: flow.EASE.flow }, paused: true });
+  ctx.intro.then(() => tl.play());
 
   // 1. Status pill drops in first, setting the rhythm.
   if (status) tl.to(status, { autoAlpha: 1, y: 0, duration: 0.8 }, 0);
@@ -120,6 +125,8 @@ export function init(ctx) {
     lineWrappers.forEach((w) => { w.style.overflow = 'visible'; });
   }, '>-0.1');
 
+  }
+
   // Pointer parallax on the portrait was removed by direction: the photo must
   // NOT move on hover. Hover effects now live in CSS on the interactive elements
   // (CTAs, social icons, scroll cue) and as a non-moving rim treatment on the
@@ -128,7 +135,8 @@ export function init(ctx) {
   // ---- SMOOTH scroll parallax: layered, scrub-linked, gentle. Each element
   // drifts at a different rate so the hero feels like depth, not a flat plane.
   // All scrubbed (flow.SCRUB lag = buttery), eased 'none', transform-only. ----
-  if (ST && tier >= 1) {
+  function scrollDepth() {
+    if (!ST || tier < 1) return;
     const pStart = 'top top';
     const pEnd = 'bottom top';
 
@@ -142,30 +150,16 @@ export function init(ctx) {
     if (status) flow.parallax(status, { from: 0, to: -16, scrub: flow.SCRUB, start: pStart, end: pEnd, ctx });
     // Scroll cue eases away as you leave.
     if (scrollCue) {
-      g.to(scrollCue, {
+      g.fromTo(scrollCue, { autoAlpha: 1, y: 0 }, {
         autoAlpha: 0,
         y: -10,
         ease: 'none',
+        immediateRender: false,
         scrollTrigger: { trigger: root, start: 'top top', end: '20% top', scrub: flow.SCRUB },
       });
     }
 
-    // Drive the hero 3D world's scroll hook (optional; guard with optional chaining).
-    feedHero3dScroll(ST, root);
   }
-}
-
-/* Feed hero scroll progress (0..1) to the 3D world when present. */
-function feedHero3dScroll(ST, root) {
-  ST.create({
-    trigger: root,
-    start: 'top top',
-    end: 'bottom top',
-    scrub: true,
-    onUpdate: (self) => {
-      window.__hero3d?.setScroll?.(self.progress);
-    },
-  });
 }
 
 export default { init };

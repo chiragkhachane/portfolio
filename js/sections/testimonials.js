@@ -1,9 +1,9 @@
 /* ============================================================
    testimonials.js  ::  "In their words" pull-quote stage.
 
-  Desktop (tier >= 1): a PINNED HORIZONTAL SCROLL. The section pins and the
-  testimonials pass like a film strip; the centered quote scales/fades into
-  focus with a running index and dot pager. Quote 0 carries `.is-active` in
+  Desktop (tier >= 1): a PINNED HORIZONTAL SCROLL. The section pins and each
+  quote slides to the left margin, holds, then hands over to the next, with a
+  running index and pager. Quote 0 carries `.is-active` in
   the HTML and the CSS shows it by default, so the section is NEVER blank,
   even if JS/ScrollTrigger never run.
 
@@ -44,13 +44,11 @@ export function init(ctx) {
   });
 
   /* ---- Running index numeral (decorative, aria-hidden) -------- */
-  let indexEl = stage.querySelector('.s-testimonials__index');
-  if (!indexEl) {
-    indexEl = document.createElement('span');
-    indexEl.className = 's-testimonials__index';
-    indexEl.setAttribute('aria-hidden', 'true');
-    stage.insertBefore(indexEl, track);
-  }
+  const pager = root.querySelector('[data-tm-pager]');
+  const indexEl = document.createElement('span');
+  indexEl.className = 's-testimonials__index';
+  indexEl.setAttribute('aria-hidden', 'true');
+  if (pager) pager.appendChild(indexEl);
   const setIndex = (idx) => { indexEl.innerHTML = `<b>${pad2(idx + 1)}</b> / ${pad2(n)}`; };
 
   /* ---- Shared active-state setter (quotes + dots + index) ----- */
@@ -62,11 +60,17 @@ export function init(ctx) {
     dots.forEach((d, i) => {
       const on = i === idx;
       d.classList.toggle('is-active', on);
-      d.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
     });
     setIndex(idx);
   };
   setActiveState(0);
+
+  // As a native carousel the track scrolls, so it must be keyboard reachable.
+  // The pinned desktop mode removes this again.
+  track.setAttribute('tabindex', '0');
+  track.setAttribute('aria-label', 'Testimonials, scrollable');
 
   /* ============================================================
      TIER 0 / reduced / no-GSAP: dots + scroll-spy switch quotes.
@@ -77,7 +81,7 @@ export function init(ctx) {
     dots.forEach((dot, i) => {
       dot.addEventListener('click', () => {
         const target = quotes[i];
-        if (target) target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        if (target) target.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' });
         setActiveState(i);
       });
     });
@@ -103,81 +107,83 @@ export function init(ctx) {
      TIER >= 1 DESKTOP: pinned horizontal scroll. The section pins and the
      active quote advances as each panel crosses the center of the stage.
      ============================================================ */
-  const { gsap, ScrollTrigger } = ctx;
+  const { gsap } = ctx;
   const mm = gsap.matchMedia();
 
   mm.add('(min-width: 761px)', () => {
+    // Pin only when the whole section fits; otherwise authors and pager would
+    // sit below the fold while the quotes advance.
     root.setAttribute('data-tm-mode', 'horizontal');
-    setActiveState(0);
+    if (root.offsetHeight > window.innerHeight + 2) {
+      root.removeAttribute('data-tm-mode');
+      return carousel();
+    }
+    track.scrollLeft = 0;
+    track.removeAttribute('tabindex');
 
-    const measure = () => Math.max(0, track.scrollWidth - stage.clientWidth);
-    const setQuoteFocus = (pos) => {
-      quotes.forEach((quote, i) => {
-        const near = 1 - Math.min(1, Math.abs(pos - i));
-        gsap.set(quote, {
-          opacity: 0.28 + near * 0.72,
-          scale: 0.94 + near * 0.06,
-          y: (1 - near) * 18,
-          force3D: true,
-        });
+    // Each quote comes to rest flush with the left margin and holds there; the
+    // next one waits at the right edge. No quote ever rests half cut off.
+    const state = { pos: 0 };
+    const apply = () => {
+      const { pos } = state;
+      const i = Math.min(n - 1, Math.floor(pos));
+      const j = Math.min(n - 1, i + 1);
+      const x = gsap.utils.interpolate(quotes[i].offsetLeft, quotes[j].offsetLeft, pos - i);
+      gsap.set(track, { x: -x });
+      quotes.forEach((quote, k) => {
+        const near = 1 - Math.min(1, Math.abs(pos - k));
+        gsap.set(quote, { opacity: 0.7 + near * 0.3 });
       });
+      setActiveState(Math.round(pos));
     };
 
-    setQuoteFocus(0);
-
-    const tween = gsap.to(track, {
-      x: () => -measure(),
-      ease: 'none',
-    });
-
-    const st = ScrollTrigger.create({
-      trigger: root,
-      start: 'top top',
-      end: () => '+=' + Math.round(measure() + window.innerHeight * 0.65),
-      pin: true,
-      scrub: 0.9,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      animation: tween,
-      onUpdate: (self) => {
-        const pos = self.progress * (n - 1);
-        const idx = Math.min(n - 1, Math.max(0, Math.round(pos)));
-        setActiveState(idx);
-        setQuoteFocus(pos);
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: root,
+        start: 'top top',
+        end: () => '+=' + Math.round(window.innerHeight * 0.75 * (n - 1) + window.innerHeight * 0.3),
+        pin: true,
+        scrub: 0.6,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onRefresh: apply,
       },
     });
+    tl.addLabel('q0').to({}, { duration: 0.3 });
+    for (let i = 1; i < n; i++) {
+      tl.to(state, { pos: i, duration: 0.8, ease: 'power2.inOut', onUpdate: apply })
+        .addLabel('q' + i)
+        .to({}, { duration: 0.35 });
+    }
+    apply();
 
-    // Dots jump to a quote's horizontal slice.
     const handlers = dots.map((dot, i) => {
       const handler = () => {
-        const target = st.start + (st.end - st.start) * (n > 1 ? i / (n - 1) : 0);
-        window.scrollTo({ top: target, behavior: 'smooth' });
-        setActiveState(i);
-        setQuoteFocus(i);
+        window.scrollTo({ top: tl.scrollTrigger.labelToScroll('q' + i) + 2, behavior: 'smooth' });
       };
       dot.addEventListener('click', handler);
       return [dot, handler];
     });
 
     return () => {
-      st.kill();
-      tween.kill();
+      tl.scrollTrigger.kill();
+      tl.kill();
       handlers.forEach(([dot, handler]) => dot.removeEventListener('click', handler));
       root.removeAttribute('data-tm-mode');
       gsap.set(track, { clearProps: 'transform' });
-      gsap.set(quotes, { clearProps: 'opacity,scale,y,transform' });
+      gsap.set(quotes, { clearProps: 'opacity' });
     };
   });
 
-  // MOBILE (<=760): native scroll-snap carousel — wire scroll-spy + dots.
-  mm.add('(max-width: 760px)', () => {
+  mm.add('(max-width: 760px)', carousel);
+
+  // Native scroll-snap carousel: wire scroll-spy + dots.
+  function carousel() {
+    track.setAttribute('tabindex', '0');
     setActiveState(0);
+    const left = (q) => q.offsetLeft - quotes[0].offsetLeft;
     const handlers = dots.map((dot, i) => {
-      const handler = () => {
-        const t = quotes[i];
-        if (t) t.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        setActiveState(i);
-      };
+      const handler = () => track.scrollTo({ left: left(quotes[i]), behavior: 'smooth' });
       dot.addEventListener('click', handler);
       return [dot, handler];
     });
@@ -186,21 +192,16 @@ export function init(ctx) {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        const center = track.scrollLeft + track.clientWidth / 2;
-        let nearest = 0, best = Infinity;
-        quotes.forEach((q, i) => {
-          const c = q.offsetLeft + q.offsetWidth / 2;
-          const d = Math.abs(c - center);
-          if (d < best) { best = d; nearest = i; }
-        });
-        setActiveState(nearest);
+        const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+        const gaps = quotes.map((q) => Math.abs(left(q) - track.scrollLeft));
+        setActiveState(atEnd ? n - 1 : gaps.indexOf(Math.min(...gaps)));
       });
     };
     track.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       handlers.forEach(([dot, handler]) => dot.removeEventListener('click', handler));
       track.removeEventListener('scroll', onScroll);
-      if (raf) cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf);
     };
-  });
+  }
 }

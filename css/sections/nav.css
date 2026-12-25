@@ -12,23 +12,15 @@
   height: 72px;
   display: flex;
   align-items: center;
-  background: transparent;
+  background: var(--surface);   /* same white as the hero, so always legible */
   border-bottom: 1px solid transparent;
-  transition: background var(--dur-base) var(--ease-out),
-              border-color var(--dur-base) var(--ease-out),
+  transition: border-color var(--dur-base) var(--ease-out),
               height var(--dur-base) var(--ease-out);
 }
-/* Solid-on-scroll: the nav sits over the WHITE hero with dark text, so the
-   solid state is a near-white surface + hairline (NOT the dark obsidian,
-   which would put dark text on a dark bar and break contrast). Uses the
-   light-theme semantic surface so it stays readable and consistent. */
+/* Once scrolled: hairline + slightly shorter bar. */
 .s-nav.is-solid {
-  background: color-mix(in oklch, var(--surface) 88%, transparent);
   border-bottom-color: var(--line);
   height: 60px;
-}
-@supports not (background: color-mix(in oklch, white, black)) {
-  .s-nav.is-solid { background: var(--surface); }
 }
 
 /* ---------- Scroll progress bar (sits on the header's bottom edge) ---------- */
@@ -53,6 +45,9 @@
 }
 
 .s-nav__inner {
+  /* above the overlay, so the burger (now an X) can always close it */
+  position: relative;
+  z-index: 2;
   width: 100%;
   display: flex;
   align-items: center;
@@ -144,8 +139,8 @@
 /* ---------- Hamburger ---------- */
 .s-nav__burger {
   display: none;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   align-items: center;
   justify-content: center;
   background: transparent;
@@ -187,10 +182,11 @@
 .s-nav__overlay {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--z-nav) - 1);
+  z-index: 1;
   background: var(--surface);
   display: flex;
-  align-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--dur-base) var(--ease-out),
@@ -204,8 +200,8 @@
 .s-nav__overlay-inner {
   width: 100%;
   max-width: var(--container-max);
-  margin: 0 auto;
-  padding: 0 clamp(1.25rem, 5vw, 3rem);
+  margin: auto;
+  padding: calc(var(--nav-h) + 2rem) clamp(1.25rem, 5vw, 3rem) 2rem;
   display: flex;
   flex-direction: column;
   gap: var(--sp-6);
@@ -223,7 +219,8 @@
   align-items: baseline;
   gap: 1rem;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 800;
+  letter-spacing: -.02em;
   font-size: clamp(2.2rem, 11vw, 3.4rem);
   line-height: 1.05;
   color: var(--bone);
@@ -254,6 +251,11 @@
   .s-nav__menu { display: none; }
   .s-nav__cta { display: none; }
   .s-nav__burger { display: inline-flex; }
+
+  /* no script, no burger: show the links themselves */
+  html:not(.js) .s-nav__burger,
+  html:not(.js) .s-nav__wordmark { display: none; }
+  html:not(.js) .s-nav__menu { display: flex; gap: var(--sp-2); overflow-x: auto; }
 }
 @media (min-width: 861px) {
   .s-nav__overlay { display: none !important; }
